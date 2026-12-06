@@ -37,12 +37,12 @@
     <div>
       <h1>{t('dash.welcome')}</h1>
       <p class="hint">
-        {t('dash.today', { time: fmtDuration(todayTotal) })} · {t('dash.friends_online', { n: online.length })}
-        {#if app.live.running}· <span class="ok">{t('dash.playing', { game: gameById(app.live.running)?.name ?? '' })}</span>{/if}
+        {t('dash.today', { time: fmtDuration(todayTotal) })} Â· {t('dash.friends_online', { n: online.length })}
+        {#if app.live.running}Â· <span class="ok">{t('dash.playing', { game: gameById(app.live.running)?.name ?? '' })}</span>{/if}
       </p>
     </div>
     {#if lastPlayed}
-      <button class="btn" onclick={() => api.launchGame(lastPlayed.id)}>▶ {t('dash.start', { game: lastPlayed.name })}</button>
+      <button class="btn" onclick={() => api.launchGame(lastPlayed.id)}>â–¶ {t('dash.start', { game: lastPlayed.name })}</button>
     {/if}
   </header>
 
@@ -77,8 +77,8 @@
       <div class="card">
         <h3>{t('dash.news')}</h3>
         {#each news as n}
+          {@const name = gameById(n.game)?.name ?? ''}
           <button class="line news" onclick={() => api.openUrl(n.url)}>
-            {@const name = gameById(n.game)?.name ?? ''}
             <span>{n.title.toLowerCase().includes(name.toLowerCase()) ? n.title : `${name}: ${n.title}`}</span>
             <span class="lbl">{ago(n.date)}</span>
           </button>
