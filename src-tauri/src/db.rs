@@ -7,7 +7,7 @@ use serde::Serialize;
 use serde_json::Value;
 use std::path::Path;
 
-const SCHEMA: &str = r#"
+pub const SCHEMA: &str = r#"
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (
     id INTEGER PRIMARY KEY, game TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL);
@@ -22,6 +22,11 @@ CREATE INDEX IF NOT EXISTS idx_news_date ON news(date);
 CREATE TABLE IF NOT EXISTS friends (
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, steamid TEXT NOT NULL DEFAULT '',
     note TEXT NOT NULL DEFAULT '', squad TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS d_tags (
+    item_id TEXT PRIMARY KEY, tag TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS d_loadouts (
+    id INTEGER PRIMARY KEY, version INTEGER NOT NULL DEFAULT 2, name TEXT NOT NULL,
+    class_type INTEGER NOT NULL, items TEXT NOT NULL, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS installed (
     game TEXT PRIMARY KEY, source TEXT NOT NULL, launch TEXT NOT NULL);
 "#;

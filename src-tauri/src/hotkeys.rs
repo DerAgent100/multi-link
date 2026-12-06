@@ -19,6 +19,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             match action.as_deref() {
                 Some("overlay") => overlay::toggle(app),
                 Some("edit") => overlay::toggle_edit(app),
+                Some("inventory") => overlay::toggle_invpanel(app),
                 _ => {}
             }
         })
@@ -34,7 +35,7 @@ pub fn register_from_settings(app: &AppHandle) -> Vec<String> {
     let mut map = st.shortcuts.lock().unwrap();
     map.clear();
     let mut errors = vec![];
-    for (keys, action) in [(s.overlay_hotkey, "overlay"), (s.overlay_edit_hotkey, "edit")] {
+    for (keys, action) in [(s.overlay_hotkey, "overlay"), (s.overlay_edit_hotkey, "edit"), (s.inventory_hotkey, "inventory")] {
         if keys.trim().is_empty() {
             continue;
         }

@@ -50,7 +50,22 @@ pub struct Settings {
     pub notify_in_overlay: bool,
     pub presentmon_path: String,
     pub vrchat_osc: bool,
+    // ---- Destiny-Inventar ----
+    /// OAuth-Client-ID, falls nicht beim Bauen eingesetzt (eigene Bungie-App)
+    pub bungie_client_id: String,
+    /// "column" (zweite Spalte) oder "flyout" (Ausklapp-Menü)
+    pub destiny_nav: String,
+    pub destiny_nav_pinned: bool,
+    /// "columns" (wie DIM) oder "buckets" (Fach für Fach)
+    pub destiny_view: String,
+    pub destiny_farming: bool,
+    pub inventory_hotkey: String,
+    pub wishlist_urls: Vec<String>,
+    /// Zuletzt gewählte Destiny-Version: 1 oder 2
+    pub destiny_version: u8,
 }
+
+pub const VOLTRON: &str = "https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt";
 
 impl Default for Settings {
     fn default() -> Self {
@@ -79,6 +94,14 @@ impl Default for Settings {
             notify_in_overlay: true,
             presentmon_path: String::new(),
             vrchat_osc: true,
+            bungie_client_id: String::new(),
+            destiny_nav: "column".into(),
+            destiny_nav_pinned: false,
+            destiny_view: "columns".into(),
+            destiny_farming: false,
+            inventory_hotkey: "Ctrl+Shift+I".into(),
+            wishlist_urls: vec![VOLTRON.into()],
+            destiny_version: 2,
         }
     }
 }

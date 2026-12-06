@@ -19,7 +19,8 @@
         "minWidth": 1024,
         "minHeight": 680,
         "center": true,
-        "backgroundColor": "#0b0d17"
+        "backgroundColor": "#0b0d17",
+        "dragDropEnabled": false
       }
     ],
     "security": {
@@ -28,7 +29,10 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
@@ -40,11 +44,17 @@
     "shortDescription": "Statistik, Launcher, Overlay und Social für deine Spiele",
     "windows": {
       "nsis": {
-        "languages": ["German", "English"],
+        "languages": [
+          "German",
+          "English"
+        ],
         "displayLanguageSelector": true
       },
       "wix": {
-        "language": ["de-DE", "en-US"]
+        "language": [
+          "de-DE",
+          "en-US"
+        ]
       }
     }
   },
@@ -54,6 +64,13 @@
       "endpoints": [
         "https://github.com/DerAgent100/multi-link/releases/latest/download/latest.json"
       ]
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "multilink"
+        ]
+      }
     }
   }
 }

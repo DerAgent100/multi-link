@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Loadouts</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #d8dcf0; padding: 24px; font-size: 15px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch .t { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 980px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  .win { width: 1280px; height: 760px; display: grid; grid-template-columns: 210px 1fr; overflow: hidden; background: #0b0d17; border-radius: 12px; border: 1px solid #1e2240; }
+  .side { background: #0e1120; border-right: 1px solid #1a1e38; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .logo { font-family: Rajdhani; font-weight: 700; font-size: 24px; padding: 2px 12px 16px; color: #22d3ee; }
+  .nav { border-radius: 8px; color: #9aa0c8; padding: 8px 12px; font-size: 15px; }
+  .nav.act { background: rgba(34,211,238,.12); color: #fff; }
+  .nav.sub { padding-left: 28px; font-size: 14px; }
+  .sec { color: #7a80a8; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; padding: 14px 12px 6px; font-weight: 600; }
+  .main { padding: 22px 26px; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+  h1 { font-family: Rajdhani; font-weight: 700; font-size: 38px; color: #fff; line-height: 1; }
+  h3 { font-family: Rajdhani; font-weight: 600; font-size: 20px; color: #fff; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .lbl { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #9aa0c8; font-weight: 600; }
+  .hint { font-size: 14px; color: #9aa0c8; }
+  .num { font-family: "JetBrains Mono"; font-weight: 600; color: #fff; }
+  .btn { background: #ff5a36; color: #140805; font-weight: 700; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 15px; font-family: "Barlow Condensed"; letter-spacing: .05em; text-transform: uppercase; }
+  .btn2 { background: transparent; color: #d8dcf0; border: 1px solid #333a66; border-radius: 8px; padding: 8px 14px; font-size: 15px; font-family: "Barlow Condensed"; }
+  .btn2.on { border-color: #22d3ee; color: #fff; background: rgba(34,211,238,.08); }
+  .card { background: #121630; border: 1px solid #222850; border-radius: 12px; padding: 16px; }
+  .item { width: 46px; height: 46px; border-radius: 4px; position: relative; flex: none; }
+  .item .ic { position: absolute; inset: 2px; border-radius: 2px; }
+  .r-ex { background: #c8a23a; } .r-ex .ic { background: linear-gradient(135deg, #3d3220, #6a5528); }
+  .r-le { background: #6b3d8a; } .r-le .ic { background: linear-gradient(135deg, #2a1d38, #43305a); }
+  .items { display: flex; gap: 5px; flex-wrap: wrap; }
+  .cls { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #c8cce8; }
+  .cls i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .statline { display: flex; gap: 10px; font-family: "JetBrains Mono"; font-size: 12px; color: #c8cce8; flex-wrap: wrap; }
+  .statline b { color: #fff; }
+  .sub3 { display: flex; gap: 8px; font-size: 13px; color: #9aa0c8; }
+  .sub3 span { border: 1px solid #2a2f58; border-radius: 6px; padding: 2px 8px; }
+
+  /* V1 Karten-Raster */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; overflow: hidden; }
+  .lcard { display: flex; flex-direction: column; gap: 12px; }
+
+  /* V2 Liste + Editor */
+  .split { flex: 1; display: grid; grid-template-columns: 320px 1fr; gap: 16px; min-height: 0; }
+  .list { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+  .li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid transparent; }
+  .li.act { background: #121630; border-color: #3b4785; }
+  .li .nm { color: #fff; font-weight: 600; font-size: 16px; }
+  .slots { display: grid; grid-template-columns: 120px 1fr; gap: 10px 14px; align-items: center; }
+  .slotrow { display: flex; align-items: center; gap: 10px; }
+  .slotrow .nm { color: #fff; font-size: 15px; }
+  .drop { width: 46px; height: 46px; border: 1px dashed #3a4276; border-radius: 4px; display: grid; place-items: center; color: #6f76a8; font-size: 20px; }
+
+  /* V3 Tabelle */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #1c2044; vertical-align: middle; }
+  th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #9aa0c8; font-weight: 600; }
+  td .nm { color: #fff; font-weight: 600; font-size: 16px; }
+  .mini .item { width: 34px; height: 34px; }
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <span class="t">Multi Link · Loadouts</span>
+  <button class="on" onclick="show('a',this)">1 · Karten-Raster</button>
+  <button onclick="show('b',this)">2 · Liste und Editor</button>
+  <button onclick="show('c',this)">3 · Kompakte Tabelle</button>
+</div>
+
+<div id="a" class="variant on"><p class="desc"><b>1 · Karten-Raster:</b> jedes Loadout als Karte mit allen Items, Klasse, Fähigkeiten-Unterklasse und Rüstungswerten. Ein Klick auf „Anlegen“ zieht alles aus Tresor und anderen Charakteren und rüstet es aus. Übersichtlich und visuell.</p></div>
+<div id="b" class="variant"><p class="desc"><b>2 · Liste und Editor:</b> links die Loadout-Liste, rechts das gewählte Loadout als Bearbeitungsfläche mit einem Platz pro Fach. Items aus dem Inventar per Ziehen einsetzen. Am besten zum Bauen und Feinjustieren.</p></div>
+<div id="c" class="variant"><p class="desc"><b>3 · Kompakte Tabelle:</b> alle Loadouts als Zeilen mit Mini-Icons, Klasse, Werten und Knöpfen. Zeigt viele Loadouts auf einmal – gut, wenn man sehr viele hat.</p></div>
+
+<script>
+  const side = `<div class="side"><div class="logo">MULTI LINK</div><div class="nav">⌂ Dashboard</div><div class="nav">▤ Statistiken</div><div class="nav">◉ Freunde</div><div class="nav">▦ News</div>
+    <div class="sec">Inventar</div><div class="nav sub">Inventar</div><div class="nav act sub">Loadouts</div><div class="nav sub">Optimierer</div><div class="nav sub">Fortschritt</div><div class="nav sub">Händler</div>
+    <div class="sec">Spiele</div><div class="nav">Destiny 2</div><div class="nav">+ 8 weitere</div><div style="flex:1"></div><div class="nav">⚙ Einstellungen</div></div>`;
+  const it = (ex) => `<div class="item ${ex ? 'r-ex' : 'r-le'}"><div class="ic"></div></div>`;
+  const set = (exAt) => Array.from({length: 8}, (_, i) => it(i === exAt)).join('');
+  const loadouts = [
+    ['PvP – Schmelztiegel', 'Titan', '#b45309', 'Solar · Sonnenbrecher', 0, '100 68 30 100 42 60'],
+    ['Raid – Schaden', 'Titan', '#b45309', 'Arc · Stürmer', 2, '80 100 20 70 60 100'],
+    ['Dungeon Solo', 'Jäger', '#0e7490', 'Leere · Nachtpirsch', 4, '100 40 100 60 50 30'],
+    ['Gambit', 'Warlock', '#6d28d9', 'Strang · Weber', 1, '60 70 100 30 100 40'],
+  ];
+  const stats = (s) => { const n = ['Mob','Wid','Erh','Dis','Int','Stä']; return `<div class="statline">${s.split(' ').map((v,i)=>`<span>${n[i]} <b>${v}</b></span>`).join('')}</div>`; };
+
+  document.getElementById('a').insertAdjacentHTML('beforeend', `<div class="win">${side}<div class="main">
+    <div class="row"><h1>Loadouts</h1><div class="row"><button class="btn2">Import aus DIM</button><button class="btn2">+ Aus aktueller Ausrüstung</button></div></div>
+    <div class="row" style="justify-content:flex-start"><button class="btn2 on">Alle</button><button class="btn2">Titan</button><button class="btn2">Jäger</button><button class="btn2">Warlock</button></div>
+    <div class="grid">${loadouts.map(l => `<div class="card lcard">
+      <div class="row"><div><h3>${l[0]}</h3><div class="cls"><i style="background:${l[2]}"></i>${l[1]} · ${l[3]}</div></div><button class="btn">Anlegen</button></div>
+      <div class="items">${set(l[4])}</div>${stats(l[5])}
+      <div class="sub3"><span>3 Mods</span><span>Aspekte: 2</span><span>Fragmente: 4</span></div></div>`).join('')}</div>
+  </div></div>`);
+
+  document.getElementById('b').insertAdjacentHTML('beforeend', `<div class="win">${side}<div class="main">
+    <div class="row"><h1>Loadouts</h1><button class="btn2">+ Neues Loadout</button></div>
+    <div class="split"><div class="list">${loadouts.map((l, i) => `<div class="li ${i===1?'act':''}"><i style="width:10px;height:34px;border-radius:3px;background:${l[2]}"></i><div><div class="nm">${l[0]}</div><div class="hint">${l[1]} · ${l[3]}</div></div></div>`).join('')}
+      <div class="li"><i style="width:10px;height:34px;border-radius:3px;background:#334155"></i><div><div class="nm">Farming (Tresor)</div><div class="hint">Alle Klassen</div></div></div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div class="row"><div><h3>Raid – Schaden</h3><div class="cls"><i style="background:#b45309"></i>Titan · Arc · Stürmer</div></div><div class="row"><button class="btn2">Umbenennen</button><button class="btn2">Löschen</button><button class="btn">Anlegen</button></div></div>
+      <div class="slots">
+        ${['Kinetik','Energie','Power','Helm','Arme','Brust','Beine','Klassen-Item'].map((s,i)=>`<span class="lbl">${s}</span><div class="slotrow">${i===6?'<div class="drop">+</div><span class="hint">Item aus dem Inventar hierher ziehen</span>':it(i===2)+`<span class="nm">${['Erinnerung','Funkenregen','Gjallarhorn','Sonnenhelm','Herzschlag-Handschuhe','Zentrums-Brustschutz','','Markierung der Abtrünnigen'][i]}</span>`}</div>`).join('')}
+      </div>
+      ${stats('80 100 20 70 60 100')}
+    </div></div>
+  </div></div>`);
+
+  document.getElementById('c').insertAdjacentHTML('beforeend', `<div class="win">${side}<div class="main">
+    <div class="row"><h1>Loadouts</h1><div class="row"><button class="btn2">Import aus DIM</button><button class="btn2">+ Neues Loadout</button></div></div>
+    <table><thead><tr><th>Name</th><th>Klasse</th><th>Items</th><th>Werte</th><th></th></tr></thead><tbody>
+    ${[...loadouts, ...loadouts.map(l => [l[0] + ' (alt)', ...l.slice(1)])].map(l => `<tr><td><div class="nm">${l[0]}</div><div class="hint">${l[3]}</div></td><td><span class="cls"><i style="background:${l[2]}"></i>${l[1]}</span></td><td><div class="items mini">${set(l[4])}</div></td><td>${stats(l[5])}</td><td><button class="btn">Anlegen</button></td></tr>`).join('')}
+    </tbody></table>
+  </div></div>`);
+
+  function show(id, btn) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === id));
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b === btn));
+  }
+</script>
+</body>
+</html>

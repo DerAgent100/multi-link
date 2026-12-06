@@ -100,3 +100,57 @@ pub fn on_game_changed(app: &AppHandle, running: Option<&str>) {
     };
     set_visible(app, show);
 }
+
+// ---------- Inventar-Panel (Destiny, im Spiel) ----------
+
+pub const PANEL_WIDTH: f64 = 400.0;
+pub const PANEL_COLLAPSED: f64 = 44.0;
+
+fn place_panel(win: &tauri::WebviewWindow, width: f64) {
+    if let Ok(Some(m)) = win.primary_monitor() {
+        let scale = m.scale_factor();
+        let size = m.size().to_logical::<f64>(scale);
+        let pos = m.position().to_logical::<f64>(scale);
+        let height = size.height - 120.0;
+        let _ = win.set_size(tauri::LogicalSize::new(width, height));
+        let _ = win.set_position(tauri::LogicalPosition::new(pos.x + size.width - width - 12.0, pos.y + 60.0));
+    }
+}
+
+fn invpanel(app: &AppHandle) -> Option<tauri::WebviewWindow> {
+    if let Some(w) = app.get_webview_window("invpanel") {
+        return Some(w);
+    }
+    let win = WebviewWindowBuilder::new(app, "invpanel", WebviewUrl::App("invpanel.html".into()))
+        .title("Multi Link Inventar")
+        .transparent(true)
+        .decorations(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .resizable(false)
+        .shadow(false)
+        .visible(false)
+        .build()
+        .ok()?;
+    place_panel(&win, PANEL_WIDTH);
+    Some(win)
+}
+
+pub fn toggle_invpanel(app: &AppHandle) {
+    let Some(win) = invpanel(app) else { return };
+    if win.is_visible().unwrap_or(false) {
+        let _ = win.hide();
+    } else {
+        place_panel(&win, PANEL_WIDTH);
+        let _ = win.show();
+        let _ = win.set_always_on_top(true);
+        let _ = win.set_focus();
+        let _ = app.emit_to("invpanel", "invpanel-shown", true);
+    }
+}
+
+pub fn collapse_invpanel(app: &AppHandle, collapsed: bool) {
+    if let Some(win) = app.get_webview_window("invpanel") {
+        place_panel(&win, if collapsed { PANEL_COLLAPSED } else { PANEL_WIDTH });
+    }
+}

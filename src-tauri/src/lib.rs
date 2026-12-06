@@ -1,5 +1,6 @@
 mod commands;
 mod db;
+mod destiny;
 mod detect;
 mod discord;
 mod friends;
@@ -17,11 +18,27 @@ mod sysstats;
 mod tray;
 
 use tauri::Manager;
+use tauri_plugin_deep_link::DeepLinkExt;
+
+/// Verarbeitet `multilink://auth?code=...` aus dem Browser
+fn handle_link(app: &tauri::AppHandle, link: &str) {
+    if !link.starts_with("multilink://auth") {
+        return;
+    }
+    if let Some((code, state)) = destiny::auth::parse_callback(link) {
+        let app = app.clone();
+        tauri::async_runtime::spawn(async move {
+            let _ = destiny::commands::finish_login(&app, &code, state.as_deref()).await;
+            overlay::show_main(&app);
+        });
+    }
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| overlay::show_main(app)))
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec!["--minimized"]),
@@ -32,10 +49,30 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let handle = app.handle().clone();
+
+            // multilink://-Links (Bungie-Anmeldung)
+            #[cfg(any(windows, target_os = "linux"))]
+            {
+                let _ = app.deep_link().register_all();
+            }
+            {
+                let h = handle.clone();
+                app.deep_link().on_open_url(move |event| {
+                    for url in event.urls() {
+                        handle_link(&h, url.as_str());
+                    }
+                });
+            }
             let state = state::AppState::init()?;
             let settings = state.settings();
             let vrc = state.vrc.clone();
             app.manage(state);
+            // Kaltstart über einen Anmelde-Link: erst nach dem Zustand verarbeiten
+            if let Ok(Some(urls)) = app.deep_link().get_current() {
+                for url in urls {
+                    handle_link(&handle, url.as_str());
+                }
+            }
 
             // Installierte Spiele beim Start suchen
             {
@@ -58,6 +95,7 @@ pub fn run() {
             integrations::warthunder::start(handle.clone());
             news::start(handle.clone());
             friends::start(handle.clone());
+            destiny::commands::start_background(handle.clone());
             if settings.vrchat_osc {
                 integrations::vrchat::start(handle.clone(), vrc);
             }
@@ -113,6 +151,27 @@ pub fn run() {
             commands::cleanup_now,
             commands::check_update,
             commands::install_update,
+            destiny::commands::destiny_status,
+            destiny::commands::destiny_login,
+            destiny::commands::destiny_login_code,
+            destiny::commands::destiny_logout,
+            destiny::commands::destiny_inventory,
+            destiny::commands::destiny_tags,
+            destiny::commands::destiny_set_tag,
+            destiny::commands::destiny_move,
+            destiny::commands::destiny_lock,
+            destiny::commands::destiny_loadouts,
+            destiny::commands::destiny_save_loadout,
+            destiny::commands::destiny_delete_loadout,
+            destiny::commands::destiny_loadout_from_equipped,
+            destiny::commands::destiny_apply_loadout,
+            destiny::commands::destiny_import_dim,
+            destiny::commands::destiny_reload_wishlists,
+            destiny::commands::destiny_optimize,
+            destiny::commands::destiny_progress,
+            destiny::commands::destiny_vendors,
+            destiny::commands::invpanel_toggle,
+            destiny::commands::invpanel_collapse,
         ])
         .run(tauri::generate_context!())
         .expect("Multi Link konnte nicht gestartet werden");

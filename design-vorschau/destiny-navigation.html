@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Destiny-Navigation</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #d8dcf0; padding: 24px; font-size: 15px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch .t { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 980px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  .win { width: 1280px; height: 720px; display: flex; overflow: hidden; background: #0b0d17; border-radius: 12px; border: 1px solid #1e2240; position: relative; }
+  .side { width: 220px; flex: none; background: #0e1120; border-right: 1px solid #1a1e38; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .logo { font-family: Rajdhani; font-weight: 700; font-size: 24px; padding: 2px 12px 16px; color: #22d3ee; }
+  .nav { border-radius: 8px; color: #9aa0c8; padding: 8px 12px; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+  .nav.act { background: rgba(34,211,238,.12); color: #fff; }
+  .nav .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .nav .chev { margin-left: auto; color: #22d3ee; font-size: 12px; }
+  .sec { color: #7a80a8; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; padding: 14px 12px 6px; font-weight: 600; }
+  .content { flex: 1; padding: 22px 26px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  h1 { font-family: Rajdhani; font-weight: 700; font-size: 36px; color: #fff; line-height: 1; }
+  .lbl { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #9aa0c8; font-weight: 600; }
+  .hint { font-size: 14px; color: #9aa0c8; }
+
+  /* Platzhalter Inventar */
+  .inv { display: grid; grid-template-columns: repeat(3, 1fr) 1.3fr; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
+  .inv .col { display: flex; flex-direction: column; gap: 6px; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tile { width: 40px; height: 40px; border-radius: 4px; background: #6b3d8a; padding: 2px; }
+  .tile i { display: block; width: 100%; height: 100%; border-radius: 2px; background: linear-gradient(135deg, #2a1d38, #43305a); }
+  .tile.ex { background: #c8a23a; } .tile.ex i { background: linear-gradient(135deg, #3d3220, #6a5528); }
+
+  /* V1: zweite Spalte */
+  .sub { width: 190px; flex: none; background: #0c0f1d; border-right: 1px solid #1a1e38; padding: 18px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .subhead { padding: 0 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .subhead .g { font-family: Rajdhani; font-weight: 700; font-size: 20px; color: #fff; }
+  .seg { display: flex; border: 1px solid #2a2f58; border-radius: 8px; overflow: hidden; }
+  .seg span { flex: 1; text-align: center; padding: 4px 0; font-size: 13px; color: #9aa0c8; }
+  .seg span.on { background: rgba(34,211,238,.14); color: #fff; }
+  .snav { border-radius: 8px; color: #9aa0c8; padding: 9px 12px; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+  .snav.act { background: #161b3a; color: #fff; border: 1px solid #2b3570; }
+  .snav .ic { width: 16px; text-align: center; color: #6f76a8; }
+  .snav.act .ic { color: #22d3ee; }
+
+  /* V2: Flyout */
+  .fly { position: absolute; left: 226px; top: 236px; width: 210px; background: #121630; border: 1px solid #3b4785; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 16px 40px rgba(0,0,0,.5); z-index: 3; }
+  .fly::before { content: ""; position: absolute; left: -7px; top: 18px; width: 12px; height: 12px; background: #121630; border-left: 1px solid #3b4785; border-bottom: 1px solid #3b4785; transform: rotate(45deg); }
+  .pin { font-size: 12px; color: #9aa0c8; padding: 6px 12px 2px; border-top: 1px solid #222850; margin-top: 4px; }
+
+  /* V3: Icon-Leiste */
+  .rail { width: 64px; flex: none; background: #0c0f1d; border-right: 1px solid #1a1e38; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .rbtn { width: 48px; height: 48px; border-radius: 10px; display: grid; place-items: center; color: #9aa0c8; font-size: 18px; position: relative; }
+  .rbtn.act { background: rgba(34,211,238,.14); color: #22d3ee; }
+  .rbtn small { position: absolute; bottom: 3px; font-size: 9px; letter-spacing: .04em; text-transform: uppercase; }
+  .tip { position: absolute; left: 290px; top: 128px; background: #121630; border: 1px solid #3b4785; border-radius: 8px; padding: 6px 10px; font-size: 14px; color: #fff; z-index: 3; }
+  .rgame { font-family: Rajdhani; font-weight: 700; font-size: 15px; color: #fff; padding-bottom: 8px; border-bottom: 1px solid #222850; width: 100%; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <span class="t">Multi Link · Destiny-Navigation</span>
+  <button class="on" onclick="show('a',this)">1 · Zweite Spalte</button>
+  <button onclick="show('b',this)">2 · Ausklapp-Menü</button>
+  <button onclick="show('c',this)">3 · Icon-Leiste</button>
+</div>
+
+<div id="a" class="variant on"><p class="desc"><b>1 · Zweite Spalte:</b> wird Destiny 1 oder 2 gewählt, öffnet sich direkt rechts neben der Seitenleiste eine zweite Spalte mit Übersicht, Inventar, Loadouts, Optimierer, Fortschritt und Händler. Oben ein Umschalter D1 / D2. Bei anderen Spielen verschwindet die Spalte. Immer sichtbar, klare Struktur – kostet etwas Breite.</p></div>
+<div id="b" class="variant"><p class="desc"><b>2 · Ausklapp-Menü:</b> neben dem gewählten Destiny-Eintrag klappt ein schwebendes Menü mit den Unterseiten auf (Pfeil zeigt auf das Spiel). Nach der Auswahl schließt es sich wieder, oder es wird per „Anheften“ dauerhaft offen gehalten. Spart Platz.</p></div>
+<div id="c" class="variant"><p class="desc"><b>3 · Icon-Leiste:</b> eine schmale Leiste mit großen Symbolen direkt rechts neben der Spielauswahl, Name als Kurztext darunter und als Tooltip. Platzsparend wie bei Discord, schnell zu treffen – Symbole muss man sich aber merken.</p></div>
+
+<script>
+  const tiles = (n) => Array.from({length: n}, (_, i) => `<div class="tile ${i % 11 === 3 ? 'ex' : ''}"><i></i></div>`).join('');
+  const inv = `<div class="inv">${['Titan','Jäger','Warlock'].map(c => `<div class="col"><span class="lbl">${c}</span><div class="tiles">${tiles(24)}</div></div>`).join('')}<div class="col"><span class="lbl">Tresor</span><div class="tiles">${tiles(72)}</div></div></div>`;
+  const content = (t) => `<div class="content"><h1>${t}</h1><span class="hint">Inhalt wie in der gewählten Inventar-Variante 1 (Kompakt wie DIM)</span>${inv}</div>`;
+  const side = (chev) => `<div class="side"><div class="logo">MULTI LINK</div>
+    <div class="nav">⌂ Dashboard</div><div class="nav">▤ Statistiken</div><div class="nav">◉ Freunde</div><div class="nav">▦ News</div>
+    <div class="sec">Spiele</div>
+    <div class="nav act"><span class="dot" style="background:#38bdf8"></span>Destiny 2${chev ? '<span class="chev">▸</span>' : ''}</div>
+    <div class="nav"><span class="dot" style="background:#7dd3fc"></span>Destiny</div>
+    <div class="nav"><span class="dot" style="background:#84cc16"></span>World of Tanks</div>
+    <div class="nav"><span class="dot" style="background:#f97316"></span>War Thunder</div>
+    <div class="nav"><span class="dot" style="background:#c084fc"></span>VRChat</div>
+    <div class="nav"><span class="dot" style="background:#ef4444"></span>Apex Legends</div>
+    <div class="nav"><span class="dot" style="background:#eab308"></span>Rainbow Six Siege</div>
+    <div class="nav"><span class="dot" style="background:#22c55e"></span>Call of Duty</div>
+    <div class="nav"><span class="dot" style="background:#94a3b8"></span>The Outlast Trials</div>
+    <div style="flex:1"></div><div class="nav">⚙ Einstellungen</div></div>`;
+  const pages = [['◫','Übersicht'],['▦','Inventar'],['⧉','Loadouts'],['⚙','Optimierer'],['▲','Fortschritt'],['⛁','Händler']];
+  const sub = (act) => pages.map((p) => `<div class="snav ${p[1] === act ? 'act' : ''}"><span class="ic">${p[0]}</span>${p[1]}</div>`).join('');
+
+  document.getElementById('a').insertAdjacentHTML('beforeend', `<div class="win">${side(false)}
+    <div class="sub"><div class="subhead"><span class="g">Destiny</span><div class="seg"><span>D1</span><span class="on">D2</span></div></div>${sub('Inventar')}
+      <div style="flex:1"></div><div class="snav"><span class="ic">⟳</span>vor 12 s</div></div>
+    ${content('Inventar')}</div>`);
+
+  document.getElementById('b').insertAdjacentHTML('beforeend', `<div class="win">${side(true)}
+    <div class="fly">${sub('Inventar')}<div class="pin">📌 Anheften</div></div>
+    ${content('Inventar')}</div>`);
+
+  document.getElementById('c').insertAdjacentHTML('beforeend', `<div class="win">${side(false)}
+    <div class="rail"><div class="rgame">D2</div>${pages.map((p) => `<div class="rbtn ${p[1] === 'Inventar' ? 'act' : ''}">${p[0]}<small>${p[1].slice(0, 5)}</small></div>`).join('')}</div>
+    <div class="tip">Loadouts</div>
+    ${content('Inventar')}</div>`);
+
+  function show(id, btn) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === id));
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b === btn));
+  }
+</script>
+</body>
+</html>

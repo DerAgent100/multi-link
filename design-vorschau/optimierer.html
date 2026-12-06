@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Loadout-Optimierer</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #d8dcf0; padding: 24px; font-size: 15px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch .t { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 980px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  .win { width: 1280px; height: 760px; display: grid; grid-template-columns: 210px 1fr; overflow: hidden; background: #0b0d17; border-radius: 12px; border: 1px solid #1e2240; }
+  .side { background: #0e1120; border-right: 1px solid #1a1e38; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .logo { font-family: Rajdhani; font-weight: 700; font-size: 24px; padding: 2px 12px 16px; color: #22d3ee; }
+  .nav { border-radius: 8px; color: #9aa0c8; padding: 8px 12px; font-size: 15px; }
+  .nav.act { background: rgba(34,211,238,.12); color: #fff; }
+  .nav.sub { padding-left: 28px; font-size: 14px; }
+  .sec { color: #7a80a8; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; padding: 14px 12px 6px; font-weight: 600; }
+  .main { padding: 22px 26px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  h1 { font-family: Rajdhani; font-weight: 700; font-size: 38px; color: #fff; line-height: 1; }
+  h3 { font-family: Rajdhani; font-weight: 600; font-size: 19px; color: #fff; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .lbl { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #9aa0c8; font-weight: 600; }
+  .hint { font-size: 14px; color: #9aa0c8; }
+  .num { font-family: "JetBrains Mono"; font-weight: 600; color: #fff; }
+  .btn { background: #ff5a36; color: #140805; font-weight: 700; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 15px; font-family: "Barlow Condensed"; letter-spacing: .05em; text-transform: uppercase; }
+  .btn2 { background: transparent; color: #d8dcf0; border: 1px solid #333a66; border-radius: 8px; padding: 7px 12px; font-size: 14px; font-family: "Barlow Condensed"; }
+  .btn2.on { border-color: #22d3ee; color: #fff; background: rgba(34,211,238,.08); }
+  .card { background: #121630; border: 1px solid #222850; border-radius: 12px; padding: 16px; }
+  .item { width: 42px; height: 42px; border-radius: 4px; position: relative; flex: none; }
+  .item .ic { position: absolute; inset: 2px; border-radius: 2px; }
+  .r-ex { background: #c8a23a; } .r-ex .ic { background: linear-gradient(135deg, #3d3220, #6a5528); }
+  .r-le { background: #6b3d8a; } .r-le .ic { background: linear-gradient(135deg, #2a1d38, #43305a); }
+  .items { display: flex; gap: 5px; }
+
+  /* Stat-Regler */
+  .stat { display: grid; grid-template-columns: 110px 1fr 70px; gap: 10px; align-items: center; padding: 6px 0; }
+  .track { height: 8px; background: #1c2044; border-radius: 4px; position: relative; }
+  .track .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #22d3ee; border-radius: 4px; }
+  .track .knob { position: absolute; top: -5px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #22d3ee; transform: translateX(-50%); }
+  .prio { display: flex; flex-direction: column; gap: 6px; }
+  .pr { display: flex; align-items: center; gap: 10px; background: #0e1120; border: 1px solid #2a2f58; border-radius: 8px; padding: 8px 10px; }
+  .pr .grip { color: #6f76a8; }
+  .pr .n { font-family: "JetBrains Mono"; color: #22d3ee; width: 18px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .chk i { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #3a4276; display: inline-block; }
+  .chk i.on { background: #22d3ee; border-color: #22d3ee; }
+
+  /* Ergebnisse */
+  .res { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 12px; border-radius: 10px; background: #121630; border: 1px solid #222850; }
+  .res.best { border-color: #22d3ee; }
+  .tiers { display: flex; gap: 8px; font-family: "JetBrains Mono"; font-size: 13px; color: #c8cce8; flex-wrap: wrap; }
+  .tiers b { color: #fff; }
+  .tiers b.hit { color: #22c55e; }
+  .total { font-family: Rajdhani; font-weight: 700; font-size: 22px; color: #fff; }
+  .three { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 16px; min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+
+  /* V2 Assistent */
+  .steps { display: flex; gap: 10px; align-items: center; }
+  .st { display: flex; align-items: center; gap: 8px; color: #9aa0c8; font-weight: 600; }
+  .st b { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #333a66; display: grid; place-items: center; font-family: "JetBrains Mono"; font-size: 12px; }
+  .st.done b { background: #22c55e; border-color: #22c55e; color: #0b0d17; }
+  .st.act { color: #fff; } .st.act b { background: #22d3ee; border-color: #22d3ee; color: #0b0d17; }
+  .ln { flex: 1; height: 1px; background: #2a2f58; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tile { background: #121630; border: 1px solid #222850; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .tile.on { border-color: #22d3ee; background: rgba(34,211,238,.06); }
+  .tile strong { color: #fff; font-size: 18px; }
+
+  /* V3 Matrix */
+  .bars { display: flex; gap: 4px; align-items: flex-end; height: 40px; }
+  .bars span { width: 14px; background: #22d3ee; border-radius: 2px 2px 0 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid #1c2044; }
+  th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #9aa0c8; font-weight: 600; }
+  td.n { font-family: "JetBrains Mono"; font-size: 14px; }
+  td.n.hit { color: #22c55e; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill { border: 1px solid #333a66; border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+  .pill b { font-family: "JetBrains Mono"; color: #22d3ee; }
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <span class="t">Multi Link · Loadout-Optimierer</span>
+  <button class="on" onclick="show('a',this)">1 · Regler und Ergebnisse</button>
+  <button onclick="show('b',this)">2 · Assistent</button>
+  <button onclick="show('c',this)">3 · Ergebnis-Tabelle</button>
+</div>
+
+<div id="a" class="variant on"><p class="desc"><b>1 · Regler und Ergebnisse:</b> links Mindestwerte pro Stat als Schieberegler, Priorität per Ziehen, Optionen (Exotic festlegen, Mods einrechnen, Meisterwerk annehmen). Rechts die besten Kombinationen sofort sortiert. So arbeitet der DIM-Optimierer – schnell für Kenner.</p></div>
+<div id="b" class="variant"><p class="desc"><b>2 · Assistent:</b> drei Schritte – Ziel wählen (z. B. „Fähigkeiten-Build“, „Überleben“, „PvP“), Exotic wählen, Ergebnisse. Vorlagen setzen die Regler automatisch. Einsteigerfreundlich, Feinjustierung über „Erweitert“.</p></div>
+<div id="c" class="variant"><p class="desc"><b>3 · Ergebnis-Tabelle:</b> (Armor 3.0: sechs Stats von 0 bis 200) Mindestwerte als kompakte Filter oben, darunter alle passenden Kombinationen als sortierbare Tabelle mit jeder Stat als Spalte. Am besten zum Vergleichen vieler Ergebnisse.</p></div>
+
+<script>
+  const side = `<div class="side"><div class="logo">MULTI LINK</div><div class="nav">⌂ Dashboard</div><div class="nav">▤ Statistiken</div><div class="nav">◉ Freunde</div><div class="nav">▦ News</div>
+    <div class="sec">Inventar</div><div class="nav sub">Inventar</div><div class="nav sub">Loadouts</div><div class="nav act sub">Optimierer</div><div class="nav sub">Fortschritt</div><div class="nav sub">Händler</div>
+    <div class="sec">Spiele</div><div class="nav">Destiny 2</div><div class="nav">+ 8 weitere</div><div style="flex:1"></div><div class="nav">⚙ Einstellungen</div></div>`;
+  const it = (ex) => `<div class="item ${ex ? 'r-ex' : 'r-le'}"><div class="ic"></div></div>`;
+  const STATS = ['Waffen','Gesundheit','Klasse','Granate','Super','Nahkampf'];
+  const S = ['Waf','Ges','Kla','Gra','Sup','Nah'];
+  const mins = [0, 150, 0, 120, 60, 0];
+  const results = [[42,168,35,151,88,26,510],[30,172,48,138,76,40,504],[55,160,31,129,92,33,500],[25,155,60,140,70,44,494],[38,151,45,126,110,22,492],[20,180,28,122,65,70,485]];
+  const tiers = (r) => `<div class="tiers">${r.slice(0,6).map((v,i)=>`<span>${S[i]} <b class="${mins[i] && v>=mins[i] ? 'hit':''}">${v}</b></span>`).join('')}</div>`;
+
+  document.getElementById('a').insertAdjacentHTML('beforeend', `<div class="win">${side}<div class="main">
+    <div class="row"><h1>Optimierer</h1><div class="row"><button class="btn2 on">Titan</button><button class="btn2">Jäger</button><button class="btn2">Warlock</button></div></div>
+    <div class="three"><div class="col">
+      <div class="card"><h3>Mindestwerte</h3>${STATS.map((s,i)=>`<div class="stat"><span>${s}</span><div class="track"><div class="fill" style="width:${mins[i]/2}%"></div><div class="knob" style="left:${mins[i]/2}%"></div></div><span class="num">≥ ${mins[i]}</span></div>`).join('')}</div>
+      <div class="card"><h3>Optionen</h3><div class="opts">
+        <div class="row"><span>Exotic</span><div class="row" style="gap:8px">${it(true)}<span class="hint">Herz der Inneren Lichter</span></div></div>
+        <div class="chk"><i class="on"></i>Meisterwerk für alle annehmen</div><div class="chk"><i class="on"></i>Stat-Mods einrechnen</div><div class="chk"><i></i>Nur Items mit Tag „Behalten“</div></div></div>
+    </div>
+    <div class="col"><div class="row"><span class="hint">1.284 Kombinationen geprüft · 42 erfüllen alle Mindestwerte</span><span class="lbl">sortiert nach Gesamt</span></div>
+      ${results.map((r,i)=>`<div class="res ${i===0?'best':''}"><div style="display:flex;flex-direction:column;gap:8px"><div class="items">${it(i%3===0)}${it(false)}${it(true)}${it(false)}${it(false)}</div>${tiers(r)}</div><div style="text-align:right"><div class="total">${r[6]}</div><button class="btn2" style="margin-top:6px">Als Loadout speichern</button></div></div>`).join('')}
+    </div></div>
+  </div></div>`);
+
+  document.getElementById('b').insertAdjacentHTML('beforeend', `<div class="win">${side}<div class="main">
+    <h1>Optimierer</h1>
+    <div class="steps"><div class="st done"><b>✓</b>Klasse</div><div class="ln"></div><div class="st act"><b>2</b>Ziel</div><div class="ln"></div><div class="st"><b>3</b>Exotic</div><div class="ln"></div><div class="st"><b>4</b>Ergebnisse</div></div>
+    <h3 style="font-size:26px;margin:8px 0 0">Was möchtest du optimieren?</h3>
+    <div class="tiles">
+      <div class="tile on"><strong>Überleben</strong><span class="hint">Widerstand 100, Erholung hoch – für Raids und Großmeister</span><div class="bars"><span style="height:30%"></span><span style="height:100%"></span><span style="height:80%"></span><span style="height:50%"></span><span style="height:30%"></span><span style="height:20%"></span></div></div>
+      <div class="tile"><strong>Fähigkeiten</strong><span class="hint">Disziplin, Stärke und Intellekt für viele Granaten und Supers</span><div class="bars"><span style="height:10%"></span><span style="height:60%"></span><span style="height:40%"></span><span style="height:100%"></span><span style="height:70%"></span><span style="height:80%"></span></div></div>
+      <div class="tile"><strong>PvP</strong><span class="hint">Mobilität und Erholung für den Schmelztiegel</span><div class="bars"><span style="height:90%"></span><span style="height:50%"></span><span style="height:100%"></span><span style="height:40%"></span><span style="height:30%"></span><span style="height:20%"></span></div></div>
+      <div class="tile"><strong>Gleichmäßig</strong><span class="hint">Möglichst hohe Gesamtwerte</span></div>
+      <div class="tile"><strong>Aus Loadout</strong><span class="hint">Werte eines gespeicherten Loadouts verbessern</span></div>
+      <div class="tile"><strong>Eigene Werte</strong><span class="hint">Alle Regler selbst einstellen (Erweitert)</span></div>
+    </div>
+    <div style="flex:1"></div>
+    <div class="row"><button class="btn2">← Zurück</button><button class="btn">Weiter →</button></div>
+  </div></div>`);
+
+  document.getElementById('c').insertAdjacentHTML('beforeend', `<div class="win">${side}<div class="main">
+    <div class="row"><h1>Optimierer</h1><div class="row"><button class="btn2 on">Titan</button><button class="btn2">Jäger</button><button class="btn2">Warlock</button></div></div>
+    <div class="filters">${STATS.map((s,i)=>`<span class="pill">${s} ≥ <b>${mins[i]}</b></span>`).join('')}<span class="pill">Exotic: <b>Herz d. I. L.</b></span><span class="pill">+ Meisterwerk</span><span class="pill">+ Mods</span></div>
+    <div class="card" style="padding:6px 14px;overflow:hidden">
+    <table><thead><tr><th>Items</th>${S.map(s=>`<th>${s}</th>`).join('')}<th>Gesamt ▾</th><th></th></tr></thead><tbody>
+    ${[...results, ...results.slice(0,4)].map((r,i)=>`<tr><td><div class="items">${it(i%3===0)}${it(false)}${it(true)}${it(false)}${it(false)}</div></td>${r.slice(0,6).map((v,j)=>`<td class="n ${mins[j] && v>=mins[j]?'hit':''}">${v}</td>`).join('')}<td class="n" style="color:#fff">${r[6]}</td><td><button class="btn2">Speichern</button></td></tr>`).join('')}
+    </tbody></table></div>
+  </div></div>`);
+
+  function show(id, btn) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === id));
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b === btn));
+  }
+</script>
+</body>
+</html>

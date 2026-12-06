@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Inventar</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #d8dcf0; padding: 24px; font-size: 15px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch .t { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 980px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  .win { width: 1280px; height: 800px; display: grid; grid-template-columns: 210px 1fr; overflow: hidden; background: #0b0d17; border-radius: 12px; border: 1px solid #1e2240; position: relative; }
+  .side { background: #0e1120; border-right: 1px solid #1a1e38; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .logo { font-family: Rajdhani; font-weight: 700; font-size: 24px; padding: 2px 12px 16px; color: #22d3ee; }
+  .nav { border-radius: 8px; color: #9aa0c8; padding: 8px 12px; font-size: 15px; }
+  .nav.act { background: rgba(34,211,238,.12); color: #fff; }
+  .nav.sub { padding-left: 28px; font-size: 14px; }
+  .sec { color: #7a80a8; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; padding: 14px 12px 6px; font-weight: 600; }
+  .main { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+
+  /* Kopfzeile */
+  .top { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #1c2044; }
+  .search { flex: 1; background: #080a12; border: 1px solid #2a2f58; border-radius: 8px; padding: 9px 14px; font-family: "JetBrains Mono"; font-size: 14px; color: #fff; }
+  .search span { color: #22d3ee; }
+  .btn2 { background: transparent; color: #d8dcf0; border: 1px solid #333a66; border-radius: 8px; padding: 8px 14px; font-size: 15px; font-family: "Barlow Condensed"; }
+  .btn2.on { border-color: #22d3ee; color: #fff; background: rgba(34,211,238,.08); }
+  .btn { background: #ff5a36; color: #140805; font-weight: 700; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 15px; font-family: "Barlow Condensed"; letter-spacing: .05em; text-transform: uppercase; }
+  .farm { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #9aa0c8; }
+  .tog { width: 36px; height: 20px; border-radius: 10px; background: #22d3ee; position: relative; }
+  .tog::after { content: ""; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #0b0d17; }
+  .lbl { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #9aa0c8; font-weight: 600; }
+  .num { font-family: "JetBrains Mono"; font-weight: 600; color: #fff; }
+
+  /* Charakter-Köpfe */
+  .chead { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #121630; border: 1px solid #222850; }
+  .emb { width: 36px; height: 36px; border-radius: 6px; flex: none; }
+  .cname { font-family: Rajdhani; font-weight: 700; font-size: 18px; color: #fff; line-height: 1; }
+  .cpow { font-family: "JetBrains Mono"; font-size: 14px; color: #f5d76e; }
+
+  /* Items */
+  .item { position: relative; border-radius: 4px; flex: none; cursor: grab; }
+  .item .ic { position: absolute; inset: 2px; border-radius: 2px; }
+  .item .pw { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(8,10,18,.82); font-family: "JetBrains Mono"; font-size: 10px; text-align: right; padding: 0 3px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+  .item .el { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .item .tag { position: absolute; top: 3px; right: 3px; font-size: 10px; }
+  .item .wl { position: absolute; top: 3px; left: 3px; font-size: 10px; }
+  .item.sel { outline: 2px solid #22d3ee; outline-offset: 1px; }
+  .item.dim { opacity: .25; }
+  .r-ex { background: #c8a23a; } .r-ex .ic { background: linear-gradient(135deg, #3d3220, #6a5528); }
+  .r-le { background: #6b3d8a; } .r-le .ic { background: linear-gradient(135deg, #2a1d38, #43305a); }
+  .r-ra { background: #4f7ab0; } .r-ra .ic { background: linear-gradient(135deg, #1d2a3a, #2c4058); }
+
+  /* Variante 1: Kompakt wie DIM */
+  .v1 .cols { flex: 1; display: grid; grid-template-columns: repeat(3, 210px) 1fr; gap: 14px; padding: 14px 20px; overflow: hidden; }
+  .v1 .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .bucket { display: grid; grid-template-columns: 52px 1fr; gap: 6px; align-items: start; }
+  .bucket .eq { width: 52px; height: 52px; }
+  .bucket .rest { display: flex; flex-wrap: wrap; gap: 4px; }
+  .bucket .rest .item { width: 46px; height: 46px; }
+  .blabel { grid-column: 1 / -1; }
+  .vault { display: flex; flex-direction: column; gap: 10px; }
+  .vault .grid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .vault .grid .item { width: 46px; height: 46px; }
+
+  /* Variante 2: Große Karten */
+  .v2 .cols { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr) 1.25fr; gap: 14px; padding: 14px 20px; overflow: hidden; }
+  .v2 .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card-item { display: flex; gap: 10px; align-items: center; background: #121630; border: 1px solid #222850; border-radius: 8px; padding: 6px 8px 6px 6px; }
+  .card-item .item { width: 44px; height: 44px; }
+  .card-item .nm { font-weight: 600; color: #fff; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-item .meta { font-size: 12px; color: #9aa0c8; }
+  .card-item.eqd { border-color: #3b4785; background: #161b3a; }
+  .v2 .vault .grid .item { width: 44px; height: 44px; }
+
+  /* Variante 3: mit Detailspalte */
+  .v3 .body { flex: 1; display: grid; grid-template-columns: 1fr 330px; min-height: 0; }
+  .v3 .cols { display: grid; grid-template-columns: repeat(3, 180px) 1fr; gap: 12px; padding: 14px 16px; overflow: hidden; }
+  .v3 .bucket { grid-template-columns: 48px 1fr; }
+  .v3 .bucket .eq { width: 48px; height: 48px; }
+  .v3 .bucket .rest .item, .v3 .vault .grid .item { width: 42px; height: 42px; }
+  .detail { border-left: 1px solid #1c2044; background: #0e1120; padding: 18px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+
+  /* Item-Details (Popup / Spalte) */
+  .dhead { border-radius: 10px; padding: 14px; background: linear-gradient(180deg, #43305a, #2a1d38); }
+  .dhead.ex { background: linear-gradient(180deg, #6a5528, #3d3220); }
+  .dname { font-family: Rajdhani; font-weight: 700; font-size: 24px; color: #fff; line-height: 1; }
+  .dtype { font-size: 13px; color: #e8dcf5; margin-top: 4px; }
+  .dpow { font-family: "JetBrains Mono"; font-size: 26px; color: #fff; font-weight: 600; margin-top: 8px; }
+  .stat { display: grid; grid-template-columns: 110px 1fr 34px; gap: 8px; align-items: center; font-size: 14px; padding: 2px 0; }
+  .bar { height: 7px; background: #1c2044; border-radius: 3px; overflow: hidden; }
+  .bar div { height: 100%; background: #d8dcf0; }
+  .bar div.mw { background: #f5d76e; }
+  .perks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .perk { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; text-align: center; color: #c8cce8; }
+  .perk i { width: 34px; height: 34px; border-radius: 50%; background: #1d2240; border: 1px solid #3a4276; display: block; }
+  .perk.wl i { border-color: #22c55e; box-shadow: 0 0 0 2px rgba(34,197,94,.25); }
+  .tagrow { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tagrow span { border: 1px solid #333a66; border-radius: 6px; padding: 4px 9px; font-size: 13px; }
+  .tagrow span.on { border-color: #22d3ee; color: #fff; background: rgba(34,211,238,.08); }
+  .note { background: #080a12; border: 1px solid #2a2f58; border-radius: 8px; padding: 8px 10px; font-size: 14px; color: #c8cce8; }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pop { position: absolute; width: 330px; background: #0e1120; border: 1px solid #3b4785; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <span class="t">Multi Link · Inventar (Destiny 2)</span>
+  <button class="on" onclick="show('a',this)">1 · Kompakt wie DIM</button>
+  <button onclick="show('b',this)">2 · Große Karten</button>
+  <button onclick="show('c',this)">3 · Mit Detailspalte</button>
+</div>
+
+<div id="a" class="variant on v1"><p class="desc"><b>1 · Kompakt wie DIM:</b> kleine Item-Icons, eine Spalte pro Charakter (ausgerüstetes Item groß links), rechts der Tresor. Zeigt am meisten auf einmal. Klick auf ein Item öffnet ein schwebendes Detail-Fenster mit Perks, Stats, Tags und Aktionen.</p></div>
+<div id="b" class="variant v2"><p class="desc"><b>2 · Große Karten:</b> jedes Charakter-Item als Zeile mit Name, Typ und Power – besser lesbar, aber weniger Items sichtbar (Scrollen nötig). Tresor rechts kompakt. Details ebenfalls als schwebendes Fenster.</p></div>
+<div id="c" class="variant v3"><p class="desc"><b>3 · Mit Detailspalte:</b> kompakte Spalten wie bei 1, aber rechts eine feste Detailspalte für das gewählte Item – nichts verdeckt das Inventar, gut zum schnellen Vergleichen und Taggen.</p></div>
+
+<script>
+  const R = ['r-le','r-le','r-le','r-ex','r-le','r-ra','r-le'];
+  const EL = ['#f97316','#38bdf8','#a855f7','#22c55e','#7dd3fc'];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  function item(cls = '', pw) {
+    const r = R[Math.floor(rnd() * R.length)];
+    const p = pw ?? (1990 + Math.floor(rnd() * 25));
+    const tag = rnd() > .85 ? '<span class="tag">★</span>' : rnd() > .9 ? '<span class="tag">🗑</span>' : '';
+    const wl = rnd() > .8 ? '<span class="wl">👍</span>' : '';
+    return `<div class="item ${r} ${cls}"><div class="ic"></div>${tag}${wl}<div class="pw"><i class="el" style="background:${EL[Math.floor(rnd()*EL.length)]}"></i>${p}</div></div>`;
+  }
+  const buckets = ['Kinetik','Energie','Power','Helm','Arme','Brust','Beine','Klassen-Item'];
+  const chars = [['Titan','2013','#b45309'],['Jäger','2010','#0e7490'],['Warlock','2008','#6d28d9']];
+  const side = `<div class="side"><div class="logo">MULTI LINK</div><div class="nav">⌂ Dashboard</div><div class="nav">▤ Statistiken</div><div class="nav">◉ Freunde</div><div class="nav">▦ News</div>
+    <div class="sec">Inventar</div><div class="nav act sub">Inventar</div><div class="nav sub">Loadouts</div><div class="nav sub">Optimierer</div><div class="nav sub">Fortschritt</div><div class="nav sub">Händler</div>
+    <div class="sec">Spiele</div><div class="nav">Destiny 2</div><div class="nav">World of Tanks</div><div class="nav">+ 7 weitere</div><div style="flex:1"></div><div class="nav">⚙ Einstellungen</div></div>`;
+  const top = `<div class="top">
+    <div class="search"><span>is:weapon</span> <span>power:&gt;2005</span> fatebringer<span style="opacity:.5">▏</span></div>
+    <button class="btn2 on">Spalten</button><button class="btn2">Fach für Fach</button>
+    <div class="farm"><div class="tog"></div>Farming</div>
+    <button class="btn2">⟳ vor 12 s</button></div>`;
+  function chead(c) { return `<div class="chead"><div class="emb" style="background:${c[2]}"></div><div><div class="cname">${c[0]}</div><div class="cpow">◆ ${c[1]}</div></div></div>`; }
+
+  function detail(pop) {
+    return `<div class="dhead ex"><div class="dname">Ace of Spades</div><div class="dtype">Exotische Handfeuerwaffe · Kinetik</div><div class="dpow">◆ 2010</div></div>
+      <div><div class="lbl" style="margin-bottom:6px">Perks <span style="color:#22c55e">· 👍 God Roll (voltron)</span></div>
+      <div class="perks"><div class="perk wl"><i></i>Lauf mit Kanneluren</div><div class="perk"><i></i>Hochkaliber</div><div class="perk wl"><i></i>Leichentuch</div><div class="perk wl"><i></i>Memento Mori</div></div></div>
+      <div><div class="lbl" style="margin-bottom:6px">Werte</div>
+      <div class="stat"><span>Reichweite</span><div class="bar"><div style="width:62%"></div></div><span class="num">62</span></div>
+      <div class="stat"><span>Stabilität</span><div class="bar"><div class="mw" style="width:71%"></div></div><span class="num">71</span></div>
+      <div class="stat"><span>Handhabung</span><div class="bar"><div style="width:55%"></div></div><span class="num">55</span></div>
+      <div class="stat"><span>Nachladen</span><div class="bar"><div style="width:48%"></div></div><span class="num">48</span></div></div>
+      <div class="tagrow"><span class="on">★ Favorit</span><span>Behalten</span><span>Infusion</span><span>🗑 Müll</span></div>
+      <div class="note">Notiz: PvP-Hauptwaffe, nicht abbauen</div>
+      <div class="acts"><button class="btn">Ausrüsten</button><button class="btn2">→ Titan</button><button class="btn2">→ Jäger</button><button class="btn2">→ Tresor</button></div>`;
+  }
+
+  // Variante 1 & 3 (kompakt)
+  function compact(n, colW) {
+    let html = '';
+    chars.forEach((c, ci) => {
+      html += `<div class="col">${chead(c)}`;
+      buckets.slice(0, n).forEach((b, bi) => {
+        const sel = ci === 0 && bi === 0 ? 'sel' : '';
+        html += `<div class="bucket"><span class="lbl blabel">${ci === 0 ? b : '&nbsp;'}</span><div class="eq">${item(sel + ' eq', ci === 0 && bi === 0 ? 2010 : undefined).replace('class="item', 'style="width:100%;height:100%" class="item')}</div><div class="rest">${Array.from({length: 3 + Math.floor(rnd()*4)}, () => item()).join('')}</div></div>`;
+      });
+      html += `</div>`;
+    });
+    html += `<div class="vault"><div class="chead"><div class="emb" style="background:#334155"></div><div><div class="cname">Tresor</div><div class="cpow" style="color:#9aa0c8">412 / 600</div></div></div>
+      <span class="lbl">Waffen</span><div class="grid">${Array.from({length: 54}, () => item()).join('')}</div>
+      <span class="lbl">Rüstung</span><div class="grid">${Array.from({length: 36}, () => item()).join('')}</div></div>`;
+    return html;
+  }
+
+  document.getElementById('a').insertAdjacentHTML('beforeend',
+    `<div class="win">${side}<div class="main">${top}<div class="cols">${compact(6)}</div></div>
+     <div class="pop" style="left:470px;top:120px">${detail()}</div></div>`);
+
+  // Variante 2 (Karten)
+  const names = [['Ace of Spades','Handfeuerwaffe',1],['Fatebringer','Handfeuerwaffe',0],['Funkenregen','Impulsgewehr',0],['Gjallarhorn','Raketenwerfer',1],['Zielsucher','Scout-Gewehr',0],['Erinnerung','Fusionsgewehr',0],['Sonnenhelm','Helm',0],['Herz der Flamme','Brust',1]];
+  let v2 = '';
+  chars.forEach((c, ci) => {
+    v2 += `<div class="col">${chead(c)}`;
+    names.forEach((n, i) => {
+      const it = item(ci === 0 && i === 0 ? 'sel' : '', 1995 + ((i * 7 + ci * 3) % 18)).replace(/r-(le|ex|ra)/, n[2] ? 'r-ex' : 'r-le');
+      v2 += `${i % 2 === 0 && i < 6 ? `<span class="lbl">${['Kinetik','Energie','Power'][i/2]}</span>` : i === 6 ? '<span class="lbl">Rüstung</span>' : ''}
+        <div class="card-item ${i % 2 === 0 ? 'eqd' : ''}">${it}<div style="min-width:0"><div class="nm">${n[0]}</div><div class="meta">${n[1]}${i % 2 === 0 ? ' · ausgerüstet' : ''}</div></div></div>`;
+    });
+    v2 += `</div>`;
+  });
+  v2 += `<div class="vault"><div class="chead"><div class="emb" style="background:#334155"></div><div><div class="cname">Tresor</div><div class="cpow" style="color:#9aa0c8">412 / 600</div></div></div><span class="lbl">Waffen</span><div class="grid">${Array.from({length: 50}, () => item()).join('')}</div><span class="lbl">Rüstung</span><div class="grid">${Array.from({length: 30}, () => item()).join('')}</div></div>`;
+  document.getElementById('b').insertAdjacentHTML('beforeend',
+    `<div class="win">${side}<div class="main">${top}<div class="cols">${v2}</div></div>
+     <div class="pop" style="left:560px;top:150px">${detail()}</div></div>`);
+
+  // Variante 3 (Detailspalte)
+  document.getElementById('c').insertAdjacentHTML('beforeend',
+    `<div class="win">${side}<div class="main">${top}<div class="body"><div class="cols">${compact(6)}</div><div class="detail">${detail()}</div></div></div></div>`);
+
+  function show(id, btn) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === id));
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b === btn));
+  }
+</script>
+</body>
+</html>

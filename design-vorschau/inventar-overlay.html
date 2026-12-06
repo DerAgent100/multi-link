@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Inventar-Overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #e4e8f5; padding: 24px; font-size: 15px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch .t { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 980px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  .game { width: 1200px; height: 675px; position: relative; overflow: hidden; border-radius: 8px;
+    background: linear-gradient(180deg, #3b4a63 0%, #6b7a8a 42%, #2f3a3f 55%, #1b2226 100%); }
+  .game::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: repeating-linear-gradient(100deg, rgba(0,0,0,.14) 0 40px, transparent 40px 90px); }
+  .gamehud { position: absolute; left: 24px; bottom: 20px; font-family: "JetBrains Mono"; font-size: 13px; color: #fff; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 4px; }
+  .ov { position: absolute; background: rgba(11,13,23,.9); border: 1px solid rgba(34,211,238,.35); border-radius: 12px; }
+  .lbl { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #a3abd0; font-weight: 600; }
+  .title { font-family: Rajdhani; font-weight: 700; color: #fff; font-size: 20px; }
+  .key { font-family: "JetBrains Mono"; font-size: 11px; color: #a3abd0; border: 1px solid #333a60; border-radius: 4px; padding: 1px 6px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .btn { background: #ff5a36; color: #140805; font-weight: 700; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 14px; font-family: "Barlow Condensed"; text-transform: uppercase; letter-spacing: .05em; }
+  .btn2 { background: transparent; color: #e4e8f5; border: 1px solid #333a66; border-radius: 8px; padding: 6px 10px; font-size: 14px; font-family: "Barlow Condensed"; }
+  .item { width: 44px; height: 44px; border-radius: 4px; position: relative; flex: none; }
+  .item .ic { position: absolute; inset: 2px; border-radius: 2px; }
+  .item .pw { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(8,10,18,.85); font-family: "JetBrains Mono"; font-size: 10px; text-align: right; padding: 0 3px; }
+  .r-ex { background: #c8a23a; } .r-ex .ic { background: linear-gradient(135deg, #3d3220, #6a5528); }
+  .r-le { background: #6b3d8a; } .r-le .ic { background: linear-gradient(135deg, #2a1d38, #43305a); }
+  .items { display: flex; gap: 5px; flex-wrap: wrap; }
+  .lo { background: rgba(255,255,255,.04); border: 1px solid #2a2f58; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .lo.act { border-color: #22d3ee; }
+  .lo .nm { color: #fff; font-weight: 600; font-size: 16px; }
+  .space { display: flex; gap: 14px; font-family: "JetBrains Mono"; font-size: 12px; color: #c8cce8; }
+  .space b { color: #fff; }
+  .search { background: #080a12; border: 1px solid #2a2f58; border-radius: 8px; padding: 7px 12px; font-family: "JetBrains Mono"; font-size: 13px; color: #fff; }
+  .search span { color: #22d3ee; }
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <span class="t">Multi Link · Inventar-Overlay (im Spiel)</span>
+  <button class="on" onclick="show('a',this)">1 · Schnell-Loadouts</button>
+  <button onclick="show('b',this)">2 · Seitenpanel</button>
+  <button onclick="show('c',this)">3 · Volles Inventar</button>
+</div>
+
+<div id="a" class="variant on"><p class="desc"><b>1 · Schnell-Loadouts:</b> eine schmale Leiste unten mit deinen Loadouts – ein Klick legt es an. Dazu Tresor- und Postmeister-Platz. Verdeckt kaum etwas, perfekt für „schnell umrüsten zwischen zwei Aktivitäten“.</p></div>
+<div id="b" class="variant"><p class="desc"><b>2 · Seitenpanel:</b> rechts ein Panel mit der aktuellen Ausrüstung des gespielten Charakters, Loadouts, Suche und „In den Tresor“-Knöpfen. Mehr Möglichkeiten, verdeckt aber ein Drittel des Bildes.</p></div>
+<div id="c" class="variant"><p class="desc"><b>3 · Volles Inventar:</b> das komplette Inventar wie im Hauptfenster als halbtransparentes Fenster in der Bildmitte. Alles möglich, das Spiel ist aber fast ganz verdeckt – eher für Pausen im Orbit.</p></div>
+
+<script>
+  const it = (ex, p) => `<div class="item ${ex ? 'r-ex' : 'r-le'}"><div class="ic"></div><div class="pw">${p ?? 2010}</div></div>`;
+  const set = (exAt, n = 8) => Array.from({length: n}, (_, i) => it(i === exAt, 2000 + ((i * 7) % 14))).join('');
+  const los = [['PvP – Schmelztiegel', 0], ['Raid – Schaden', 2], ['Dungeon Solo', 4], ['Farming', 1]];
+  const space = `<div class="space"><span>Tresor <b>412/600</b></span><span>Postmeister <b>7/21</b></span><span>Waffen-Slots <b>8/9</b></span></div>`;
+
+  document.getElementById('a').insertAdjacentHTML('beforeend', `<div class="game"><div class="gamehud">[ Spielbild – Destiny 2 ]</div>
+    <div class="ov" style="left:50%;transform:translateX(-50%);bottom:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;width:1020px">
+      <div class="row"><span class="title">Loadouts · Titan</span>${space}<span class="key">Strg+Shift+I</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${los.map((l,i)=>`<div class="lo ${i===1?'act':''}"><div class="row"><span class="nm">${l[0]}</span><button class="btn">Anlegen</button></div><div class="items">${set(l[1], 5)}</div></div>`).join('')}</div>
+    </div></div>`);
+
+  document.getElementById('b').insertAdjacentHTML('beforeend', `<div class="game"><div class="gamehud">[ Spielbild – Destiny 2 ]</div>
+    <div class="ov" style="top:14px;right:14px;bottom:14px;width:380px;padding:14px;display:flex;flex-direction:column;gap:12px">
+      <div class="row"><span class="title">Titan · ◆ 2013</span><span class="key">Strg+Shift+I</span></div>
+      <div class="search"><span>is:weapon</span> fate▏</div>
+      <div><div class="lbl" style="margin-bottom:6px">Ausgerüstet</div><div class="items">${set(0)}</div></div>
+      <div><div class="lbl" style="margin-bottom:6px">Im Inventar</div><div class="items">${Array.from({length:15},(_,i)=>it(i===5, 1995+i)).join('')}</div></div>
+      <div class="row" style="justify-content:flex-start"><button class="btn2">Alles Unnötige → Tresor</button><button class="btn2">Postmeister leeren</button></div>
+      <div class="lbl">Loadouts</div>
+      ${los.slice(0,3).map(l=>`<div class="row" style="padding:4px 0"><span style="color:#fff;font-size:15px">${l[0]}</span><button class="btn">Anlegen</button></div>`).join('')}
+      <div style="flex:1"></div>${space}
+    </div></div>`);
+
+  document.getElementById('c').insertAdjacentHTML('beforeend', `<div class="game"><div class="gamehud">[ Spielbild – Destiny 2 ]</div>
+    <div class="ov" style="inset:30px 40px;padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div class="row"><span class="title">Inventar</span><div class="search" style="flex:1;margin:0 14px"><span>is:armor</span> ▏</div>${space}<span class="key">Strg+Shift+I</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,170px) 1fr;gap:12px;flex:1;overflow:hidden">
+        ${['Titan','Jäger','Warlock'].map((c,ci)=>`<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">${c}</span>${Array.from({length:5},(_,b)=>`<div class="items">${it(ci===0&&b===0)}${Array.from({length:2},()=>it(false)).join('')}</div>`).join('')}</div>`).join('')}
+        <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Tresor</span><div class="items">${Array.from({length:60},(_,i)=>it(i%9===0, 1990+(i%20))).join('')}</div></div>
+      </div>
+    </div></div>`);
+
+  function show(id, btn) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === id));
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b === btn));
+  }
+</script>
+</body>
+</html>

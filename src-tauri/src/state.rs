@@ -1,4 +1,4 @@
-use crate::{db, integrations::vrchat::VrcState, settings::Settings};
+use crate::{db, destiny::DestinyState, integrations::vrchat::VrcState, settings::Settings};
 use rusqlite::Connection;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -35,6 +35,7 @@ pub struct AppState {
     /// Manuelle Überschreibung der Overlay-Sichtbarkeit bis zum nächsten Spielwechsel
     pub overlay_manual: Mutex<Option<bool>>,
     pub shortcuts: Mutex<HashMap<u32, String>>,
+    pub destiny: Arc<DestinyState>,
 }
 
 impl AppState {
@@ -53,6 +54,8 @@ impl AppState {
             .timeout(std::time::Duration::from_secs(15))
             .build()?;
 
+        let destiny = Arc::new(DestinyState::default());
+        *destiny.client_id_setting.write().unwrap() = settings.bungie_client_id.clone();
         Ok(Self {
             db: Mutex::new(conn),
             db_path,
@@ -65,6 +68,7 @@ impl AppState {
             overlay_edit: AtomicBool::new(false),
             overlay_manual: Mutex::new(None),
             shortcuts: Mutex::new(HashMap::new()),
+            destiny,
         })
     }
 

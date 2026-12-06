@@ -22,6 +22,7 @@ pub fn get_settings(state: State<AppState>) -> Settings {
 pub fn save_settings(app: AppHandle, state: State<AppState>, settings: Settings) -> Res<Vec<String>> {
     state.with_db(|c| db::save_settings(c, &settings)).map_err(|e| e.to_string())?;
     *state.settings.write().unwrap() = settings.clone();
+    *state.destiny.client_id_setting.write().unwrap() = settings.bungie_client_id.clone();
 
     let auto = app.autolaunch();
     let _ = if settings.autostart { auto.enable() } else { auto.disable() };

@@ -7,6 +7,7 @@ src-tauri/gen/
 # Geheimnisse – niemals committen
 .env
 .env.*
+!.env.example
 *.key
 *.pem
 secrets.json
