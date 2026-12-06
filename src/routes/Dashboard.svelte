@@ -78,7 +78,8 @@
         <h3>{t('dash.news')}</h3>
         {#each news as n}
           <button class="line news" onclick={() => api.openUrl(n.url)}>
-            <span>{gameById(n.game)?.name}: {n.title}</span>
+            {@const name = gameById(n.game)?.name ?? ''}
+            <span>{n.title.toLowerCase().includes(name.toLowerCase()) ? n.title : `${name}: ${n.title}`}</span>
             <span class="lbl">{ago(n.date)}</span>
           </button>
         {:else}
