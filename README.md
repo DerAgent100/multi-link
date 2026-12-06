@@ -71,7 +71,7 @@ npm run tauri build
 Releases baut GitHub Actions (`.github/workflows/release.yml`), sobald ein Tag `v*` gepusht wird. Dafür im Repository unter *Settings › Secrets › Actions* hinterlegen:
 
 - `TAURI_SIGNING_PRIVATE_KEY` – Inhalt der privaten Update-Schlüsseldatei
-- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` – Passwort dazu (leer, wenn keins)
+- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` – nur nötig, wenn der Schlüssel ein Passwort hat (sonst weglassen)
 
 Die App sucht Updates über `latest.json` im neuesten Release.
 
