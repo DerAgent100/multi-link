@@ -1,0 +1,25 @@
+# Abhängigkeiten und Build
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Geheimnisse – niemals committen
+.env
+.env.*
+*.key
+*.pem
+secrets.json
+
+# Editor / System
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Lokale Werkzeug-Caches
+.impeccable/
+
+# Lokale Claude-Einstellungen
+.claude/

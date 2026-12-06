@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Hauptfenster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Segoe UI", sans-serif; color: #eee; padding: 24px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch h1 { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  .desc { color: #999; font-size: 13px; margin-bottom: 14px; max-width: 900px; line-height: 1.5; }
+
+  /* gemeinsames Fenster-Gerüst */
+  .win { width: 1200px; height: 720px; display: grid; grid-template-columns: 230px 1fr; overflow: hidden; }
+  .titlebar { grid-column: 1 / -1; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 12px; }
+  .win { grid-template-rows: 34px 1fr; }
+  .side { padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+  .main { padding: 24px 28px; overflow: hidden; display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-content: start; }
+  .nav { display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 14px; cursor: pointer; }
+  .sec { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding: 14px 12px 6px; }
+  .games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 120px; }
+  .bars div { flex: 1; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .full { grid-column: 1 / -1; }
+
+  /* ========== A: Neon Night ========== */
+  #a .win { background: #0b0d17; border-radius: 12px; border: 1px solid #1e2240; font-family: "Barlow Condensed", sans-serif; font-size: 15px; color: #d8dcf0; }
+  #a .titlebar { background: #080a12; color: #5d6390; }
+  #a .side { background: #0e1120; border-right: 1px solid #1a1e38; }
+  #a .logo { font-family: Rajdhani; font-weight: 700; font-size: 24px; padding: 4px 12px 16px; color: #22d3ee; }
+  #a .nav { border-radius: 8px; color: #8a90b8; }
+  #a .nav.act { background: linear-gradient(90deg, rgba(34,211,238,.14), rgba(34,211,238,.02)); color: #fff; box-shadow: inset 3px 0 0 #22d3ee; }
+  #a .sec { color: #4a5080; }
+  #a h2 { font-family: Rajdhani; font-weight: 700; font-size: 38px; color: #fff; }
+  #a h3 { font-family: Rajdhani; font-weight: 600; font-size: 18px; color: #fff; margin-bottom: 12px; }
+  #a .card { background: #121630; border: 1px solid #222850; border-radius: 12px; padding: 16px; }
+  #a .gcard { background: linear-gradient(160deg, #161b3a, #0f1228); border: 1px solid #262c5a; border-radius: 12px; padding: 14px; position: relative; overflow: hidden; }
+  #a .gcard::after { content: ""; position: absolute; right: -20px; top: -20px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(var(--c), transparent 70%); opacity: .35; }
+  #a .gname { font-family: Rajdhani; font-weight: 700; font-size: 17px; color: #fff; }
+  #a .big { font-family: Rajdhani; font-weight: 700; font-size: 26px; color: var(--c); }
+  #a .small { font-size: 12px; color: #7a80a8; }
+  #a .bars div { background: #22d3ee; border-radius: 6px 6px 2px 2px; }
+  #a .btn { background: #ff5a36; color: #08111c; font-weight: 600; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 13px; }
+  #a .news { padding: 10px 0; border-bottom: 1px solid #1e2348; font-size: 13px; }
+
+  /* ========== B: Fluent Clean ========== */
+  #b .win { background: #f3f4f7; border-radius: 10px; border: 1px solid #d8dbe2; font-family: "Segoe UI Variable", "Segoe UI", sans-serif; color: #1c1f26; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+  #b .titlebar { background: #eceef2; color: #666; }
+  #b .side { background: #eceef2; }
+  #b .logo { font-weight: 700; font-size: 18px; padding: 6px 12px 18px; display: flex; gap: 8px; align-items: center; }
+  #b .logo span { width: 26px; height: 26px; border-radius: 7px; background: linear-gradient(135deg,#2563eb,#60a5fa); display: inline-block; }
+  #b .nav { border-radius: 6px; color: #3b4050; }
+  #b .nav.act { background: #fff; color: #111; box-shadow: 0 1px 3px rgba(0,0,0,.08); position: relative; }
+  #b .nav.act::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: #2563eb; }
+  #b .sec { color: #8a8f9c; }
+  #b h2 { font-size: 32px; font-weight: 600; }
+  #b h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  #b .card { background: #fff; border: 1px solid #e3e5ea; border-radius: 10px; padding: 16px; }
+  #b .gcard { background: #fff; border: 1px solid #e3e5ea; border-radius: 10px; padding: 14px; border-top: 4px solid var(--c); }
+  #b .gname { font-weight: 600; font-size: 15px; }
+  #b .big { font-weight: 700; font-size: 24px; color: #111; }
+  #b .small { font-size: 12px; color: #6b7080; }
+  #b .bars div { background: #2563eb; border-radius: 4px 4px 0 0; opacity: .85; }
+  #b .btn { background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 500; }
+  #b .news { padding: 10px 0; border-bottom: 1px solid #eef0f3; font-size: 13px; }
+
+  /* ========== C: Tactical HUD ========== */
+  #c .win { background: #12140f; border: 1px solid #3a3f2a; font-family: "Barlow Condensed", sans-serif; color: #c9ccb8; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
+  #c .titlebar { background: #0c0d0a; color: #6f7458; font-family: "JetBrains Mono"; font-size: 11px; border-bottom: 1px solid #2a2e1e; }
+  #c .side { background: #161811; border-right: 1px solid #2e3221; }
+  #c .logo { font-weight: 700; font-size: 26px; letter-spacing: .12em; padding: 4px 12px 16px; color: #f59e0b; }
+  #c .nav { color: #8e937a; text-transform: uppercase; letter-spacing: .1em; font-size: 15px; font-weight: 600; border-left: 2px solid transparent; }
+  #c .nav.act { color: #f59e0b; border-left-color: #f59e0b; background: rgba(245,158,11,.07); }
+  #c .sec { color: #5d6248; font-family: "JetBrains Mono"; }
+  #c h2 { font-size: 40px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #eef0e0; }
+  #c h3 { font-size: 16px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #f59e0b; margin-bottom: 12px; }
+  #c h3::before { content: "▸ "; }
+  #c .card { background: #181a12; border: 1px solid #2f3322; padding: 16px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+  #c .gcard { background: #1b1e14; border: 1px solid #353a26; padding: 14px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); border-left: 3px solid var(--c); }
+  #c .gname { font-weight: 700; font-size: 18px; text-transform: uppercase; letter-spacing: .06em; color: #eef0e0; }
+  #c .big { font-family: "JetBrains Mono"; font-weight: 600; font-size: 22px; color: #eef0e0; }
+  #c .small { font-family: "JetBrains Mono"; font-size: 11px; color: #7d8268; }
+  #c .bars div { background: repeating-linear-gradient(0deg, #f59e0b 0 4px, transparent 4px 6px); }
+  #c .btn { background: #f59e0b; color: #12140f; border: 0; padding: 8px 16px; font-family: "Barlow Condensed"; font-weight: 700; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+  #c .news { padding: 9px 0; border-bottom: 1px dashed #33372a; font-size: 15px; }
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <h1>Multi Link · Hauptfenster</h1>
+  <button class="on" onclick="show('a',this)">A · Neon Night</button>
+  <button onclick="show('b',this)">B · Fluent Clean</button>
+  <button onclick="show('c',this)">C · Tactical HUD</button>
+</div>
+
+<!-- Gemeinsamer Inhalt wird per JS in alle drei Varianten eingesetzt -->
+<template id="tpl">
+  <div class="win">
+    <div class="titlebar"><span>MULTI LINK</span><span>—  ▢  ✕</span></div>
+    <div class="side">
+      <div class="logo"><span></span>MULTI LINK</div>
+      <div class="nav act">⌂ Dashboard</div>
+      <div class="nav">📊 Statistiken</div>
+      <div class="nav">👥 Freunde</div>
+      <div class="nav">📰 News</div>
+      <div class="sec">Spiele</div>
+      <div class="nav">Destiny 2</div>
+      <div class="nav">World of Tanks</div>
+      <div class="nav">War Thunder</div>
+      <div class="nav">VRChat</div>
+      <div class="nav">Apex Legends</div>
+      <div class="nav">Rainbow Six Siege</div>
+      <div class="nav">+ 3 weitere</div>
+      <div style="flex:1"></div>
+      <div class="nav">⚙ Einstellungen</div>
+    </div>
+    <div class="main">
+      <div class="full row">
+        <div><h2>Willkommen zurück</h2><div class="small">Heute 2 Std 14 Min gespielt · 3 Freunde online</div></div>
+        <button class="btn">▶ Zuletzt: Destiny 2 starten</button>
+      </div>
+      <div>
+        <div class="games">
+          <div class="gcard" style="--c:#38bdf8"><div class="gname">Destiny 2</div><div class="small">Power-Level</div><div class="big">2010</div><div class="small">K/D 1.42 · 412 Std</div></div>
+          <div class="gcard" style="--c:#84cc16"><div class="gname">World of Tanks</div><div class="small">WN8</div><div class="big">1 874</div><div class="small">Siege 53,2 % · 188 Std</div></div>
+          <div class="gcard" style="--c:#f97316"><div class="gname">War Thunder</div><div class="small">K/D Luft</div><div class="big">2.31</div><div class="small">Live: nicht aktiv</div></div>
+          <div class="gcard" style="--c:#ef4444"><div class="gname">Apex Legends</div><div class="small">Rang</div><div class="big">Platin II</div><div class="small">Spielzeit 96 Std</div></div>
+          <div class="gcard" style="--c:#eab308"><div class="gname">Rainbow Six</div><div class="small">Rang</div><div class="big">Gold I</div><div class="small">Spielzeit 140 Std</div></div>
+          <div class="gcard" style="--c:#a855f7"><div class="gname">VRChat</div><div class="small">OSC</div><div class="big">Verbunden</div><div class="small">Spielzeit 230 Std</div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Spielzeit diese Woche</h3>
+          <div class="bars">
+            <div style="height:40%"></div><div style="height:65%"></div><div style="height:30%"></div><div style="height:85%"></div><div style="height:55%"></div><div style="height:100%"></div><div style="height:70%"></div>
+          </div>
+          <div class="row small" style="margin-top:6px"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <h3>Freunde online</h3>
+          <div class="news row"><span><span class="dot" style="background:#22c55e"></span>&nbsp; Kaiser_92</span><span class="small">Destiny 2</span></div>
+          <div class="news row"><span><span class="dot" style="background:#22c55e"></span>&nbsp; NightOwl</span><span class="small">VRChat</span></div>
+          <div class="news row"><span><span class="dot" style="background:#eab308"></span>&nbsp; Tankfahrer</span><span class="small">Abwesend</span></div>
+        </div>
+        <div class="card">
+          <h3>Neueste News</h3>
+          <div class="news">Destiny 2 – Hotfix 9.1.0.3<div class="small">vor 2 Std</div></div>
+          <div class="news">War Thunder – Update „Firebirds“<div class="small">gestern</div></div>
+          <div class="news">Apex – Season-Patchnotes<div class="small">vor 3 Tagen</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<div id="a" class="variant on"><p class="desc"><b>A · Neon Night:</b> dunkles Blau-Schwarz, Cyan als Akzent, Orange-Rot für Aktionen, Rajdhani-Überschriften. Modern, „Gamer“-Look wie Discord/Overwolf, leuchtende Spielfarben.</p></div>
+<div id="b" class="variant"><p class="desc"><b>B · Fluent Clean:</b> hell und ruhig im Windows-11-Stil, Segoe-UI-Schrift, ein blauer Akzent, Spielfarbe als dünner Streifen. Übersichtlich, wirkt wie eine native Windows-App (Dark-Mode wäre zusätzlich möglich).</p></div>
+<div id="c" class="variant"><p class="desc"><b>C · Tactical HUD:</b> Militär-Look mit Oliv-Schwarz und Orange, abgeschrägte Ecken, schmale Großbuchstaben und Monospace-Zahlen. Passt zu Shootern und War Thunder/WoT.</p></div>
+
+<script>
+  const tpl = document.getElementById('tpl');
+  ['a','b','c'].forEach(id => document.getElementById(id).appendChild(tpl.content.cloneNode(true)));
+  function show(id, btn) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === id));
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b === btn));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Multi Link",
+  "version": "0.1.0",
+  "identifier": "de.multilink.app",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Multi Link",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 1024,
+        "minHeight": 680,
+        "center": true,
+        "backgroundColor": "#0b0d17"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "shortDescription": "Statistik, Launcher, Overlay und Social für deine Spiele",
+    "windows": {
+      "nsis": {
+        "languages": ["German", "English"],
+        "displayLanguageSelector": true
+      },
+      "wix": {
+        "language": ["de-DE", "en-US"]
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDM2MjI3RTBBNzFEQkU2RkMKUldUODV0dHhDbjRpTms2alRmUTBhVjB2bllJYmhFMTVSWVovYzBtaG8vWnpiYWJXN01PZFc4YW0K",
+      "endpoints": [
+        "https://github.com/DerAgent100/multi-link/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

@@ -1,0 +1,94 @@
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+
+/// Position und Sichtbarkeit eines Overlay-Widgets (Pixel relativ zum Bildschirm).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WidgetPos {
+    pub x: f64,
+    pub y: f64,
+    pub visible: bool,
+}
+
+impl Default for WidgetPos {
+    fn default() -> Self {
+        Self { x: 20.0, y: 20.0, visible: true }
+    }
+}
+
+/// Alle Einstellungen der App. Wird als JSON in der SQLite-Datenbank gespeichert.
+/// API-Schlüssel liegen NICHT hier, sondern im Windows-Anmeldeinformationsspeicher.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Settings {
+    pub language: String,
+    pub setup_done: bool,
+    pub autostart: bool,
+    pub close_to_tray: bool,
+    /// Leer = alle Spiele aktiv
+    pub enabled_games: Vec<String>,
+    /// Manuell hinterlegte Startdatei pro Spiel
+    pub game_paths: HashMap<String, String>,
+    /// "auto" | "hotkey" | "off" pro Spiel
+    pub overlay_mode: HashMap<String, String>,
+    pub overlay_hotkey: String,
+    pub overlay_edit_hotkey: String,
+    pub overlay_widgets: HashMap<String, WidgetPos>,
+    /// 0 = unbegrenzt
+    pub history_days: u32,
+    pub bungie_name: String,
+    pub d1_name: String,
+    /// 1 = Xbox, 2 = PlayStation
+    pub d1_platform: u8,
+    pub wot_nickname: String,
+    pub wot_region: String,
+    pub steam_id: String,
+    pub discord_enabled: bool,
+    pub discord_app_id: String,
+    pub notify_friend_online: bool,
+    pub notify_news: bool,
+    pub notify_in_overlay: bool,
+    pub presentmon_path: String,
+    pub vrchat_osc: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            language: "de".into(),
+            setup_done: false,
+            autostart: true,
+            close_to_tray: true,
+            enabled_games: vec![],
+            game_paths: HashMap::new(),
+            overlay_mode: HashMap::new(),
+            overlay_hotkey: "Ctrl+Shift+O".into(),
+            overlay_edit_hotkey: "Ctrl+Shift+E".into(),
+            overlay_widgets: HashMap::new(),
+            history_days: 365,
+            bungie_name: String::new(),
+            d1_name: String::new(),
+            d1_platform: 2,
+            wot_nickname: String::new(),
+            wot_region: "eu".into(),
+            steam_id: String::new(),
+            discord_enabled: true,
+            discord_app_id: String::new(),
+            notify_friend_online: true,
+            notify_news: true,
+            notify_in_overlay: true,
+            presentmon_path: String::new(),
+            vrchat_osc: true,
+        }
+    }
+}
+
+impl Settings {
+    pub fn game_enabled(&self, id: &str) -> bool {
+        self.enabled_games.is_empty() || self.enabled_games.iter().any(|g| g == id)
+    }
+
+    pub fn overlay_mode_for(&self, id: &str) -> String {
+        self.overlay_mode.get(id).cloned().unwrap_or_else(|| "auto".into())
+    }
+}

@@ -1,0 +1,304 @@
+//! Befehle, die die Oberfläche aufrufen kann.
+
+use crate::integrations::{bungie, vrchat, wargaming};
+use crate::{db, detect, friends, games, games::GAMES, hotkeys, news, overlay, secrets, settings::Settings, settings::WidgetPos, state::AppState};
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use tauri::{AppHandle, Emitter, State};
+use tauri_plugin_autostart::ManagerExt;
+use tauri_plugin_opener::OpenerExt;
+
+type Res<T> = Result<T, String>;
+
+// ---------- Einstellungen ----------
+
+#[tauri::command]
+pub fn get_settings(state: State<AppState>) -> Settings {
+    state.settings()
+}
+
+#[tauri::command]
+pub fn save_settings(app: AppHandle, state: State<AppState>, settings: Settings) -> Res<Vec<String>> {
+    state.with_db(|c| db::save_settings(c, &settings)).map_err(|e| e.to_string())?;
+    *state.settings.write().unwrap() = settings.clone();
+
+    let auto = app.autolaunch();
+    let _ = if settings.autostart { auto.enable() } else { auto.disable() };
+    if settings.vrchat_osc {
+        vrchat::start(app.clone(), state.vrc.clone());
+    }
+    let errors = hotkeys::register_from_settings(&app);
+    let _ = app.emit("settings-changed", &settings);
+    Ok(errors)
+}
+
+#[tauri::command]
+pub fn set_secret(name: String, value: String) -> Res<()> {
+    secrets::set(&name, &value)
+}
+
+#[tauri::command]
+pub fn secret_status() -> HashMap<String, bool> {
+    secrets::NAMES.iter().map(|n| (n.to_string(), secrets::get(n).is_some())).collect()
+}
+
+// ---------- Spiele ----------
+
+#[derive(Serialize)]
+pub struct GameInfo {
+    id: String,
+    name: String,
+    color: String,
+    installed: bool,
+    source: Option<String>,
+    running: bool,
+    enabled: bool,
+    stats: String,
+    playtime_total: i64,
+    playtime_today: i64,
+}
+
+fn game_list(state: &AppState) -> Vec<GameInfo> {
+    let settings = state.settings();
+    let live = state.live();
+    let now = db::now();
+    let today = db::local_day_start(0);
+    state.with_db(|c| {
+        let installed = db::installed_all(c);
+        GAMES
+            .iter()
+            .map(|g| {
+                let inst = installed.iter().find(|i| i.game == g.id);
+                GameInfo {
+                    id: g.id.into(),
+                    name: g.name.into(),
+                    color: g.color.into(),
+                    installed: inst.is_some(),
+                    source: inst.map(|i| i.source.clone()),
+                    running: live.running.as_deref() == Some(g.id),
+                    enabled: settings.game_enabled(g.id),
+                    stats: g.stats.into(),
+                    playtime_total: db::playtime(c, Some(g.id), 0, now),
+                    playtime_today: db::playtime(c, Some(g.id), today, now),
+                }
+            })
+            .collect()
+    })
+}
+
+#[tauri::command]
+pub fn list_games(state: State<AppState>) -> Vec<GameInfo> {
+    game_list(&state)
+}
+
+#[tauri::command]
+pub fn scan_games(state: State<AppState>) -> Vec<GameInfo> {
+    let found = detect::scan(&state.settings());
+    state.with_db(|c| db::installed_replace(c, &found)).ok();
+    game_list(&state)
+}
+
+#[tauri::command]
+pub fn launch_game(app: AppHandle, state: State<AppState>, id: String) -> Res<()> {
+    let launch = state
+        .with_db(|c| db::installed_all(c))
+        .into_iter()
+        .find(|i| i.game == id)
+        .map(|i| i.launch)
+        .ok_or("Spiel nicht installiert oder nicht gefunden")?;
+    if launch.contains("://") {
+        app.opener().open_url(&launch, None::<&str>).map_err(|e| e.to_string())
+    } else {
+        let path = std::path::Path::new(&launch);
+        if path.is_dir() {
+            return app.opener().open_path(&launch, None::<&str>).map_err(|e| e.to_string());
+        }
+        std::process::Command::new(path)
+            .current_dir(path.parent().unwrap_or(path))
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| e.to_string())
+    }
+}
+
+#[tauri::command]
+pub fn live_status(state: State<AppState>) -> crate::state::Live {
+    state.live()
+}
+
+#[tauri::command]
+pub fn playtime_days(state: State<AppState>, days: i64) -> Vec<db::DayPlay> {
+    state.with_db(|c| db::playtime_days(c, days.clamp(1, 60)))
+}
+
+// ---------- Statistiken ----------
+
+#[tauri::command]
+pub fn get_stats(state: State<AppState>, game: String) -> Option<Value> {
+    state.with_db(|c| db::snapshot_latest(c, &game))
+}
+
+#[tauri::command]
+pub fn stats_history(state: State<AppState>, game: String) -> Vec<Value> {
+    state.with_db(|c| db::snapshot_history(c, &game, 120))
+}
+
+#[tauri::command]
+pub async fn refresh_stats(state: State<'_, AppState>, game: String) -> Res<Value> {
+    let s = state.settings();
+    let def = games::get(&game).ok_or("Unbekanntes Spiel")?;
+    let data = match def.stats {
+        "bungie" => {
+            let key = secrets::get("bungie_api_key").ok_or("NO_KEY:bungie_api_key")?;
+            if s.bungie_name.is_empty() {
+                return Err("NO_ACCOUNT".into());
+            }
+            bungie::destiny2_stats(&state.http, &key, &s.bungie_name).await?
+        }
+        "bungie_d1" => {
+            let key = secrets::get("bungie_api_key").ok_or("NO_KEY:bungie_api_key")?;
+            if s.d1_name.is_empty() {
+                return Err("NO_ACCOUNT".into());
+            }
+            bungie::destiny1_stats(&state.http, &key, &s.d1_name, s.d1_platform).await?
+        }
+        "wargaming" => {
+            let key = secrets::get("wargaming_app_id").ok_or("NO_KEY:wargaming_app_id")?;
+            if s.wot_nickname.is_empty() {
+                return Err("NO_ACCOUNT".into());
+            }
+            wargaming::wot_stats(&state.http, &key, &s.wot_nickname, &s.wot_region).await?
+        }
+        _ => return Err("NO_STATS".into()),
+    };
+    state.with_db(|c| db::snapshot_add(c, &game, &data)).map_err(|e| e.to_string())?;
+    Ok(data)
+}
+
+#[tauri::command]
+pub async fn get_matches(state: State<'_, AppState>, game: String) -> Res<Vec<Value>> {
+    if game != "destiny2" {
+        return Ok(vec![]);
+    }
+    let s = state.settings();
+    let key = secrets::get("bungie_api_key").ok_or("NO_KEY:bungie_api_key")?;
+    if s.bungie_name.is_empty() {
+        return Err("NO_ACCOUNT".into());
+    }
+    bungie::destiny2_matches(&state.http, &key, &s.bungie_name).await
+}
+
+// ---------- News ----------
+
+#[tauri::command]
+pub fn get_news(state: State<AppState>, game: Option<String>, limit: Option<i64>) -> Vec<db::NewsItem> {
+    state.with_db(|c| db::news_list(c, game.as_deref(), limit.unwrap_or(30)))
+}
+
+#[tauri::command]
+pub async fn refresh_news(app: AppHandle) -> Res<usize> {
+    news::refresh(&app).await
+}
+
+#[tauri::command]
+pub fn open_url(app: AppHandle, url: String) -> Res<()> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return Err("Nur Web-Links erlaubt".into());
+    }
+    app.opener().open_url(&url, None::<&str>).map_err(|e| e.to_string())
+}
+
+// ---------- Freunde ----------
+
+#[tauri::command]
+pub fn list_friends(state: State<AppState>) -> Value {
+    json!({
+        "local": state.with_db(|c| db::friends_all(c)),
+        "steam": *state.steam_friends.read().unwrap(),
+    })
+}
+
+#[tauri::command]
+pub fn save_friend(state: State<AppState>, friend: db::Friend) -> Res<i64> {
+    if friend.name.trim().is_empty() {
+        return Err("Name fehlt".into());
+    }
+    state.with_db(|c| db::friend_save(c, &friend)).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn delete_friend(state: State<AppState>, id: i64) -> Res<()> {
+    state.with_db(|c| db::friend_delete(c, id)).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn refresh_steam_friends(app: AppHandle) -> Res<Vec<crate::state::SteamFriend>> {
+    friends::refresh(&app).await
+}
+
+// ---------- Overlay ----------
+
+#[tauri::command]
+pub fn overlay_toggle(app: AppHandle) {
+    overlay::toggle(&app);
+}
+
+#[tauri::command]
+pub fn overlay_set_edit(app: AppHandle, on: bool) {
+    overlay::set_edit(&app, on);
+}
+
+#[tauri::command]
+pub fn save_widget(state: State<AppState>, id: String, pos: WidgetPos) -> Res<()> {
+    let mut s = state.settings();
+    s.overlay_widgets.insert(id, pos);
+    state.with_db(|c| db::save_settings(c, &s)).map_err(|e| e.to_string())?;
+    *state.settings.write().unwrap() = s;
+    Ok(())
+}
+
+// ---------- VRChat ----------
+
+#[tauri::command]
+pub fn vrchat_status(state: State<AppState>) -> vrchat::VrcInfo {
+    state.vrc.snapshot()
+}
+
+#[tauri::command]
+pub fn vrchat_chatbox(state: State<AppState>, text: String) -> Res<()> {
+    vrchat::send_chatbox(&state.vrc, &text)
+}
+
+// ---------- Daten & Updates ----------
+
+#[tauri::command]
+pub fn data_info(state: State<AppState>) -> Value {
+    let size = std::fs::metadata(&state.db_path).map(|m| m.len()).unwrap_or(0);
+    json!({"path": state.db_path.to_string_lossy(), "size": size})
+}
+
+#[tauri::command]
+pub fn cleanup_now(state: State<AppState>) {
+    let days = state.settings().history_days;
+    state.with_db(|c| db::cleanup(c, days));
+}
+
+#[tauri::command]
+pub async fn check_update(app: AppHandle) -> Res<Option<String>> {
+    use tauri_plugin_updater::UpdaterExt;
+    let updater = app.updater().map_err(|e| e.to_string())?;
+    let update = updater.check().await.map_err(|e| e.to_string())?;
+    Ok(update.map(|u| u.version))
+}
+
+#[tauri::command]
+pub async fn install_update(app: AppHandle) -> Res<()> {
+    use tauri_plugin_updater::UpdaterExt;
+    let updater = app.updater().map_err(|e| e.to_string())?;
+    if let Some(u) = updater.check().await.map_err(|e| e.to_string())? {
+        u.download_and_install(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
+        app.restart();
+    }
+    Ok(())
+}

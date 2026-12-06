@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #e4e8f5; padding: 24px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch h1 { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  .desc { color: #999; font-size: 14px; margin-bottom: 14px; max-width: 900px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  /* simuliertes Spielbild */
+  .game { width: 1200px; height: 675px; position: relative; overflow: hidden; border-radius: 8px;
+    background:
+      linear-gradient(180deg, #4a5a6e 0%, #7d8b8f 45%, #3c4434 55%, #262b20 100%); }
+  .game::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48%;
+    background: repeating-linear-gradient(100deg, rgba(0,0,0,.12) 0 40px, transparent 40px 90px); }
+  .crosshair { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px; border: 2px solid rgba(255,255,255,.7); border-radius: 50%; }
+  .gamehud { position: absolute; left: 24px; bottom: 20px; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 4px; font-family: "JetBrains Mono"; font-size: 13px; color: #fff; text-shadow: 0 1px 3px #000; }
+
+  /* Overlay-Grundbausteine (Stil A) */
+  .ov { position: absolute; background: rgba(11,13,23,.82); border: 1px solid rgba(34,211,238,.28); border-radius: 10px; backdrop-filter: blur(6px); }
+  .lbl { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #a3abd0; font-weight: 600; }
+  .val { font-family: "JetBrains Mono"; font-weight: 600; color: #fff; }
+  .cy { color: #22d3ee; }
+  .or { color: #ff5a36; }
+  .title { font-family: Rajdhani; font-weight: 700; color: #fff; }
+  .key { font-family: "JetBrains Mono"; font-size: 11px; color: #a3abd0; border: 1px solid #333a60; border-radius: 4px; padding: 1px 6px; }
+
+  /* V1: Leiste */
+  .bar { top: 14px; right: 14px; display: flex; align-items: center; gap: 0; height: 40px; padding: 0 6px; }
+  .bar .cell { padding: 0 14px; display: flex; align-items: baseline; gap: 6px; border-right: 1px solid rgba(255,255,255,.08); }
+  .bar .cell:last-child { border-right: 0; }
+  .bar .val { font-size: 16px; }
+
+  /* V2: Seitenpanel */
+  .panel { top: 14px; right: 14px; width: 270px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .panel .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .panel .box { background: rgba(255,255,255,.04); border-radius: 8px; padding: 8px 10px; }
+  .panel .box .val { font-size: 20px; }
+  .meter { height: 6px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .meter div { height: 100%; background: #22d3ee; }
+  .friend { display: flex; justify-content: space-between; font-size: 15px; padding: 3px 0; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; margin-right: 6px; }
+
+  /* V3: Widgets */
+  .w { padding: 10px 14px; }
+  .w .val { font-size: 22px; }
+  .toast { left: 50%; transform: translateX(-50%); top: 14px; display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-color: rgba(255,90,54,.5); }
+  .drag { position: absolute; top: 4px; right: 6px; color: #8a92c0; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <h1>Multi Link · Overlay</h1>
+  <button class="on" onclick="show('v1',this)">1 · Kompakte Leiste</button>
+  <button onclick="show('v2',this)">2 · Seitenpanel</button>
+  <button onclick="show('v3',this)">3 · Freie Widgets</button>
+</div>
+
+<!-- Variante 1 -->
+<div id="v1" class="variant on">
+  <p class="desc"><b>1 · Kompakte Leiste:</b> eine schmale Zeile oben rechts. Sie stört kaum und zeigt nur das Nötigste: FPS, CPU, GPU, Spielzeit und Uhrzeit. Wenn ein Spiel Live-Daten liefert, kommt ein Feld dazu, im Beispiel War Thunder mit Geschwindigkeit und Höhe.</p>
+  <div class="game"><div class="crosshair"></div><div class="gamehud">[ Spielbild – War Thunder ]</div>
+    <div class="ov bar">
+      <div class="cell"><span class="lbl">FPS</span><span class="val cy">144</span></div>
+      <div class="cell"><span class="lbl">CPU</span><span class="val">38%</span></div>
+      <div class="cell"><span class="lbl">GPU</span><span class="val">71%</span></div>
+      <div class="cell"><span class="lbl">Speed</span><span class="val or">612 km/h</span></div>
+      <div class="cell"><span class="lbl">Höhe</span><span class="val">2 140 m</span></div>
+      <div class="cell"><span class="lbl">Sitzung</span><span class="val">1:24</span></div>
+      <div class="cell"><span class="val">21:47</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Variante 2 -->
+<div id="v2" class="variant">
+  <p class="desc"><b>2 · Seitenpanel:</b> eine größere Karte am Rand mit Systemwerten, Live-Spieldaten, Sitzungs-Statistik und Freunden, die online sind. Sie zeigt am meisten, verdeckt aber auch mehr. Ideal, um sie bei Bedarf per Hotkey aufzuklappen.</p>
+  <div class="game"><div class="crosshair"></div><div class="gamehud">[ Spielbild – War Thunder ]</div>
+    <div class="ov panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="title" style="font-size:20px">War Thunder</span><span class="key">Strg+Shift+O</span>
+      </div>
+      <div class="grid">
+        <div class="box"><div class="lbl">FPS</div><div class="val cy">144</div></div>
+        <div class="box"><div class="lbl">Sitzung</div><div class="val">1:24</div></div>
+        <div class="box"><div class="lbl">CPU</div><div class="val">38%</div><div class="meter"><div style="width:38%"></div></div></div>
+        <div class="box"><div class="lbl">GPU</div><div class="val">71%</div><div class="meter"><div style="width:71%"></div></div></div>
+      </div>
+      <div>
+        <div class="lbl" style="margin-bottom:6px">Live · Flugzeug</div>
+        <div class="grid">
+          <div class="box"><div class="lbl">Speed</div><div class="val or">612</div></div>
+          <div class="box"><div class="lbl">Höhe</div><div class="val">2 140</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="lbl" style="margin-bottom:6px">Freunde online</div>
+        <div class="friend"><span><span class="dot"></span>Kaiser_92</span><span class="lbl">Destiny 2</span></div>
+        <div class="friend"><span><span class="dot"></span>NightOwl</span><span class="lbl">VRChat</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Variante 3 -->
+<div id="v3" class="variant">
+  <p class="desc"><b>3 · Freie Widgets:</b> einzelne kleine Kästchen, die du an eine beliebige Stelle ziehst und einzeln ein- oder ausschaltest. Benachrichtigungen erscheinen kurz oben in der Mitte und verschwinden dann wieder. Das ist am flexibelsten, braucht aber einen Bearbeitungsmodus zum Anordnen.</p>
+  <div class="game"><div class="crosshair"></div><div class="gamehud">[ Spielbild – War Thunder ]</div>
+    <div class="ov w" style="top:14px;left:14px"><div class="lbl">FPS</div><div class="val cy">144</div></div>
+    <div class="ov w" style="top:14px;right:14px;text-align:right"><div class="lbl">21:47 · Sitzung</div><div class="val">1:24</div></div>
+    <div class="ov w" style="bottom:20px;right:14px;width:170px"><span class="drag">⠿</span><div class="lbl">Speed</div><div class="val or">612 km/h</div><div class="lbl" style="margin-top:6px">Höhe</div><div class="val">2 140 m</div></div>
+    <div class="ov w" style="top:90px;left:14px;width:150px"><div class="lbl">CPU 38%</div><div class="meter"><div style="width:38%"></div></div><div class="lbl" style="margin-top:8px">GPU 71%</div><div class="meter"><div style="width:71%"></div></div></div>
+    <div class="ov toast"><span class="dot"></span><span><b>Kaiser_92</b> ist jetzt online · Destiny 2</span></div>
+  </div>
+</div>
+
+<script>
+  function show(id, btn) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === id));
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b === btn));
+  }
+</script>
+</body>
+</html>

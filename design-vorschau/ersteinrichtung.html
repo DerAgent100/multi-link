@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Ersteinrichtung</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #d8dcf0; padding: 24px; font-size: 16px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch .t { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 900px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  .win { width: 1200px; height: 720px; background: #0b0d17; border-radius: 12px; border: 1px solid #1e2240; overflow: hidden; display: flex; flex-direction: column; }
+  .titlebar { height: 34px; flex: none; background: #080a12; color: #8a90b8; font-size: 12px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+  h1 { font-family: Rajdhani; font-weight: 700; font-size: 44px; color: #fff; line-height: 1.05; }
+  h2 { font-family: Rajdhani; font-weight: 600; font-size: 22px; color: #fff; }
+  .hint { font-size: 15px; color: #9aa0c8; line-height: 1.45; }
+  .lbl { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #9aa0c8; font-weight: 600; }
+  .btn { background: #ff5a36; color: #140805; font-weight: 700; border: 0; border-radius: 8px; padding: 11px 24px; font-size: 17px; font-family: "Barlow Condensed"; letter-spacing: .05em; }
+  .btn2 { background: transparent; color: #d8dcf0; border: 1px solid #333a66; border-radius: 8px; padding: 10px 18px; font-size: 16px; font-family: "Barlow Condensed"; }
+  .card { background: #121630; border: 1px solid #222850; border-radius: 12px; padding: 18px 20px; }
+  .inp { background: #0b0d17; border: 1px solid #2a2f58; border-radius: 8px; padding: 10px 14px; color: #fff; font-size: 16px; font-family: "JetBrains Mono"; }
+  .ok { color: #22c55e; font-weight: 600; }
+  .warn { color: #ff5a36; font-weight: 600; }
+
+  /* V1 Stepper */
+  .steps { display: flex; gap: 8px; align-items: center; }
+  .step { display: flex; align-items: center; gap: 8px; color: #9aa0c8; font-weight: 600; }
+  .step b { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #333a66; display: grid; place-items: center; font-family: "JetBrains Mono"; font-size: 13px; }
+  .step.done b { background: #22c55e; border-color: #22c55e; color: #0b0d17; }
+  .step.act { color: #fff; }
+  .step.act b { background: #22d3ee; border-color: #22d3ee; color: #0b0d17; }
+  .line { flex: 1; height: 1px; background: #2a2f58; min-width: 24px; }
+
+  /* Spiel-Kacheln */
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .tile { background: #121630; border: 1px solid #222850; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .tile.on { border-color: #22d3ee; background: rgba(34,211,238,.08); }
+  .tile .n { font-weight: 700; font-size: 17px; color: #fff; }
+  .chk { width: 20px; height: 20px; border-radius: 5px; border: 1px solid #333a66; display: grid; place-items: center; font-size: 13px; }
+  .tile.on .chk { background: #22d3ee; border-color: #22d3ee; color: #0b0d17; }
+
+  /* V2 Checkliste */
+  .todo { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid #1c2044; }
+  .todo:last-child { border-bottom: 0; }
+  .circle { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #333a66; flex: none; }
+  .todo.done .circle { background: #22c55e; border-color: #22c55e; }
+  .progress { height: 8px; border-radius: 4px; background: #1c2044; overflow: hidden; }
+  .progress div { height: 100%; background: #22d3ee; }
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <span class="t">Multi Link · Ersteinrichtung</span>
+  <button class="on" onclick="show('v1',this)">1 · Assistent in Schritten</button>
+  <button onclick="show('v2',this)">2 · Checkliste im Dashboard</button>
+  <button onclick="show('v3',this)">3 · Eine Startseite</button>
+</div>
+
+<!-- Variante 1 -->
+<div id="v1" class="variant on">
+  <p class="desc"><b>1 · Assistent in Schritten:</b> Ein Vollbild-Assistent mit fünf Schritten führt durch alles: Sprache, Spiele wählen, Konten verbinden, Overlay und Hotkeys, fertig. Jeder Schritt ist überspringbar. Das ist der klassische Weg und am verständlichsten für neue Nutzer.</p>
+  <div class="win">
+    <div class="titlebar"><span>MULTI LINK · Einrichtung</span><span>—  ▢  ✕</span></div>
+    <div style="padding:32px 56px;display:flex;flex-direction:column;gap:28px;flex:1">
+      <div class="steps">
+        <div class="step done"><b>✓</b>Sprache</div><div class="line"></div>
+        <div class="step act"><b>2</b>Spiele wählen</div><div class="line"></div>
+        <div class="step"><b>3</b>Konten verbinden</div><div class="line"></div>
+        <div class="step"><b>4</b>Overlay und Hotkeys</div><div class="line"></div>
+        <div class="step"><b>5</b>Fertig</div>
+      </div>
+      <div>
+        <h1>Welche Spiele spielst du?</h1>
+        <p class="hint" style="margin-top:8px">Gefundene Spiele sind schon ausgewählt. Du kannst das später in den Einstellungen ändern.</p>
+      </div>
+      <div class="tiles">
+        <div class="tile on"><div class="chk">✓</div><div class="n">Destiny 2</div><div class="ok" style="font-size:13px">Steam · gefunden</div></div>
+        <div class="tile on"><div class="chk">✓</div><div class="n">World of Tanks</div><div class="ok" style="font-size:13px">Wargaming · gefunden</div></div>
+        <div class="tile on"><div class="chk">✓</div><div class="n">War Thunder</div><div class="ok" style="font-size:13px">Steam · gefunden</div></div>
+        <div class="tile on"><div class="chk">✓</div><div class="n">VRChat</div><div class="ok" style="font-size:13px">Steam · gefunden</div></div>
+        <div class="tile"><div class="chk"></div><div class="n">Destiny 1</div><div class="hint" style="font-size:13px">Konsole · nur Statistik</div></div>
+        <div class="tile on"><div class="chk">✓</div><div class="n">Apex Legends</div><div class="ok" style="font-size:13px">EA App · gefunden</div></div>
+        <div class="tile on"><div class="chk">✓</div><div class="n">Rainbow Six</div><div class="ok" style="font-size:13px">Ubisoft · gefunden</div></div>
+        <div class="tile"><div class="chk"></div><div class="n">Call of Duty</div><div class="hint" style="font-size:13px">nicht gefunden</div></div>
+        <div class="tile"><div class="chk"></div><div class="n">Outlast Trials</div><div class="hint" style="font-size:13px">nicht gefunden</div></div>
+        <div class="tile" style="border-style:dashed;justify-content:center;align-items:center"><div class="hint">+ Spiel manuell hinzufügen</div></div>
+      </div>
+      <div style="flex:1"></div>
+      <div style="display:flex;justify-content:space-between">
+        <button class="btn2">← Zurück</button>
+        <div style="display:flex;gap:10px"><button class="btn2">Überspringen</button><button class="btn">WEITER →</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Variante 2 -->
+<div id="v2" class="variant">
+  <p class="desc"><b>2 · Checkliste im Dashboard:</b> Die App öffnet sofort das normale Dashboard. Oben steht eine Karte „Einrichtung abschließen“ mit Fortschrittsbalken und Aufgaben. Ein Klick auf eine Aufgabe öffnet die passende Einstellung. Damit kann man sofort loslegen, aber manches wird leicht vergessen.</p>
+  <div class="win">
+    <div class="titlebar"><span>MULTI LINK</span><span>—  ▢  ✕</span></div>
+    <div style="display:grid;grid-template-columns:230px 1fr;flex:1">
+      <div style="background:#0e1120;border-right:1px solid #1a1e38;padding:20px 24px;color:#9aa0c8;display:flex;flex-direction:column;gap:14px">
+        <div style="font-family:Rajdhani;font-weight:700;font-size:24px;color:#22d3ee">MULTI LINK</div>
+        <div style="color:#fff">⌂ Dashboard</div><div>📊 Statistiken</div><div>👥 Freunde</div><div>📰 News</div><div>⚙ Einstellungen</div>
+      </div>
+      <div style="padding:28px 32px;display:flex;flex-direction:column;gap:18px">
+        <h1 style="font-size:40px">Willkommen bei Multi Link</h1>
+        <div class="card" style="border-color:#2b6f80">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h2>Einrichtung abschließen</h2><span class="lbl">2 von 5 erledigt</span>
+          </div>
+          <div class="progress" style="margin-bottom:8px"><div style="width:40%"></div></div>
+          <div class="todo done"><div class="circle"></div><div style="flex:1">Sprache wählen</div><span class="ok">Erledigt</span></div>
+          <div class="todo done"><div class="circle"></div><div style="flex:1">Installierte Spiele suchen <span class="hint">· 6 gefunden</span></div><span class="ok">Erledigt</span></div>
+          <div class="todo"><div class="circle"></div><div style="flex:1">Bungie-Konto verbinden <span class="hint">· für Destiny-Statistiken</span></div><button class="btn2">Verbinden</button></div>
+          <div class="todo"><div class="circle"></div><div style="flex:1">Wargaming-Konto verbinden <span class="hint">· für World of Tanks</span></div><button class="btn2">Verbinden</button></div>
+          <div class="todo"><div class="circle"></div><div style="flex:1">Overlay-Hotkeys festlegen</div><button class="btn2">Öffnen</button></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;opacity:.55">
+          <div class="card"><div class="lbl">Destiny 2</div><div class="hint">Konto noch nicht verbunden</div></div>
+          <div class="card"><div class="lbl">War Thunder</div><div class="hint">Bereit</div></div>
+          <div class="card"><div class="lbl">VRChat</div><div class="hint">Bereit</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Variante 3 -->
+<div id="v3" class="variant">
+  <p class="desc"><b>3 · Eine Startseite:</b> Ein einziger Willkommens-Bildschirm mit allen wichtigen Fragen auf einmal: Sprache, Spiele und die zwei Konten. Unten startet ein Knopf die App. Das ist am schnellsten, wirkt aber voller als der Assistent.</p>
+  <div class="win">
+    <div class="titlebar"><span>MULTI LINK · Willkommen</span><span>—  ▢  ✕</span></div>
+    <div style="padding:32px 56px;display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div>
+          <h1>Alle deine Spiele.<br>Ein Ort.</h1>
+          <p class="hint" style="margin-top:10px;max-width:420px">Wir haben 6 Spiele auf deinem PC gefunden. Verbinde deine Konten für Statistiken – oder überspringe das und starte direkt.</p>
+        </div>
+        <div class="card">
+          <h2 style="margin-bottom:10px">Sprache</h2>
+          <div style="display:flex;gap:10px"><button class="btn2" style="border-color:#22d3ee;color:#fff">Deutsch</button><button class="btn2">English</button></div>
+        </div>
+        <div class="card">
+          <h2 style="margin-bottom:10px">Konten verbinden <span class="hint">(optional)</span></h2>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>Bungie · Destiny 1 und 2</span><button class="btn2">Anmelden</button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>Wargaming · World of Tanks</span><button class="btn2">Anmelden</button></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card" style="flex:1">
+          <h2 style="margin-bottom:12px">Deine Spiele</h2>
+          <div class="tiles" style="grid-template-columns:repeat(2,1fr)">
+            <div class="tile on"><div class="n">Destiny 2</div><div class="ok" style="font-size:13px">gefunden</div></div>
+            <div class="tile on"><div class="n">World of Tanks</div><div class="ok" style="font-size:13px">gefunden</div></div>
+            <div class="tile on"><div class="n">War Thunder</div><div class="ok" style="font-size:13px">gefunden</div></div>
+            <div class="tile on"><div class="n">VRChat</div><div class="ok" style="font-size:13px">gefunden</div></div>
+            <div class="tile on"><div class="n">Apex Legends</div><div class="ok" style="font-size:13px">gefunden</div></div>
+            <div class="tile on"><div class="n">Rainbow Six</div><div class="ok" style="font-size:13px">gefunden</div></div>
+            <div class="tile"><div class="n">Call of Duty</div><div class="hint" style="font-size:13px">nicht gefunden</div></div>
+            <div class="tile"><div class="n">+ 2 weitere</div><div class="hint" style="font-size:13px">anzeigen</div></div>
+          </div>
+        </div>
+        <button class="btn" style="padding:16px;font-size:20px">LOS GEHT'S →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function show(id, btn) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === id));
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b === btn));
+  }
+</script>
+</body>
+</html>

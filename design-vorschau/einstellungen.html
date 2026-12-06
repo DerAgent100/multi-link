@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Einstellungen</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #d8dcf0; padding: 24px; font-size: 16px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch h1 { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 900px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  .win { width: 1200px; height: 720px; display: grid; grid-template-columns: 230px 1fr; grid-template-rows: 34px 1fr; overflow: hidden; background: #0b0d17; border-radius: 12px; border: 1px solid #1e2240; }
+  .titlebar { grid-column: 1 / -1; background: #080a12; color: #8a90b8; font-size: 12px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+  .side { background: #0e1120; border-right: 1px solid #1a1e38; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .logo { font-family: Rajdhani; font-weight: 700; font-size: 24px; padding: 4px 12px 16px; color: #22d3ee; }
+  .nav { border-radius: 8px; color: #9aa0c8; padding: 8px 12px; font-size: 15px; }
+  .nav.act { background: rgba(34,211,238,.12); color: #fff; box-shadow: inset 3px 0 0 #22d3ee; }
+  .sec { color: #7a80a8; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; padding: 14px 12px 6px; }
+  .main { overflow: hidden; }
+
+  h2 { font-family: Rajdhani; font-weight: 700; font-size: 40px; color: #fff; line-height: 1; }
+  h3 { font-family: Rajdhani; font-weight: 600; font-size: 20px; color: #fff; }
+  .lbl { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #9aa0c8; font-weight: 600; }
+  .hint { font-size: 14px; color: #9aa0c8; }
+  .card { background: #121630; border: 1px solid #222850; border-radius: 12px; padding: 18px 20px; }
+  .set { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #1c2044; gap: 20px; }
+  .set:last-child { border-bottom: 0; }
+  .tog { width: 40px; height: 22px; border-radius: 11px; background: #2a2f58; position: relative; flex: none; }
+  .tog::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0c8; }
+  .tog.on { background: #22d3ee; }
+  .tog.on::after { left: 21px; background: #0b0d17; }
+  .sel { background: #0b0d17; border: 1px solid #2a2f58; border-radius: 8px; padding: 7px 12px; min-width: 150px; color: #fff; font-size: 15px; }
+  .key { font-family: "JetBrains Mono"; font-size: 13px; color: #fff; background: #0b0d17; border: 1px solid #2a2f58; border-radius: 6px; padding: 6px 10px; }
+  .ok { color: #22c55e; font-weight: 600; }
+  .warn { color: #ff5a36; font-weight: 600; }
+  .btn2 { background: transparent; color: #d8dcf0; border: 1px solid #333a66; border-radius: 8px; padding: 7px 14px; font-size: 15px; font-family: "Barlow Condensed"; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid #1e2348; }
+  .tab { padding: 10px 16px; color: #9aa0c8; font-weight: 600; font-size: 16px; }
+  .tab.act { color: #fff; box-shadow: inset 0 -2px 0 #22d3ee; }
+  .snav { padding: 9px 14px; border-radius: 8px; color: #9aa0c8; font-size: 16px; }
+  .snav.act { background: #121630; color: #fff; border: 1px solid #222850; }
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <h1>Multi Link · Einstellungen</h1>
+  <button class="on" onclick="show('v1',this)">1 · Unter-Menü links</button>
+  <button onclick="show('v2',this)">2 · Tabs oben</button>
+  <button onclick="show('v3',this)">3 · Eine lange Seite</button>
+</div>
+
+<template id="frame">
+  <div class="win">
+    <div class="titlebar"><span>MULTI LINK</span><span>—  ▢  ✕</span></div>
+    <div class="side">
+      <div class="logo">MULTI LINK</div>
+      <div class="nav">⌂ Dashboard</div><div class="nav">📊 Statistiken</div><div class="nav">👥 Freunde</div><div class="nav">📰 News</div>
+      <div class="sec">Spiele</div>
+      <div class="nav">Destiny 2</div><div class="nav">World of Tanks</div><div class="nav">War Thunder</div><div class="nav">VRChat</div><div class="nav">+ 5 weitere</div>
+      <div style="flex:1"></div><div class="nav act">⚙ Einstellungen</div>
+    </div>
+    <div class="main"></div>
+  </div>
+</template>
+
+<!-- Inhalt: Konten & APIs (wird in V1 und V2 genutzt) -->
+<template id="konten">
+  <div class="card">
+    <h3 style="margin-bottom:4px">Verbundene Konten und API-Schlüssel</h3>
+    <div class="hint" style="margin-bottom:8px">Schlüssel liegen sicher im Windows-Anmeldeinformationsspeicher.</div>
+    <div class="set"><div><div>Destiny 1 und 2 · Bungie-API</div><div class="hint">Konto „Lenz#1234“</div></div><div style="display:flex;gap:12px;align-items:center"><span class="ok">● Verbunden</span><button class="btn2">Ändern</button></div></div>
+    <div class="set"><div><div>World of Tanks · Wargaming-API</div><div class="hint">Region EU</div></div><div style="display:flex;gap:12px;align-items:center"><span class="ok">● Verbunden</span><button class="btn2">Ändern</button></div></div>
+    <div class="set"><div><div>War Thunder · lokale Schnittstelle</div><div class="hint">localhost:8111, kein Schlüssel nötig</div></div><div style="display:flex;gap:12px;align-items:center"><span class="hint">Wartet auf Spiel</span></div></div>
+    <div class="set"><div><div>VRChat · OSC</div><div class="hint">Port 9000 / 9001</div></div><div style="display:flex;gap:12px;align-items:center"><span class="ok">● Aktiv</span><button class="btn2">Ports</button></div></div>
+    <div class="set"><div><div>Discord Rich Presence</div><div class="hint">Zeigt dein aktuelles Spiel in Discord</div></div><div class="tog on"></div></div>
+    <div class="set"><div><div>Apex · Rainbow 6 · Call of Duty · Outlast Trials</div><div class="hint">Keine offizielle API – nur Spielzeit, Start und News</div></div><span class="warn">Eingeschränkt</span></div>
+  </div>
+</template>
+
+<!-- Variante 1 -->
+<div id="v1" class="variant on">
+  <p class="desc"><b>1 · Unter-Menü links:</b> In den Einstellungen gibt es links eine zweite, schmale Liste mit Bereichen: Allgemein, Konten und APIs, Overlay, Spiele, Benachrichtigungen, Daten, Über. Rechts steht der gewählte Bereich. So arbeiten die Windows-11-Einstellungen. Sehr übersichtlich, auch bei vielen Optionen.</p>
+  <div class="slot"><div class="m" style="display:grid;grid-template-columns:210px 1fr;height:100%">
+    <div style="padding:24px 12px;border-right:1px solid #1a1e38;display:flex;flex-direction:column;gap:4px">
+      <h2 style="font-size:30px;padding:0 14px 14px">Einstellungen</h2>
+      <div class="snav">Allgemein</div><div class="snav act">Konten und APIs</div><div class="snav">Overlay</div><div class="snav">Spiele</div><div class="snav">Benachrichtigungen</div><div class="snav">Daten und Speicher</div><div class="snav">Über und Updates</div>
+    </div>
+    <div class="ins" style="padding:24px 28px"></div>
+  </div></div>
+</div>
+
+<!-- Variante 2 -->
+<div id="v2" class="variant">
+  <p class="desc"><b>2 · Tabs oben:</b> genauso aufgebaut wie die Spiel-Unterseite: großer Titel und darunter Tabs. Die Bedienung ist dadurch überall gleich. Bei sieben Bereichen wird die Tab-Leiste allerdings recht breit.</p>
+  <div class="slot"><div class="m" style="padding:24px 28px">
+    <h2>Einstellungen</h2>
+    <div class="tabs" style="margin:18px 0 18px"><div class="tab">Allgemein</div><div class="tab act">Konten und APIs</div><div class="tab">Overlay</div><div class="tab">Spiele</div><div class="tab">Benachrichtigungen</div><div class="tab">Daten</div><div class="tab">Über</div></div>
+    <div class="ins"></div>
+  </div></div>
+</div>
+
+<!-- Variante 3 -->
+<div id="v3" class="variant">
+  <p class="desc"><b>3 · Eine lange Seite:</b> Alle Bereiche stehen untereinander als Karten auf einer Seite, mit einem Suchfeld oben. Du scrollst einfach durch. Das ist schnell, wenn es wenige Einstellungen sind, kann aber lang werden.</p>
+  <div class="slot"><div class="m" style="padding:24px 28px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>Einstellungen</h2><div class="sel" style="min-width:280px;color:#9aa0c8">🔍 Einstellung suchen …</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="card"><h3>Allgemein</h3>
+        <div class="set"><span>Sprache</span><span class="sel">Deutsch ▾</span></div>
+        <div class="set"><span>Mit Windows starten</span><div class="tog on"></div></div>
+        <div class="set"><span>Beim Schließen in den Infobereich</span><div class="tog on"></div></div>
+      </div>
+      <div class="card"><h3>Overlay</h3>
+        <div class="set"><span>Overlay an/aus</span><span class="key">Strg + Shift + O</span></div>
+        <div class="set"><span>Widgets anordnen</span><span class="key">Strg + Shift + E</span></div>
+        <div class="set"><span>Automatisch einblenden</span><div class="tog on"></div></div>
+      </div>
+      <div class="card"><h3>Daten und Speicher</h3>
+        <div class="set"><span>Statistik-Historie behalten</span><span class="sel">1 Jahr ▾</span></div>
+        <div class="set"><span>Datenbank</span><span class="hint">48 MB · %APPDATA%\MultiLink</span></div>
+      </div>
+      <div class="card"><h3>Benachrichtigungen</h3>
+        <div class="set"><span>Freund kommt online</span><div class="tog on"></div></div>
+        <div class="set"><span>Neuer Patch oder News</span><div class="tog on"></div></div>
+        <div class="set"><span>Im Spiel nur als Overlay-Hinweis</span><div class="tog"></div></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<script>
+  const frame = document.getElementById('frame');
+  const konten = document.getElementById('konten');
+  document.querySelectorAll('.slot').forEach(slot => {
+    const content = slot.querySelector('.m');
+    const ins = content.querySelector('.ins');
+    if (ins) ins.appendChild(konten.content.cloneNode(true));
+    const f = frame.content.cloneNode(true);
+    f.querySelector('.main').appendChild(content);
+    slot.appendChild(f);
+  });
+  function show(id, btn) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === id));
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('on', b === btn));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" rx="220" fill="#0b0d17"/>
+  <rect x="24" y="24" width="976" height="976" rx="200" fill="none" stroke="#22d3ee" stroke-width="20" opacity=".35"/>
+  <!-- drei verbundene Knoten = "Multi Link" -->
+  <g stroke="#22d3ee" stroke-width="56" stroke-linecap="round">
+    <line x1="300" y1="700" x2="512" y2="320"/>
+    <line x1="512" y1="320" x2="724" y2="700"/>
+    <line x1="300" y1="700" x2="724" y2="700"/>
+  </g>
+  <circle cx="512" cy="320" r="96" fill="#0b0d17" stroke="#22d3ee" stroke-width="44"/>
+  <circle cx="300" cy="700" r="96" fill="#0b0d17" stroke="#22d3ee" stroke-width="44"/>
+  <circle cx="724" cy="700" r="96" fill="#ff5a36"/>
+</svg>
