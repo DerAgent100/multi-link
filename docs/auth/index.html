@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Multi Link – Anmeldung</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0d17; color: #d8dcf0; font-family: "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 460px; padding: 32px; text-align: center; }
+  h1 { color: #22d3ee; font-size: 26px; margin: 0 0 12px; letter-spacing: .03em; }
+  p { line-height: 1.5; color: #9aa0c8; }
+  a.btn { display: inline-block; margin: 14px 0; background: #ff5a36; color: #140805; font-weight: 700; text-decoration: none; padding: 12px 22px; border-radius: 8px; }
+  code { display: block; word-break: break-all; background: #121630; border: 1px solid #222850; padding: 10px; border-radius: 8px; color: #fff; margin-top: 8px; user-select: all; }
+  .err { color: #ff5a36; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MULTI LINK</h1>
+  <div id="ok" hidden>
+    <p>Anmeldung bei Bungie erfolgreich. Multi Link wird geöffnet …</p>
+    <a class="btn" id="open" href="#">Multi Link öffnen</a>
+    <p>Falls nichts passiert: diesen Code in Multi Link einfügen (Inventar › Anmelden):</p>
+    <code id="code"></code>
+  </div>
+  <p id="none" class="err" hidden>Kein Anmeldecode gefunden. Bitte die Anmeldung in Multi Link neu starten.</p>
+</main>
+<script>
+  // Diese Seite leitet nur den Anmeldecode von Bungie an die App weiter (multilink://auth).
+  // Es werden keine Daten gespeichert oder an Dritte gesendet.
+  var q = new URLSearchParams(location.search);
+  var code = q.get('code');
+  if (code && /^[A-Za-z0-9._-]+$/.test(code)) {
+    var link = 'multilink://auth?' + q.toString();
+    document.getElementById('ok').hidden = false;
+    document.getElementById('code').textContent = location.search.slice(1);
+    document.getElementById('open').href = link;
+    location.href = link;
+  } else {
+    document.getElementById('none').hidden = false;
+  }
+</script>
+</body>
+</html>

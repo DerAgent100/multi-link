@@ -183,6 +183,45 @@ pub async fn destiny_lock(app: AppHandle, state: State<'_, AppState>, item_id: S
     refresh(&app, 2).await
 }
 
+fn protected_ids(state: &AppState) -> HashSet<String> {
+    state.with_db(store::tags_all).into_iter().filter(|(_, t)| t.tag == "favorite" || t.tag == "keep").map(|(k, _)| k).collect()
+}
+
+/// Alle nicht ausgerüsteten, nicht gesperrten und nicht markierten Waffen/Rüstungen
+/// des aktuellen Charakters in den Tresor.
+#[tauri::command]
+pub async fn destiny_vault_unneeded(app: AppHandle, state: State<'_, AppState>) -> Res<Inventory> {
+    let inv = cached(&state, 2).ok_or("Inventar noch nicht geladen.")?;
+    let steps = farming::plan_with(&inv, &protected_ids(&state), 2, 1);
+    if steps.is_empty() {
+        return Ok(inv);
+    }
+    run_steps(&app, &inv, steps).await
+}
+
+/// Holt alle Items des aktuellen Charakters aus dem Postmeister.
+#[tauri::command]
+pub async fn destiny_pull_postmaster(app: AppHandle, state: State<'_, AppState>) -> Res<Inventory> {
+    let inv = cached(&state, 2).ok_or("Inventar noch nicht geladen.")?;
+    let ch = inv.characters.first().map(|c| c.id.clone()).ok_or("Kein Charakter.")?;
+    let mut sim = inv.clone();
+    let mut steps = vec![];
+    let ids: Vec<String> = inv.items.iter().filter(|i| i.owner == ch && i.postmaster).map(|i| i.id.clone()).collect();
+    for id in ids {
+        // Fehler einzelner Items (z. B. kein Platz) überspringen
+        let mut s = vec![];
+        let mut trial = sim.clone();
+        if actions::plan_move(&mut trial, &mut s, &id, &ch, false, &HashSet::new()).is_ok() {
+            sim = trial;
+            steps.extend(s);
+        }
+    }
+    if steps.is_empty() {
+        return Ok(inv);
+    }
+    run_steps(&app, &inv, steps).await
+}
+
 // ---------- Loadouts ----------
 
 #[tauri::command]
@@ -339,9 +378,7 @@ pub fn start_background(app: AppHandle) {
             }
             let Ok(inv) = refresh(&app, 2).await else { continue };
             if state.settings().destiny_farming {
-                let tags = state.with_db(store::tags_all);
-                let protected: HashSet<String> = tags.iter().filter(|(_, t)| t.tag == "favorite" || t.tag == "keep").map(|(k, _)| k.clone()).collect();
-                let steps = farming::plan(&inv, &protected);
+                let steps = farming::plan(&inv, &protected_ids(&state));
                 if !steps.is_empty() {
                     let d = ds(&state);
                     let _ = actions::execute(&state.http, &d, &inv, &steps).await;

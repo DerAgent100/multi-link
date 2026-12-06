@@ -170,6 +170,8 @@ pub fn run() {
             destiny::commands::destiny_optimize,
             destiny::commands::destiny_progress,
             destiny::commands::destiny_vendors,
+            destiny::commands::destiny_vault_unneeded,
+            destiny::commands::destiny_pull_postmaster,
             destiny::commands::invpanel_toggle,
             destiny::commands::invpanel_collapse,
         ])

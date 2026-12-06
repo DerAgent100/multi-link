@@ -9,8 +9,9 @@
   import HotkeyInput from '../lib/components/HotkeyInput.svelte';
   import AccountsForm from '../lib/components/AccountsForm.svelte';
   import { WIDGETS } from '../overlay/widgets';
+  import DestinySettings from './destiny/DestinySettings.svelte';
 
-  const tabs = ['general', 'accounts', 'overlay', 'games', 'notifications', 'data', 'about'];
+  const tabs = ['general', 'accounts', 'destiny', 'overlay', 'games', 'notifications', 'data', 'about'];
   const s = $derived(app.settings!);
 
   let version = $state('');
@@ -80,6 +81,9 @@
 
   {:else if app.settingsTab === 'accounts'}
     <AccountsForm />
+
+  {:else if app.settingsTab === 'destiny'}
+    <DestinySettings />
 
   {:else if app.settingsTab === 'overlay'}
     <div class="card">

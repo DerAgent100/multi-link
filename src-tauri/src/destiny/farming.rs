@@ -12,12 +12,17 @@ pub const TRIGGER: usize = 9;
 pub const KEEP: usize = 7;
 
 pub fn plan(inv: &Inventory, protected: &HashSet<String>) -> Vec<Step> {
+    plan_with(inv, protected, TRIGGER, KEEP)
+}
+
+/// `trigger`: ab wie vielen Items geräumt wird, `keep`: wie viele bleiben (inkl. ausgerüstet)
+pub fn plan_with(inv: &Inventory, protected: &HashSet<String>, trigger: usize, keep: usize) -> Vec<Step> {
     let Some(ch) = inv.characters.first() else { return vec![] };
     let mut steps = vec![];
     let mut free = inv.vault_max.saturating_sub(inv.vault_used);
     for b in buckets::WEAPONS.iter().chain(buckets::ARMOR.iter()) {
         let count = inv.count_in(&ch.id, *b);
-        if count < TRIGGER {
+        if count < trigger || count <= keep {
             continue;
         }
         let mut candidates: Vec<_> = inv
@@ -26,7 +31,7 @@ pub fn plan(inv: &Inventory, protected: &HashSet<String>) -> Vec<Step> {
             .filter(|i| i.owner == ch.id && i.bucket == *b && !i.equipped && !i.postmaster && !i.locked && i.transferable && !protected.contains(&i.id))
             .collect();
         candidates.sort_by_key(|i| (i.wish, i.power));
-        for i in candidates.into_iter().take(count - KEEP) {
+        for i in candidates.into_iter().take(count - keep) {
             if free == 0 {
                 return steps;
             }

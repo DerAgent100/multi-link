@@ -5,6 +5,7 @@
   import Sidebar from './lib/components/Sidebar.svelte';
   import Dashboard from './routes/Dashboard.svelte';
   import Game from './routes/Game.svelte';
+  import DestinyArea from './routes/destiny/DestinyArea.svelte';
   import Stats from './routes/Stats.svelte';
   import Friends from './routes/Friends.svelte';
   import News from './routes/News.svelte';
@@ -30,6 +31,7 @@
     <main class="scroll">
       {#key app.page + (app.game ?? '')}
         {#if app.page === 'dashboard'}<Dashboard />
+        {:else if app.page === 'game' && (app.game === 'destiny2' || app.game === 'destiny1')}<DestinyArea />
         {:else if app.page === 'game'}<Game />
         {:else if app.page === 'stats'}<Stats />
         {:else if app.page === 'friends'}<Friends />

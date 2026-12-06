@@ -27,6 +27,8 @@ const settings: Record<string, unknown> = {
   overlay_widgets: {}, history_days: 365, bungie_name: 'Guardian#1234', d1_name: '', d1_platform: 2, wot_nickname: 'Tankfahrer',
   wot_region: 'eu', steam_id: '76561198000000000', discord_enabled: true, discord_app_id: '', notify_friend_online: true,
   notify_news: true, notify_in_overlay: true, presentmon_path: '', vrchat_osc: true,
+  bungie_client_id: '', destiny_nav: 'column', destiny_nav_pinned: false, destiny_view: 'columns', destiny_farming: false,
+  inventory_hotkey: 'Ctrl+Shift+I', wishlist_urls: ['https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt'], destiny_version: 2,
 };
 
 const d2 = (ts: number, kd: number) => ({
@@ -45,6 +47,62 @@ const news = games.filter((g) => g.id !== 'destiny1').flatMap((g, i) => [0, 1].m
   url: 'https://store.steampowered.com/news', date: now - (i * 3 + k * 20) * 3600, feed: 'steam_community_announcements',
   summary: 'Die wichtigsten Änderungen im Überblick: Balance-Anpassungen, Fehlerbehebungen und neue Inhalte.',
 })));
+
+// ---- Destiny-Beispielinventar ----
+const DB = { KIN: 1498876634, ENE: 2465295065, POW: 953998645, HEL: 3448274439, GAU: 3551918588, CHE: 14239492, LEG: 20886954, CLA: 1585787867 };
+const AS = [2996146975, 392767087, 1943323491, 1735777505, 144602215, 4244567218];
+const chars = [
+  { id: 'c1', class_type: 0, light: 2013, emblem: '', emblem_bg: '', last_played: '2026-12-06' },
+  { id: 'c2', class_type: 1, light: 2010, emblem: '', emblem_bg: '', last_played: '2026-12-05' },
+  { id: 'c3', class_type: 2, light: 2008, emblem: '', emblem_bg: '', last_played: '2026-12-01' },
+];
+const wNames = ['Fatebringer', 'Ace of Spades', 'Funkenregen', 'Gjallarhorn', 'Zielsucher', 'Erinnerung', 'Vex Mythoclast', 'Seelenfresser'];
+const aNames = ['Sonnenhelm', 'Herzschlag-Handschuhe', 'Zentrums-Brustschutz', 'Wanderer-Beinschutz', 'Markierung'];
+let seq = 0;
+let rs = 11;
+const rnd = () => (rs = (rs * 9301 + 49297) % 233280) / 233280;
+function ditem(owner: string, bucket: number, equipped: boolean, armor: boolean, cls = 3) {
+  seq++;
+  const exotic = rnd() > 0.85;
+  const name = armor ? aNames[[DB.HEL, DB.GAU, DB.CHE, DB.LEG, DB.CLA].indexOf(bucket)] + (exotic ? ' (Exotic)' : '') : wNames[Math.floor(rnd() * wNames.length)];
+  return {
+    id: 'i' + seq, instanced: true, hash: armor ? 5000 + seq : 100 + wNames.indexOf(name), name, icon: '', watermark: '',
+    tier: exotic ? 6 : 5, item_type: armor ? 2 : 3, sub_type: 0, type_name: armor ? 'Rüstung' : 'Handfeuerwaffe', bucket, owner, equipped,
+    postmaster: false, power: 1990 + Math.floor(rnd() * 25), element: armor ? 0 : 1 + Math.floor(rnd() * 4), class_type: armor ? cls : 3,
+    locked: rnd() > 0.8, masterwork: rnd() > 0.7, quantity: 1, transferable: true, equippable: true,
+    stats: armor ? AS.map((h, k) => ({ hash: h, name: ['Waffen', 'Gesundheit', 'Klasse', 'Granate', 'Super', 'Nahkampf'][k], value: 2 + Math.floor(rnd() * 30) })) : [
+      { hash: 1, name: 'Reichweite', value: 62 }, { hash: 2, name: 'Stabilität', value: 71 }, { hash: 3, name: 'Handhabung', value: 55 }],
+    perks: armor ? [] : [{ hash: 1, name: 'Lauf mit Kanneluren', icon: '', desc: '', kind: 0, wish: true }, { hash: 2, name: 'Hochkaliber', icon: '', desc: '', kind: 0, wish: false }, { hash: 3, name: 'Leichentuch', icon: '', desc: '', kind: 0, wish: true }, { hash: 4, name: 'Memento Mori', icon: '', desc: '', kind: 0, wish: true }],
+    wish: !armor && rnd() > 0.75, objectives: [], collectible: 0,
+  };
+}
+const ditems: any[] = [];
+for (const c of chars) {
+  for (const b of [DB.KIN, DB.ENE, DB.POW]) for (let n = 0; n < 4 + Math.floor(rnd() * 4); n++) ditems.push(ditem(c.id, b, n === 0, false));
+  for (const b of [DB.HEL, DB.GAU, DB.CHE, DB.LEG, DB.CLA]) for (let n = 0; n < 2 + Math.floor(rnd() * 4); n++) ditems.push(ditem(c.id, b, n === 0, true, c.class_type));
+}
+for (let n = 0; n < 60; n++) ditems.push(ditem('vault', [DB.KIN, DB.ENE, DB.POW][n % 3], false, false));
+for (let n = 0; n < 50; n++) ditems.push(ditem('vault', [DB.HEL, DB.GAU, DB.CHE, DB.LEG, DB.CLA][n % 5], false, true, n % 3));
+ditems.push({ ...ditem('c1', 1345459588, false, false), item_type: 26, name: 'Besiege 50 Gegner mit Solar', objectives: [{ desc: 'Gegner', progress: 40, total: 50, complete: false }] });
+const bucketNames: Record<number, string> = { [DB.KIN]: 'Kinetik', [DB.ENE]: 'Energie', [DB.POW]: 'Power', [DB.HEL]: 'Helm', [DB.GAU]: 'Arme', [DB.CHE]: 'Brust', [DB.LEG]: 'Beine', [DB.CLA]: 'Klassen-Item' };
+const dinv = () => ({
+  version: 2, membership_type: 3, membership_id: 'm1', characters: chars, items: ditems,
+  buckets: Object.entries(bucketNames).map(([h, name], order) => ({ hash: Number(h), name, order })),
+  vault_used: 110, vault_max: 700, fetched_at: Math.floor(Date.now() / 1000) - 12,
+});
+const dloadouts: any[] = [
+  { id: 1, version: 2, name: 'PvP – Schmelztiegel', class_type: 0, created: now, items: ditems.filter((i) => i.owner === 'c1' && i.equipped).map((i) => ({ id: i.id, hash: i.hash, equip: true })) },
+  { id: 2, version: 2, name: 'Dungeon Solo', class_type: 1, created: now, items: ditems.filter((i) => i.owner === 'c2' && i.equipped).map((i) => ({ id: i.id, hash: i.hash, equip: true })) },
+];
+function dmove(id: string, target: string, equip: boolean) {
+  const it = ditems.find((i) => i.id === id);
+  if (it) {
+    if (equip) ditems.filter((i) => i.owner === target && i.bucket === it.bucket).forEach((i) => (i.equipped = false));
+    it.owner = target;
+    it.equipped = equip;
+  }
+  return dinv();
+}
 
 mockWindows('main');
 mockIPC((cmd, args: any) => {
@@ -73,7 +131,30 @@ mockIPC((cmd, args: any) => {
     case 'vrchat_status': return { active: true, osc_port: 58103, http_port: 52367, last_msg: now, msg_count: 412, avatar: 'avtr_8f3c…', params: { VelocityZ: 0.2, Grounded: true }, vrchat_port: 9000, error: '' };
     case 'data_info': return { path: 'C:\\Users\\…\\AppData\\Roaming\\MultiLink\\multilink.db', size: 1835008 };
     case 'check_update': return null;
-    case 'plugin:app|version': return '0.1.0';
+    case 'plugin:app|version': return '0.2.0';
+    case 'destiny_status': return { auth: { logged_in: new URLSearchParams(location.search).get('login') !== '1', membership_id: '4611686018', missing: [] }, manifest_d2: true, manifest_d1: false, redirect: 'https://deragent100.github.io/multi-link/auth/' };
+    case 'destiny_inventory': return dinv();
+    case 'destiny_tags': return { i1: { tag: 'favorite', notes: 'PvP-Hauptwaffe' }, i5: { tag: 'junk', notes: '' } };
+    case 'destiny_move': return dmove(args.itemId, args.target, args.equip);
+    case 'destiny_loadouts': return dloadouts;
+    case 'destiny_optimize': {
+      const arm = (b: number) => ditems.filter((i) => i.bucket === b && i.item_type === 2 && (i.class_type === args.request.class_type || i.class_type === 3)).slice(0, 2);
+      const res = [];
+      for (const a of arm(DB.HEL)) for (const b of arm(DB.GAU)) for (const c of arm(DB.CHE)) for (const d of arm(DB.LEG)) for (const e of arm(DB.CLA)) {
+        const st = AS.map((h) => [a, b, c, d, e].reduce((x, it) => x + (it.stats.find((s: any) => s.hash === h)?.value ?? 0), 0));
+        res.push({ items: [a.id, b.id, c.id, d.id, e.id], stats: st, mods: [0, 1, 0, 0, 0, 0], total: st.reduce((x, y) => x + y, 0) });
+      }
+      res.sort((x, y) => y.total - x.total);
+      return { results: res, checked: 1284, matching: res.length };
+    }
+    case 'destiny_progress': return {
+      season: { name: 'Saison der Schmiede', desc: '', icon: '', level: 87, progress: 72400, total: 100000, step: '' }, weekly_reset: now + 2 * 86400 + 52000,
+      characters: chars.map((c) => ({ character: c.id,
+        milestones: [{ name: 'Nightfall: 3 Abschlüsse', desc: '', icon: '', level: 0, progress: 2, total: 3, step: '' }, { name: 'Schmelztiegel', desc: '', icon: '', level: 0, progress: 8, total: 8, step: '' }, { name: 'Raid: Wöchentlicher Boss', desc: '', icon: '', level: 0, progress: 0, total: 1, step: '' }],
+        ranks: [{ name: 'Vorhut', desc: '', icon: '', level: 14, progress: 45, total: 100, step: 'Mythisch I' }, { name: 'Schmelztiegel', desc: '', icon: '', level: 9, progress: 80, total: 100, step: 'Legende II' }] })),
+    };
+    case 'destiny_vendors': return ['Zavala', 'Shaxx', 'Drifter', 'Xûr', 'Banshee-44', 'Ada-1'].map((n, k) => ({ hash: k, name: n, subtitle: ['Vorhut', 'Schmelztiegel', 'Gambit', 'Exotisch', 'Waffenschmied', 'Rüstung'][k], icon: '', refresh: new Date(Date.now() + (k + 3) * 3600000).toISOString(),
+      sales: Array.from({ length: 6 }, (_, j) => ({ hash: j, name: 'Angebot ' + (j + 1), icon: '', tier: j % 3 === 0 ? 6 : 5, type_name: 'Waffe', costs: [{ name: 'Glanz', icon: '', quantity: [300, 500, 50][j % 3] }], missing: j === 1 })) }));
     default: return null;
   }
 }, { shouldMockEvents: true });

@@ -14,6 +14,7 @@ Unterstützte Spiele: Destiny 1 & 2 · World of Tanks · War Thunder · VRChat �
 | **Launcher & Hub** | Findet installierte Spiele (Steam, Epic, Wargaming, EA, Ubisoft …), Start per Klick, erfasst Spielzeit pro Tag/Spiel, News & Patchnotes |
 | **Overlay** | Frei verschiebbare Widgets: FPS, Uhrzeit/Sitzung, CPU/GPU/RAM, War-Thunder-Live-Daten, VRChat-OSC-Status, Hinweise |
 | **Social** | Discord Rich Presence, Steam-Freunde online, eigene Squads & Notizen, Benachrichtigungen |
+| **Destiny-Inventar** (wie DIM) | Inventar aller Charaktere + Tresor, Verschieben/Ausrüsten per Ziehen, Suche (`is:weapon power:>2000 tag:junk is:dupe` …), Tags & Notizen, Loadouts (inkl. DIM-Import), God-Roll-Wunschlisten (voltron), Optimierer für Armor 3.0 (Werte bis 200), Fortschritt, Händler, Farming-Modus, Inventar-Panel im Spiel (`Strg+Shift+I`), Destiny 1 eingeschränkt |
 
 ### Datenquellen
 
@@ -42,7 +43,9 @@ Unterstützte Spiele: Destiny 1 & 2 · World of Tanks · War Thunder · VRChat �
 
 **VRChat:** Im Spiel OSC aktivieren (Action-Menü › Options › OSC › Enabled). Multi Link meldet sich per OSCQuery automatisch an.
 
-Daten liegen in `%APPDATA%\MultiLink\multilink.db` (SQLite).
+**Destiny-Inventar:** Im Spiel „Destiny 2“ › Inventar auf „Mit Bungie anmelden“ klicken – der Browser öffnet bungie.net, danach kehrt Multi Link automatisch zurück (`multilink://`). Die Spieldaten (Manifest) werden beim ersten Mal heruntergeladen.
+
+Daten liegen in `%APPDATA%\MultiLink\multilink.db` (SQLite), das Manifest in `%APPDATA%\MultiLink\manifest\`.
 
 ## Entwicklung
 
@@ -57,6 +60,7 @@ Tests und Prüfungen:
 
 ```powershell
 cd src-tauri; cargo test; cd ..
+npm test               # Tests der Oberfläche (z. B. Inventar-Suche)
 npm run check          # Svelte/TypeScript-Prüfung
 ```
 
@@ -65,6 +69,17 @@ Installer bauen (`.msi` und `.exe` in `src-tauri/target/release/bundle/`):
 ```powershell
 npm run tauri build
 ```
+
+### Bungie-OAuth-App (für den Destiny-Inventar-Manager)
+
+1. Auf <https://www.bungie.net/en/Application> eine App anlegen:
+   - OAuth Client Type: **Confidential**
+   - Redirect URL: `https://deragent100.github.io/multi-link/auth/` (Weiterleitungsseite aus `docs/auth/`, GitHub Pages)
+   - Scopes: *Read your Destiny vault and character inventory*, *Move or equip Destiny gear*
+2. Lokal: `.env.example` nach `.env` kopieren und `BUNGIE_API_KEY`, `BUNGIE_CLIENT_ID`, `BUNGIE_CLIENT_SECRET` eintragen (wird nicht committet).
+3. Für Releases dieselben drei Werte als GitHub-Geheimnisse hinterlegen.
+
+Ohne eingebaute Werte lassen sie sich auch in der App unter *Einstellungen › Destiny* eintragen.
 
 ### Releases mit Auto-Update
 
