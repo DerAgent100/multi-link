@@ -12,10 +12,19 @@
   let notes = $state('');
   $effect(() => { notes = info.notes; });
 
-  // Position neben dem Klickpunkt, im Fenster gehalten
-  const W = 360;
-  const left = $derived(Math.min(Math.max(8, dst.anchor.x + 16), window.innerWidth - W - 8));
-  const top = $derived(Math.min(Math.max(8, dst.anchor.y - 40), window.innerHeight - 560));
+  // Position neben dem Klickpunkt – mit gemessener Größe komplett im Fenster gehalten
+  const M = 8;
+  let w = $state(360);
+  let h = $state(0);
+  let vw = $state(window.innerWidth);
+  let vh = $state(window.innerHeight);
+  // Rechts vom Klickpunkt; passt es nicht, links davon
+  const left = $derived.by(() => {
+    const right = dst.anchor.x + 16;
+    const x = right + w + M <= vw ? right : dst.anchor.x - w - 16;
+    return Math.max(M, Math.min(x, vw - w - M));
+  });
+  const top = $derived(Math.max(M, Math.min(dst.anchor.y - 40, vh - h - M)));
 
   const isArmor = $derived(item?.item_type === 2);
   const armorTotal = $derived(item ? item.stats.filter((s) => ARMOR_STATS.includes(s.hash)).reduce((a, s) => a + s.value, 0) : 0);
@@ -43,10 +52,10 @@
   }
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && selectItem(null)} />
+<svelte:window bind:innerWidth={vw} bind:innerHeight={vh} onkeydown={(e) => e.key === 'Escape' && selectItem(null)} />
 
 {#if item}
-  <div class="pop" style:left="{left}px" style:top="{top}px" role="dialog" aria-label={item.name}>
+  <div class="pop" bind:offsetWidth={w} bind:offsetHeight={h} style:left="{left}px" style:top="{top}px" role="dialog" aria-label={item.name}>
     <div class="head" style:--tc={tierColor(item.tier)}>
       <div class="row">
         <div>
@@ -124,7 +133,7 @@
 {/if}
 
 <style>
-  .pop { position: fixed; width: 360px; max-height: calc(100vh - 16px); overflow-y: auto; z-index: 60; background: #0e1120; border: 1px solid #3b4785; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); }
+  .pop { position: fixed; width: min(360px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow-y: auto; z-index: 60; background: #0e1120; border: 1px solid #3b4785; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); }
   .head { border-radius: 10px; padding: 12px 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 70%, #000), color-mix(in srgb, var(--tc) 35%, #000)); }
   .name { font-family: var(--font-head); font-weight: 700; font-size: 22px; color: #fff; line-height: 1.05; }
   .type { font-size: 13px; color: #e8dcf5; margin-top: 3px; }
