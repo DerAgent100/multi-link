@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { slideIn } from './lib/motion';
   import { onMount } from 'svelte';
   import { app, init } from './lib/stores.svelte';
   import { t } from './lib/i18n/index.svelte';
@@ -30,6 +31,7 @@
     <Sidebar />
     <main class="scroll">
       {#key app.page + (app.game ?? '')}
+        <div class="page" in:slideIn>
         {#if app.page === 'dashboard'}<Dashboard />
         {:else if app.page === 'game' && (app.game === 'destiny2' || app.game === 'destiny1')}<DestinyArea />
         {:else if app.page === 'game'}<Game />
@@ -38,6 +40,7 @@
         {:else if app.page === 'news'}<News />
         {:else if app.page === 'settings'}<Settings />
         {/if}
+        </div>
       {/key}
     </main>
   </div>
@@ -50,6 +53,7 @@
 <style>
   .shell { display: grid; grid-template-columns: 240px 1fr; height: 100%; }
   main { height: 100%; position: relative; }
+  .page { height: 100%; }
   .loading { height: 100%; display: grid; place-items: center; }
   .logo { font-family: var(--font-head); font-weight: 700; font-size: 32px; color: var(--accent); letter-spacing: .04em; }
   .toast {

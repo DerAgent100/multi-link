@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { slideIn } from '../lib/motion';
   import { onMount, onDestroy } from 'svelte';
   import { listen, type UnlistenFn } from '@tauri-apps/api/event';
   import { api, fmtDuration, fmtHours, type Match, type NewsItem, type Stats, type VrcInfo, type WtLive } from '../lib/api';
@@ -209,6 +210,8 @@
     </div>
   {/if}
 
+  {#key app.gameTab}
+  <div in:slideIn={{ y: 8, duration: 200 }}>
   {#if app.gameTab === 'overview'}
     <div class="kpis">
       {#if stats}
@@ -367,6 +370,8 @@
       </div>
     </div>
   {/if}
+  </div>
+  {/key}
 </div>
 
 <style>

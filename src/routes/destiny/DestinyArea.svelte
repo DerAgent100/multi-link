@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { slideIn } from '../../lib/motion';
   /** Rahmen für Destiny 1/2: Unterseiten-Navigation (Spalte oder Ausklapp-Menü) + Inhalt */
   import { onMount } from 'svelte';
   import { app, go, saveSettings } from '../../lib/stores.svelte';
@@ -99,6 +100,8 @@
     {#if dst.manifest}
       <div class="banner">{t('d.manifest_' + dst.manifest)}</div>
     {/if}
+    {#key dst.page}
+    <div class="pg" in:slideIn={{ y: 8, duration: 200 }}>
     {#if dst.page === 'overview'}
       <Game />
     {:else if needsLogin}
@@ -109,6 +112,8 @@
     {:else if dst.page === 'progress'}<Progress />
     {:else if dst.page === 'vendors'}<Vendors />
     {/if}
+    </div>
+    {/key}
   </section>
 </div>
 
@@ -118,6 +123,7 @@
 
 <style>
   .area { display: flex; height: 100%; position: relative; }
+  .pg { height: 100%; }
   .sub { width: 190px; flex: none; background: #0c0f1d; border-right: 1px solid #1a1e38; padding: 18px 10px; display: flex; flex-direction: column; gap: 2px; }
   .head { padding: 0 6px 14px; display: flex; flex-direction: column; gap: 8px; }
   .g { font-family: var(--font-head); font-weight: 700; font-size: 20px; color: var(--text-strong); }
