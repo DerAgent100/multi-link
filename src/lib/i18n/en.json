@@ -397,5 +397,11 @@
   "vd.refresh": "new in {h} h",
   "set.gpu": "Hardware acceleration for the interface",
   "set.gpu_hint": "Off = about 100 MB less memory; the CPU draws the interface (may feel a bit slower). Takes effect after a restart.",
-  "set.restart": "Restart now"
+  "set.restart": "Restart now",
+  "gtab.tools": "Tools",
+  "wt.tool_bomb": "Bombing calculator",
+  "wt.tool_bp": "Battle Pass",
+  "wt.tool_credit": "Tools by PablitoEssasito",
+  "wt.tool_open": "Open in browser",
+  "wt.tool_offline": "The tools run on pablitoessasito.github.io and need an internet connection."
 }

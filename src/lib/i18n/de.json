@@ -397,5 +397,11 @@
   "vd.refresh": "neu in {h} Std",
   "set.gpu": "Grafikbeschleunigung der Oberfläche",
   "set.gpu_hint": "Aus = rund 100 MB weniger Arbeitsspeicher; die CPU zeichnet die Oberfläche (kann etwas träger wirken). Wirkt nach einem Neustart.",
-  "set.restart": "Jetzt neu starten"
+  "set.restart": "Jetzt neu starten",
+  "gtab.tools": "Werkzeuge",
+  "wt.tool_bomb": "Bombenrechner",
+  "wt.tool_bp": "Battle Pass",
+  "wt.tool_credit": "Werkzeuge von PablitoEssasito",
+  "wt.tool_open": "Im Browser öffnen",
+  "wt.tool_offline": "Die Werkzeuge laufen auf pablitoessasito.github.io und brauchen eine Internetverbindung."
 }

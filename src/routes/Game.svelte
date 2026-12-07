@@ -14,6 +14,7 @@
     'overview',
     ...(hasStats ? ['stats'] : []),
     ...(game.id === 'destiny2' ? ['matches'] : []),
+    ...(game.id === 'warthunder' ? ['tools'] : []),
     'news',
     'settings',
   ]);
@@ -27,6 +28,13 @@
   let wt = $state<WtLive | null>(null);
   let vrc = $state<VrcInfo | null>(null);
   let chat = $state('');
+
+  // War-Thunder-Werkzeuge von PablitoEssasito (eingebettet, laufen auf dessen Seite)
+  const WT_TOOLS = {
+    bombing: 'https://pablitoessasito.github.io/wt-bombing-calculator/',
+    battlepass: 'https://pablitoessasito.github.io/wt-battlepass-helper/',
+  } as const;
+  let wtTool = $state<keyof typeof WT_TOOLS>('bombing');
   let unlisten: UnlistenFn[] = [];
 
   onMount(async () => {
@@ -247,6 +255,28 @@
       </tbody>
     </table>
 
+  {:else if app.gameTab === 'tools'}
+    <div class="row">
+      <div class="seg">
+        <button class="btn2" class:active={wtTool === 'bombing'} onclick={() => (wtTool = 'bombing')}>{t('wt.tool_bomb')}</button>
+        <button class="btn2" class:active={wtTool === 'battlepass'} onclick={() => (wtTool = 'battlepass')}>{t('wt.tool_bp')}</button>
+      </div>
+      <div class="seg">
+        <span class="hint">{t('wt.tool_credit')}</span>
+        <button class="btn2" onclick={() => api.openUrl(WT_TOOLS[wtTool])}>{t('wt.tool_open')} ↗</button>
+      </div>
+    </div>
+    {#key wtTool}
+      <iframe
+        class="tool"
+        src={WT_TOOLS[wtTool]}
+        title={t(wtTool === 'bombing' ? 'wt.tool_bomb' : 'wt.tool_bp')}
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+        referrerpolicy="no-referrer"
+      ></iframe>
+    {/key}
+    <p class="hint small">{t('wt.tool_offline')}</p>
+
   {:else if app.gameTab === 'news'}
     <div class="stack">
       {#each news as n}
@@ -300,6 +330,8 @@
   .errbox { border-color: var(--action); }
   .seg { display: flex; gap: 8px; }
   .small-t { font-size: 12px; }
+  .tool { width: 100%; height: max(620px, calc(100vh - 330px)); border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+  .small { font-size: 13px; }
   table { width: 100%; border-collapse: collapse; font-size: 15px; }
   th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--line-soft); }
   th { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
