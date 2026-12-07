@@ -8,13 +8,36 @@
   import LineChart from '../lib/components/LineChart.svelte';
   import Toggle from '../lib/components/Toggle.svelte';
 
+  // Eingebettete Werkzeuge fremder Seiten (laufen auf deren Seite, brauchen Internet)
+  type ToolSet = { credit: string; host: string; items: { key: string; url: string }[] };
+  const APEX = 'https://apexseasons.online/tools/';
+  const TOOLS: Record<string, ToolSet> = {
+    warthunder: {
+      credit: 'PablitoEssasito',
+      host: 'pablitoessasito.github.io',
+      items: [
+        { key: 'wt_bombing', url: 'https://pablitoessasito.github.io/wt-bombing-calculator/' },
+        { key: 'wt_battlepass', url: 'https://pablitoessasito.github.io/wt-battlepass-helper/' },
+      ],
+    },
+    apex: {
+      credit: 'apexseasons.online',
+      host: 'apexseasons.online',
+      items: [
+        'weapon-stats', 'ranked-calculator', 'ranked-split', 'battle-pass-calculator', 'apex-pack-calculator',
+        'collection-event-calculator', 'team-comp-builder', 'random-legend-picker', 'ring-damage',
+        'reticle-color-picker', 'launch-options-generator',
+      ].map((k) => ({ key: 'apex_' + k.replace(/-/g, '_'), url: APEX + k + '/' })),
+    },
+  };
+
   const game = $derived(gameById(app.game)!);
   const hasStats = $derived(['bungie', 'bungie_d1', 'wargaming'].includes(game.stats));
   const tabs = $derived([
     'overview',
     ...(hasStats ? ['stats'] : []),
     ...(game.id === 'destiny2' ? ['matches'] : []),
-    ...(game.id === 'warthunder' ? ['tools'] : []),
+    ...(TOOLS[game.id] ? ['tools'] : []),
     'news',
     'settings',
   ]);
@@ -29,12 +52,9 @@
   let vrc = $state<VrcInfo | null>(null);
   let chat = $state('');
 
-  // War-Thunder-Werkzeuge von PablitoEssasito (eingebettet, laufen auf dessen Seite)
-  const WT_TOOLS = {
-    bombing: 'https://pablitoessasito.github.io/wt-bombing-calculator/',
-    battlepass: 'https://pablitoessasito.github.io/wt-battlepass-helper/',
-  } as const;
-  let wtTool = $state<keyof typeof WT_TOOLS>('bombing');
+  const toolSet = $derived(TOOLS[game.id]);
+  let toolKey = $state('');
+  const tool = $derived(toolSet?.items.find((i) => i.key === toolKey) ?? toolSet?.items[0]);
   let unlisten: UnlistenFn[] = [];
 
   onMount(async () => {
@@ -255,27 +275,28 @@
       </tbody>
     </table>
 
-  {:else if app.gameTab === 'tools'}
-    <div class="row">
-      <div class="seg">
-        <button class="btn2" class:active={wtTool === 'bombing'} onclick={() => (wtTool = 'bombing')}>{t('wt.tool_bomb')}</button>
-        <button class="btn2" class:active={wtTool === 'battlepass'} onclick={() => (wtTool = 'battlepass')}>{t('wt.tool_bp')}</button>
+  {:else if app.gameTab === 'tools' && toolSet && tool}
+    <div class="row tools-head">
+      <div class="seg wrap">
+        {#each toolSet.items as it (it.key)}
+          <button class="btn2" class:active={tool.key === it.key} onclick={() => (toolKey = it.key)}>{t('tool.' + it.key)}</button>
+        {/each}
       </div>
       <div class="seg">
-        <span class="hint">{t('wt.tool_credit')}</span>
-        <button class="btn2" onclick={() => api.openUrl(WT_TOOLS[wtTool])}>{t('wt.tool_open')} ↗</button>
+        <span class="hint">{t('tool.credit', { name: toolSet.credit })}</span>
+        <button class="btn2" onclick={() => api.openUrl(tool.url)}>{t('tool.open')} ↗</button>
       </div>
     </div>
-    {#key wtTool}
+    {#key tool.url}
       <iframe
         class="tool"
-        src={WT_TOOLS[wtTool]}
-        title={t(wtTool === 'bombing' ? 'wt.tool_bomb' : 'wt.tool_bp')}
+        src={tool.url}
+        title={t('tool.' + tool.key)}
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
         referrerpolicy="no-referrer"
       ></iframe>
     {/key}
-    <p class="hint small">{t('wt.tool_offline')}</p>
+    <p class="hint small">{t('tool.offline', { host: toolSet.host })}</p>
 
   {:else if app.gameTab === 'news'}
     <div class="stack">
@@ -329,6 +350,8 @@
   .newscard strong { color: var(--text-strong); font-size: 17px; }
   .errbox { border-color: var(--action); }
   .seg { display: flex; gap: 8px; }
+  .seg.wrap { flex-wrap: wrap; flex: 1; }
+  .tools-head { align-items: flex-start; gap: 12px; }
   .small-t { font-size: 12px; }
   .tool { width: 100%; height: max(620px, calc(100vh - 330px)); border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
   .small { font-size: 13px; }
