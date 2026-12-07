@@ -89,6 +89,7 @@ export const api = {
   getNews: (game: string | null, limit = 30) => invoke<NewsItem[]>('get_news', { game, limit }),
   refreshNews: () => invoke<number>('refresh_news'),
   openUrl: (url: string) => invoke<void>('open_url', { url }),
+  openToolWindow: (url: string, title: string) => invoke<void>('open_tool_window', { url, title }),
 
   listFriends: () => invoke<{ local: Friend[]; steam: SteamFriend[] }>('list_friends'),
   saveFriend: (friend: Friend) => invoke<number>('save_friend', { friend }),

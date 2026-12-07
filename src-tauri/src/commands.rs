@@ -210,6 +210,35 @@ pub fn open_url(app: AppHandle, url: String) -> Res<()> {
     app.opener().open_url(&url, None::<&str>).map_err(|e| e.to_string())
 }
 
+/// Externe Werkzeug-Seite in eigenem App-Fenster öffnen (für Seiten, die keine Einbettung erlauben).
+#[tauri::command]
+pub async fn open_tool_window(app: AppHandle, url: String, title: String) -> Res<()> {
+    use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+    const ALLOWED: &[&str] = &["wotlytics.com"];
+    let parsed = url::Url::parse(&url).map_err(|e| e.to_string())?;
+    let host = parsed.host_str().unwrap_or_default();
+    if parsed.scheme() != "https" || !ALLOWED.iter().any(|h| host == *h || host.ends_with(&format!(".{h}"))) {
+        return Err("Seite nicht erlaubt".into());
+    }
+    if let Some(w) = app.get_webview_window("tool") {
+        w.navigate(parsed).map_err(|e| e.to_string())?;
+        let _ = w.set_title(&title);
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+        return Ok(());
+    }
+    let w = WebviewWindowBuilder::new(&app, "tool", WebviewUrl::External(parsed))
+        .title(&title)
+        .inner_size(1280.0, 860.0)
+        .min_inner_size(800.0, 600.0)
+        .center()
+        .additional_browser_args(&overlay::browser_args(&app))
+        .build()
+        .map_err(|e| e.to_string())?;
+    crate::adblock::install(&w);
+    Ok(())
+}
+
 // ---------- Freunde ----------
 
 #[tauri::command]

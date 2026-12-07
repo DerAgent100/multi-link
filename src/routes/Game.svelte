@@ -9,7 +9,8 @@
   import Toggle from '../lib/components/Toggle.svelte';
 
   // Eingebettete Werkzeuge fremder Seiten (laufen auf deren Seite, brauchen Internet)
-  type ToolSet = { credit: string; host: string; items: { key: string; url: string }[] };
+  // window: Seite verbietet Einbettung -> eigenes App-Fenster statt iframe
+  type ToolSet = { credit: string; host: string; window?: boolean; items: { key: string; url: string }[] };
   const APEX = 'https://apexseasons.online/tools/';
   const TOOLS: Record<string, ToolSet> = {
     warthunder: {
@@ -19,6 +20,12 @@
         { key: 'wt_bombing', url: 'https://pablitoessasito.github.io/wt-bombing-calculator/' },
         { key: 'wt_battlepass', url: 'https://pablitoessasito.github.io/wt-battlepass-helper/' },
       ],
+    },
+    wot: {
+      credit: 'Wotlytics',
+      host: 'wotlytics.com',
+      window: true,
+      items: ['search',  'leaderboards',  'tanks',  'tank-stats',  'tank-performance',  'compare/tanks',  'compare/players',  'maps',  'equipment',  'commanders',  'battle-pass',  'tank-economics',  'replays',  'server-stats',  'mechanics/spotting',  'mechanics/gunnery',  'medals',  'patches'].map((k) => ({ key: 'wot_' + k.replace(/[-/]/g, '_'), url: 'https://wotlytics.com/' + k + '/' })),
     },
     apex: {
       credit: 'apexseasons.online',
@@ -275,6 +282,20 @@
       </tbody>
     </table>
 
+  {:else if app.gameTab === 'tools' && toolSet?.window}
+    <div class="row tools-head">
+      <p class="hint">{t('tool.window_hint', { name: toolSet.credit })}</p>
+      <span class="hint">{t('tool.credit', { name: toolSet.credit })}</span>
+    </div>
+    <div class="tool-grid">
+      {#each toolSet.items as it (it.key)}
+        <button class="card tool-card" onclick={() => api.openToolWindow(it.url, toolSet.credit + ' – ' + t('tool.' + it.key))}>
+          <span>{t('tool.' + it.key)}</span><span class="hint">↗</span>
+        </button>
+      {/each}
+    </div>
+    <p class="hint small">{t('tool.offline', { host: toolSet.host })}</p>
+
   {:else if app.gameTab === 'tools' && toolSet && tool}
     <div class="row tools-head">
       <div class="seg wrap">
@@ -352,6 +373,9 @@
   .seg { display: flex; gap: 8px; }
   .seg.wrap { flex-wrap: wrap; flex: 1; }
   .tools-head { align-items: flex-start; gap: 12px; }
+  .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 8px 0; }
+  .tool-card { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; cursor: pointer; text-align: left; color: inherit; font: inherit; }
+  .tool-card:hover { border-color: var(--accent); }
   .small-t { font-size: 12px; }
   .tool { width: 100%; height: max(620px, calc(100vh - 330px)); border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
   .small { font-size: 13px; }

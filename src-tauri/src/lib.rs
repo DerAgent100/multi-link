@@ -137,6 +137,7 @@ pub fn run() {
             commands::get_news,
             commands::refresh_news,
             commands::open_url,
+            commands::open_tool_window,
             commands::list_friends,
             commands::save_friend,
             commands::delete_friend,
