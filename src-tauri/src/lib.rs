@@ -13,6 +13,7 @@ mod notify;
 mod overlay;
 mod secrets;
 mod settings;
+mod adblock;
 mod state;
 mod sysstats;
 mod tray;

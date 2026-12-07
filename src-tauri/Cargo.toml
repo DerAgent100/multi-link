@@ -41,6 +41,8 @@ url = "2"
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.55"
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation"] }
 
 [profile.release]
 # Schnelle Builds: mehrere Compiler-Stränge, leichte Link-Optimierung und

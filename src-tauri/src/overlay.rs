@@ -50,7 +50,9 @@ fn fit_to_monitor(win: &tauri::WebviewWindow) {
 pub fn show_main(app: &AppHandle) {
     let win = app.get_webview_window("main").or_else(|| {
         let cfg = app.config().app.windows.iter().find(|w| w.label == "main")?.clone();
-        WebviewWindowBuilder::from_config(app, &cfg).ok()?.additional_browser_args(&browser_args(app)).build().ok()
+        let w = WebviewWindowBuilder::from_config(app, &cfg).ok()?.additional_browser_args(&browser_args(app)).build().ok()?;
+        crate::adblock::install(&w);
+        Some(w)
     });
     if let Some(w) = win {
         let _ = w.unminimize();
