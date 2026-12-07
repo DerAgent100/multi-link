@@ -53,6 +53,8 @@ pub struct GameInfo {
     color: String,
     installed: bool,
     source: Option<String>,
+    /// "steam" | "url" (anderer Launcher) | "exe" | "dir"
+    launch_kind: Option<String>,
     running: bool,
     enabled: bool,
     stats: String,
@@ -77,6 +79,12 @@ fn game_list(state: &AppState) -> Vec<GameInfo> {
                     color: g.color.into(),
                     installed: inst.is_some(),
                     source: inst.map(|i| i.source.clone()),
+                    launch_kind: inst.map(|i| {
+                        if i.launch.starts_with("steam://") { "steam" }
+                        else if i.launch.contains("://") { "url" }
+                        else if std::path::Path::new(&i.launch).is_dir() { "dir" }
+                        else { "exe" }
+                    }.to_string()),
                     running: live.running.as_deref() == Some(g.id),
                     enabled: settings.game_enabled(g.id),
                     stats: g.stats.into(),
@@ -108,18 +116,65 @@ pub fn launch_game(app: AppHandle, state: State<AppState>, id: String) -> Res<()
         .find(|i| i.game == id)
         .map(|i| i.launch)
         .ok_or("Spiel nicht installiert oder nicht gefunden")?;
+    let opts = state.settings().launch_options.get(&id).map(|o| o.trim().to_string()).unwrap_or_default();
     if launch.contains("://") {
-        app.opener().open_url(&launch, None::<&str>).map_err(|e| e.to_string())
+        let url = with_launch_options(&launch, &opts);
+        app.opener().open_url(&url, None::<&str>).map_err(|e| e.to_string())
     } else {
         let path = std::path::Path::new(&launch);
         if path.is_dir() {
             return app.opener().open_path(&launch, None::<&str>).map_err(|e| e.to_string());
         }
         std::process::Command::new(path)
+            .args(split_args(&opts))
             .current_dir(path.parent().unwrap_or(path))
             .spawn()
             .map(|_| ())
             .map_err(|e| e.to_string())
+    }
+}
+
+/// Steam-Start-Link um Startoptionen ergänzen (`steam://run/<id>//<optionen>/`).
+/// Andere Launcher-Links (Epic, EA) nehmen keine Optionen an und bleiben unverändert.
+fn with_launch_options(launch: &str, opts: &str) -> String {
+    match launch.strip_prefix("steam://rungameid/") {
+        Some(appid) if !opts.is_empty() => {
+            let enc: String = url::form_urlencoded::byte_serialize(opts.as_bytes()).collect();
+            format!("steam://run/{appid}//{}/", enc.replace('+', "%20"))
+        }
+        _ => launch.to_string(),
+    }
+}
+
+/// Startoptionen wie in einer Kommandozeile zerlegen ("..." hält Leerzeichen zusammen).
+fn split_args(s: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let (mut quoted, mut any) = (false, false);
+    for ch in s.chars() {
+        match ch {
+            '"' => { quoted = !quoted; any = true; }
+            c if c.is_whitespace() && !quoted => {
+                if any { out.push(std::mem::take(&mut cur)); any = false; }
+            }
+            c => { cur.push(c); any = true; }
+        }
+    }
+    if any { out.push(cur); }
+    out
+}
+
+#[cfg(test)]
+mod launch_tests {
+    use super::{split_args, with_launch_options};
+
+    #[test]
+    fn startoptionen() {
+        assert_eq!(split_args(r#"-novid +fps_max 144 -dev "C:\a b""#), vec!["-novid", "+fps_max", "144", "-dev", "C:\\a b"]);
+        assert!(split_args("   ").is_empty());
+        assert_eq!(with_launch_options("steam://rungameid/1172470", "-novid +fps_max 0"), "steam://run/1172470//-novid%20%2Bfps_max%200/");
+        assert_eq!(with_launch_options("steam://rungameid/1172470", ""), "steam://rungameid/1172470");
+        assert_eq!(with_launch_options("com.epicgames.launcher://apps/x?action=launch", "-a"), "com.epicgames.launcher://apps/x?action=launch");
     }
 }
 

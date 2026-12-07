@@ -147,6 +147,17 @@
   const s = $derived(app.settings!);
   let pathInput = $state('');
   $effect(() => { pathInput = s.game_paths[game.id] ?? ''; });
+  let optsInput = $state('');
+  $effect(() => { optsInput = s.launch_options?.[game.id] ?? ''; });
+  const optsNote = $derived(
+    game.launch_kind === 'steam' ? 'gs.opts_steam' : game.launch_kind === 'url' || game.launch_kind === 'dir' ? 'gs.opts_unsupported' : '',
+  );
+  async function saveOpts() {
+    const opts = { ...(s.launch_options ?? {}) };
+    if (optsInput.trim()) opts[game.id] = optsInput.trim(); else delete opts[game.id];
+    await saveSettings({ ...s, launch_options: opts });
+    toast(t('saved'));
+  }
 
   async function setMode(mode: 'auto' | 'hotkey' | 'off') {
     await saveSettings({ ...s, overlay_mode: { ...s.overlay_mode, [game.id]: mode } });
@@ -368,6 +379,18 @@
         <div><div>{t('gs.path')}</div><div class="hint">{game.installed ? t('game.installed_via', { src: game.source ?? '' }) : t('game.not_installed')}</div></div>
         <div class="seg"><input class="inp" placeholder="C:\…\Spiel.exe" bind:value={pathInput} /><button class="btn2" onclick={savePath}>{t('save')}</button></div>
       </div>
+      <div class="set">
+        <div>
+          <div>{t('gs.opts')}</div>
+          <div class="hint">{t('gs.opts_hint')}</div>
+          {#if game.id === 'apex'}<div class="hint">{t('gs.opts_apex')}</div>{/if}
+          {#if optsNote}<div class="hint warn">{t(optsNote)}</div>{/if}
+        </div>
+        <div class="seg">
+          <input class="inp" placeholder="-novid -fullscreen" bind:value={optsInput} onkeydown={(e) => e.key === 'Enter' && saveOpts()} />
+          <button class="btn2" onclick={saveOpts}>{t('save')}</button>
+        </div>
+      </div>
     </div>
   {/if}
   </div>
@@ -399,6 +422,7 @@
   .seg { display: flex; gap: 8px; }
   .seg.wrap { flex-wrap: wrap; flex: 1 1 0; min-width: 0; }
   .tools-head > .seg:last-child { flex: 0 1 auto; max-width: 38%; flex-wrap: wrap; justify-content: flex-end; align-items: center; text-align: right; }
+  .hint.warn { color: #f0b23c; margin-top: 4px; }
   .tools-head { align-items: flex-start; gap: 12px; }
   .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 8px 0; }
   .tool-card { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; cursor: pointer; text-align: left; color: inherit; font: inherit; }

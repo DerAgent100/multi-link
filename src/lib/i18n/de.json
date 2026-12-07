@@ -442,5 +442,10 @@
   "tool.cod_camos": "Camo-Tracker BO7",
   "tool.cod_wzhub": "WZHUB (Loadouts & Karten)",
   "tool.cod_tgd": "Waffenwerte (TrueGameData)",
-  "tool.cod_sym": "Waffen-Datenbank (Sym)"
+  "tool.cod_sym": "Waffen-Datenbank (Sym)",
+  "gs.opts": "Startoptionen",
+  "gs.opts_hint": "Werden übergeben, wenn du das Spiel über Multi Link startest.",
+  "gs.opts_apex": "Tipp: Unter Werkzeuge › Startoptionen erzeugen, kopieren und hier einfügen.",
+  "gs.opts_steam": "Steam fragt beim ersten Start mit Optionen einmal nach, ob es sie übernehmen soll.",
+  "gs.opts_unsupported": "Dieser Launcher nimmt keine Startoptionen an. Trage unter „Eigene Startdatei“ die .exe des Spiels ein, dann werden sie übergeben."
 }

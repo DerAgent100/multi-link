@@ -29,6 +29,8 @@ pub struct Settings {
     pub enabled_games: Vec<String>,
     /// Manuell hinterlegte Startdatei pro Spiel
     pub game_paths: HashMap<String, String>,
+    /// Startoptionen pro Spiel (werden beim Start über Multi Link übergeben)
+    pub launch_options: HashMap<String, String>,
     /// "auto" | "hotkey" | "off" pro Spiel
     pub overlay_mode: HashMap<String, String>,
     pub overlay_hotkey: String,
@@ -78,6 +80,7 @@ impl Default for Settings {
             close_to_tray: true,
             enabled_games: vec![],
             game_paths: HashMap::new(),
+            launch_options: HashMap::new(),
             overlay_mode: HashMap::new(),
             overlay_hotkey: "Ctrl+Shift+O".into(),
             overlay_edit_hotkey: "Ctrl+Shift+E".into(),

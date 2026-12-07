@@ -9,6 +9,7 @@ export interface Settings {
   close_to_tray: boolean;
   enabled_games: string[];
   game_paths: Record<string, string>;
+  launch_options: Record<string, string>;
   overlay_mode: Record<string, 'auto' | 'hotkey' | 'off'>;
   overlay_hotkey: string;
   overlay_edit_hotkey: string;
@@ -44,6 +45,7 @@ export interface GameInfo {
   color: string;
   installed: boolean;
   source: string | null;
+  launch_kind?: 'steam' | 'url' | 'exe' | 'dir' | null;
   running: boolean;
   enabled: boolean;
   stats: 'bungie' | 'bungie_d1' | 'wargaming' | 'warthunder' | 'vrchat' | 'none';

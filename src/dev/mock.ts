@@ -23,7 +23,7 @@ const games = [
 
 const settings: Record<string, unknown> = {
   language: 'de', setup_done: new URLSearchParams(location.search).get('setup') !== '1', autostart: true, close_to_tray: true,
-  enabled_games: [], game_paths: {}, overlay_mode: {}, overlay_hotkey: 'Ctrl+Shift+O', overlay_edit_hotkey: 'Ctrl+Shift+E',
+  enabled_games: [], game_paths: {}, launch_options: {}, overlay_mode: {}, overlay_hotkey: 'Ctrl+Shift+O', overlay_edit_hotkey: 'Ctrl+Shift+E',
   overlay_widgets: {}, history_days: 365, bungie_name: 'Guardian#1234', d1_name: '', d1_platform: 2, wot_nickname: 'Tankfahrer',
   wot_region: 'eu', steam_id: '76561198000000000', discord_enabled: true, discord_app_id: '', notify_friend_online: true,
   notify_news: true, notify_in_overlay: true, presentmon_path: '', vrchat_osc: true,

@@ -442,5 +442,10 @@
   "tool.cod_camos": "Camo tracker BO7",
   "tool.cod_wzhub": "WZHUB (loadouts & maps)",
   "tool.cod_tgd": "Weapon stats (TrueGameData)",
-  "tool.cod_sym": "Weapon database (Sym)"
+  "tool.cod_sym": "Weapon database (Sym)",
+  "gs.opts": "Launch options",
+  "gs.opts_hint": "Passed on when you start the game through Multi Link.",
+  "gs.opts_apex": "Tip: generate them under Tools › Launch options, copy and paste them here.",
+  "gs.opts_steam": "Steam asks once whether to use the options on the first launch with them.",
+  "gs.opts_unsupported": "This launcher doesn't accept launch options. Enter the game's .exe under “Custom executable” to pass them."
 }
