@@ -251,6 +251,11 @@ pub fn overlay_set_edit(app: AppHandle, on: bool) {
 }
 
 #[tauri::command]
+pub fn overlay_is_edit(state: State<AppState>) -> bool {
+    state.overlay_edit.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+#[tauri::command]
 pub fn save_widget(state: State<AppState>, id: String, pos: WidgetPos) -> Res<()> {
     let mut s = state.settings();
     s.overlay_widgets.insert(id, pos);

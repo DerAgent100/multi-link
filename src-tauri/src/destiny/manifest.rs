@@ -19,6 +19,67 @@ pub struct Manifest {
     pub lang: String,
 }
 
+/// Höchstzahl zwischengespeicherter (gekürzter) Definitionen
+const CACHE_MAX: usize = 20_000;
+
+/// Felder, die pro Tabelle behalten werden (alles andere wird verworfen)
+fn keep_fields(table: &str) -> &'static [&'static str] {
+    match table {
+        "DestinyInventoryItemDefinition" => &[
+            "displayProperties", "itemType", "itemSubType", "itemTypeDisplayName", "inventory", "classType",
+            "equippable", "nonTransferrable", "collectibleHash", "iconWatermark", "redacted", "plug",
+            // Destiny 1
+            "itemName", "icon", "tierType", "bucketTypeHash", "itemTypeName",
+        ],
+        "DestinyStatDefinition" => &["displayProperties", "statName"],
+        "DestinyInventoryBucketDefinition" => &["displayProperties", "bucketName", "bucketOrder"],
+        "DestinyObjectiveDefinition" => &["progressDescription"],
+        "DestinyProgressionDefinition" => &["displayProperties", "rankIcon", "steps"],
+        "DestinySeasonDefinition" => &["displayProperties", "seasonPassHash", "seasonPassList"],
+        "DestinySeasonPassDefinition" => &["rewardProgressionHash", "prestigeProgressionHash"],
+        _ => &["displayProperties"],
+    }
+}
+
+/// Kürzt eine Definition auf die benötigten Felder.
+pub fn trim(table: &str, full: Value) -> Value {
+    let Value::Object(mut map) = full else { return full };
+    let mut out = serde_json::Map::new();
+    for k in keep_fields(table) {
+        if let Some(mut v) = map.remove(*k) {
+            match *k {
+                "displayProperties" => {
+                    if let Value::Object(dp) = &mut v {
+                        dp.retain(|key, _| matches!(key.as_str(), "name" | "description" | "icon" | "smallTransparentIcon" | "subtitle"));
+                    }
+                }
+                "inventory" => {
+                    if let Value::Object(inv) = &mut v {
+                        inv.retain(|key, _| matches!(key.as_str(), "bucketTypeHash" | "tierType"));
+                    }
+                }
+                "plug" => {
+                    if let Value::Object(pl) = &mut v {
+                        pl.retain(|key, _| key == "plugCategoryIdentifier");
+                    }
+                }
+                "steps" => {
+                    if let Value::Array(steps) = &mut v {
+                        for st in steps.iter_mut() {
+                            if let Value::Object(o) = st {
+                                o.retain(|key, _| key == "stepName");
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+            out.insert(k.to_string(), v);
+        }
+    }
+    Value::Object(out)
+}
+
 /// Hash → Zeilen-ID der Manifest-Tabelle (vorzeichenbehaftete 32-Bit-Zahl)
 pub fn row_id(hash: u32) -> i64 {
     hash as i32 as i64
@@ -27,10 +88,13 @@ pub fn row_id(hash: u32) -> i64 {
 impl Manifest {
     pub fn open(path: &std::path::Path, version: String, lang: String) -> Result<Self, String> {
         let conn = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(|e| e.to_string())?;
+        // Kleiner Seiten-Cache (Standard wäre größer) – Abfragen per Primärschlüssel sind ohnehin schnell
+        let _ = conn.execute_batch("PRAGMA cache_size = -2000;");
         Ok(Self { conn: Mutex::new(conn), cache: Mutex::new(HashMap::new()), version, lang })
     }
 
-    /// Definition aus einer Tabelle, z. B. ("DestinyInventoryItemDefinition", hash)
+    /// Definition aus einer Tabelle, z. B. ("DestinyInventoryItemDefinition", hash).
+    /// Es werden nur die Felder behalten, die die App liest – das spart viel Arbeitsspeicher.
     pub fn def(&self, table: &'static str, hash: u32) -> Option<Arc<Value>> {
         if let Some(v) = self.cache.lock().unwrap().get(&(table, hash)) {
             return v.clone();
@@ -42,9 +106,11 @@ impl Manifest {
                 .ok()
                 .flatten()
         };
-        let v = json.and_then(|j| serde_json::from_str::<Value>(&j).ok()).map(Arc::new);
+        let v = json
+            .and_then(|j| serde_json::from_str::<Value>(&j).ok())
+            .map(|full| Arc::new(trim(table, full)));
         let mut cache = self.cache.lock().unwrap();
-        if cache.len() > 60_000 {
+        if cache.len() >= CACHE_MAX {
             cache.clear();
         }
         cache.insert((table, hash), v.clone());
@@ -138,6 +204,22 @@ pub fn test_manifest(defs: &[(&str, u32, Value)]) -> Manifest {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn definitionen_werden_gekuerzt() {
+        let full = json!({
+            "displayProperties": {"name": "Ace", "icon": "/a.png", "highResIcon": "/big.png", "iconSequences": [1, 2, 3]},
+            "itemType": 3, "inventory": {"bucketTypeHash": 1, "tierType": 6, "stackUniqueLabel": "x"},
+            "sockets": {"socketEntries": [1, 2, 3]}, "stats": {"stats": {}}, "investmentStats": [1], "screenshot": "/s.jpg"
+        });
+        let t = trim("DestinyInventoryItemDefinition", full);
+        assert_eq!(t["displayProperties"]["name"], "Ace");
+        assert!(t["displayProperties"]["highResIcon"].is_null());
+        assert_eq!(t["inventory"]["tierType"], 6);
+        assert!(t["inventory"]["stackUniqueLabel"].is_null());
+        assert!(t["sockets"].is_null() && t["stats"].is_null() && t["screenshot"].is_null());
+        assert_eq!(t["itemType"], 3);
+    }
 
     #[test]
     fn hash_wird_als_vorzeichenbehaftete_id_gesucht() {

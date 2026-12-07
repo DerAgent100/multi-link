@@ -110,7 +110,10 @@ pub async fn refresh(app: &AppHandle, version: u8) -> Res<Inventory> {
             let wish = d.wishlist.read().unwrap();
             inventory::parse(&r, &m, &wish, mt, &mid)
         };
-        *d.last_profile.write().unwrap() = Some(r);
+        // Nur die für „Fortschritt“ nötigen Teile behalten – nicht die komplette (große) Antwort
+        let slim = json!({"profile": r["profile"], "characterProgressions": r["characterProgressions"]});
+        drop(r);
+        *d.last_profile.write().unwrap() = Some(slim);
         inv
     };
     if d1 {

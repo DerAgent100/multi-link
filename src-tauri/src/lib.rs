@@ -82,7 +82,6 @@ pub fn run() {
             }
 
             tray::create(&handle, &settings.language)?;
-            overlay::create(&handle)?;
             hotkeys::register_from_settings(&handle);
             {
                 use tauri_plugin_autostart::ManagerExt;
@@ -100,10 +99,10 @@ pub fn run() {
                 integrations::vrchat::start(handle.clone(), vrc);
             }
 
-            // Beim Autostart nur im Infobereich starten
+            // Beim Autostart nur im Infobereich starten (Fenster ganz freigeben)
             if std::env::args().any(|a| a == "--minimized") {
                 if let Some(w) = handle.get_webview_window("main") {
-                    let _ = w.hide();
+                    let _ = w.destroy();
                 }
             }
             Ok(())
@@ -113,8 +112,8 @@ pub fn run() {
                 if window.label() == "main" {
                     let st = window.state::<state::AppState>();
                     if st.settings().close_to_tray {
-                        api.prevent_close();
-                        let _ = window.hide();
+                        // Fenster schließen (gibt die Oberfläche frei), App läuft im Infobereich weiter
+                        let _ = api;
                     } else {
                         window.app_handle().exit(0);
                     }
@@ -144,6 +143,7 @@ pub fn run() {
             commands::refresh_steam_friends,
             commands::overlay_toggle,
             commands::overlay_set_edit,
+            commands::overlay_is_edit,
             commands::save_widget,
             commands::vrchat_status,
             commands::vrchat_chatbox,
@@ -175,6 +175,12 @@ pub fn run() {
             destiny::commands::invpanel_toggle,
             destiny::commands::invpanel_collapse,
         ])
-        .run(tauri::generate_context!())
-        .expect("Multi Link konnte nicht gestartet werden");
+        .build(tauri::generate_context!())
+        .expect("Multi Link konnte nicht gestartet werden")
+        .run(|_app, event| {
+            // Ohne offene Fenster weiterlaufen (Infobereich); nur „Beenden“ (exit mit Code) beendet
+            if let tauri::RunEvent::ExitRequested { api, code: None, .. } = event {
+                api.prevent_exit();
+            }
+        });
 }

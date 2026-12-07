@@ -5,7 +5,12 @@ use crate::state::AppState;
 use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
-pub fn create(app: &AppHandle) -> tauri::Result<()> {
+/// Overlay-Fenster holen oder erst jetzt erzeugen. Ausgeblendet wird es ganz freigegeben,
+/// damit kein Anzeige-Prozess im Hintergrund Arbeitsspeicher belegt.
+fn ensure(app: &AppHandle) -> Option<tauri::WebviewWindow> {
+    if let Some(w) = app.get_webview_window("overlay") {
+        return Some(w);
+    }
     let win = WebviewWindowBuilder::new(app, "overlay", WebviewUrl::App("overlay.html".into()))
         .title("Multi Link Overlay")
         .transparent(true)
@@ -16,10 +21,11 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .shadow(false)
         .focused(false)
         .visible(false)
-        .build()?;
+        .build()
+        .ok()?;
     fit_to_monitor(&win);
     let _ = win.set_ignore_cursor_events(true);
-    Ok(())
+    Some(win)
 }
 
 fn fit_to_monitor(win: &tauri::WebviewWindow) {
@@ -29,8 +35,13 @@ fn fit_to_monitor(win: &tauri::WebviewWindow) {
     }
 }
 
+/// Hauptfenster zeigen – wurde es beim Schließen in den Infobereich freigegeben, neu erzeugen.
 pub fn show_main(app: &AppHandle) {
-    if let Some(w) = app.get_webview_window("main") {
+    let win = app.get_webview_window("main").or_else(|| {
+        let cfg = app.config().app.windows.iter().find(|w| w.label == "main")?.clone();
+        WebviewWindowBuilder::from_config(app, &cfg).ok()?.build().ok()
+    });
+    if let Some(w) = win {
         let _ = w.unminimize();
         let _ = w.show();
         let _ = w.set_focus();
@@ -39,14 +50,16 @@ pub fn show_main(app: &AppHandle) {
 
 pub fn set_visible(app: &AppHandle, visible: bool) {
     let st = app.state::<AppState>();
-    let Some(win) = app.get_webview_window("overlay") else { return };
     if visible {
+        let Some(win) = ensure(app) else { return };
         fit_to_monitor(&win);
         let _ = win.show();
         let _ = win.set_always_on_top(true);
     } else {
-        set_edit(app, false);
-        let _ = win.hide();
+        st.overlay_edit.store(false, Ordering::SeqCst);
+        if let Some(win) = app.get_webview_window("overlay") {
+            let _ = win.destroy();
+        }
     }
     st.overlay_visible.store(visible, Ordering::SeqCst);
     let _ = app.emit("overlay-visible", visible);
@@ -69,7 +82,11 @@ pub fn toggle(app: &AppHandle) {
 /// Bearbeitungsmodus: Widgets lassen sich mit der Maus verschieben.
 pub fn set_edit(app: &AppHandle, on: bool) {
     let st = app.state::<AppState>();
-    let Some(win) = app.get_webview_window("overlay") else { return };
+    let win = if on { ensure(app) } else { app.get_webview_window("overlay") };
+    let Some(win) = win else {
+        st.overlay_edit.store(false, Ordering::SeqCst);
+        return;
+    };
     if on && !st.overlay_visible.load(Ordering::SeqCst) {
         fit_to_monitor(&win);
         let _ = win.show();
@@ -139,7 +156,8 @@ fn invpanel(app: &AppHandle) -> Option<tauri::WebviewWindow> {
 pub fn toggle_invpanel(app: &AppHandle) {
     let Some(win) = invpanel(app) else { return };
     if win.is_visible().unwrap_or(false) {
-        let _ = win.hide();
+        // Ganz freigeben statt nur verstecken
+        let _ = win.destroy();
     } else {
         place_panel(&win, PANEL_WIDTH);
         let _ = win.show();

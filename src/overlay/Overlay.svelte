@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { listen } from '@tauri-apps/api/event';
+  import { invoke } from '@tauri-apps/api/core';
   import { api, fmtDuration, type Live, type Settings, type SysStats, type VrcInfo, type WtLive, type WidgetPos } from '../lib/api';
   import { t, lang } from '../lib/i18n/index.svelte';
   import { WIDGETS, type WidgetId } from './widgets';
@@ -29,6 +30,8 @@
   onMount(() => {
     api.getSettings().then(applySettings);
     api.liveStatus().then((l) => (live = l));
+    // Neu erzeugtes Fenster: aktuellen Bearbeitungsmodus abfragen
+    invoke<boolean>('overlay_is_edit').then((v) => (edit = v));
     const offs = [
       listen<Settings>('settings-changed', (e) => applySettings(e.payload)),
       listen<Live>('game-status', (e) => (live = e.payload)),
