@@ -35,6 +35,7 @@ export interface Settings {
   inventory_hotkey: string;
   wishlist_urls: string[];
   destiny_version: number;
+  hardware_acceleration: boolean;
 }
 
 export interface GameInfo {
@@ -105,6 +106,7 @@ export const api = {
   cleanupNow: () => invoke<void>('cleanup_now'),
   checkUpdate: () => invoke<string | null>('check_update'),
   installUpdate: () => invoke<void>('install_update'),
+  restartApp: () => invoke<void>('restart_app'),
 };
 
 /** Sekunden -> "2 h 14 min" */

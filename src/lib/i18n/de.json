@@ -394,5 +394,8 @@
   "vd.missing": "Nur fehlende (Sammlung)",
   "vd.none": "Keine Angebote gefunden.",
   "vd.not_owned": "fehlt in der Sammlung",
-  "vd.refresh": "neu in {h} Std"
+  "vd.refresh": "neu in {h} Std",
+  "set.gpu": "Grafikbeschleunigung der Oberfläche",
+  "set.gpu_hint": "Aus = rund 100 MB weniger Arbeitsspeicher; die CPU zeichnet die Oberfläche (kann etwas träger wirken). Wirkt nach einem Neustart.",
+  "set.restart": "Jetzt neu starten"
 }

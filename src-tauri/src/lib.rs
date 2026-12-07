@@ -99,11 +99,10 @@ pub fn run() {
                 integrations::vrchat::start(handle.clone(), vrc);
             }
 
-            // Beim Autostart nur im Infobereich starten (Fenster ganz freigeben)
-            if std::env::args().any(|a| a == "--minimized") {
-                if let Some(w) = handle.get_webview_window("main") {
-                    let _ = w.destroy();
-                }
+            // Hauptfenster selbst erzeugen (mit den passenden WebView2-Argumenten);
+            // beim Autostart nur im Infobereich starten
+            if !std::env::args().any(|a| a == "--minimized") {
+                overlay::show_main(&handle);
             }
             Ok(())
         })
@@ -144,6 +143,7 @@ pub fn run() {
             commands::overlay_toggle,
             commands::overlay_set_edit,
             commands::overlay_is_edit,
+            commands::restart_app,
             commands::save_widget,
             commands::vrchat_status,
             commands::vrchat_chatbox,

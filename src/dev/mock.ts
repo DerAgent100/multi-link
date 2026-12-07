@@ -28,7 +28,7 @@ const settings: Record<string, unknown> = {
   wot_region: 'eu', steam_id: '76561198000000000', discord_enabled: true, discord_app_id: '', notify_friend_online: true,
   notify_news: true, notify_in_overlay: true, presentmon_path: '', vrchat_osc: true,
   bungie_client_id: '', destiny_nav: 'column', destiny_nav_pinned: false, destiny_view: 'columns', destiny_farming: false,
-  inventory_hotkey: 'Ctrl+Shift+I', wishlist_urls: ['https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt'], destiny_version: 2,
+  inventory_hotkey: 'Ctrl+Shift+I', wishlist_urls: ['https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt'], destiny_version: 2, hardware_acceleration: true,
 };
 
 const d2 = (ts: number, kd: number) => ({

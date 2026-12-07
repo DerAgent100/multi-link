@@ -7,12 +7,23 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
 /// Overlay-Fenster holen oder erst jetzt erzeugen. Ausgeblendet wird es ganz freigegeben,
 /// damit kein Anzeige-Prozess im Hintergrund Arbeitsspeicher belegt.
+/// WebView2-Startargumente – müssen für alle Fenster gleich sein.
+/// Enthält die Tauri-Standardwerte; ohne Grafikbeschleunigung zeichnet die CPU (weniger RAM).
+pub fn browser_args(app: &AppHandle) -> String {
+    let mut args = String::from("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection");
+    if !app.state::<AppState>().settings().hardware_acceleration {
+        args.push_str(" --disable-gpu --disable-gpu-compositing");
+    }
+    args
+}
+
 fn ensure(app: &AppHandle) -> Option<tauri::WebviewWindow> {
     if let Some(w) = app.get_webview_window("overlay") {
         return Some(w);
     }
     let win = WebviewWindowBuilder::new(app, "overlay", WebviewUrl::App("overlay.html".into()))
         .title("Multi Link Overlay")
+        .additional_browser_args(&browser_args(app))
         .transparent(true)
         .decorations(false)
         .always_on_top(true)
@@ -39,7 +50,7 @@ fn fit_to_monitor(win: &tauri::WebviewWindow) {
 pub fn show_main(app: &AppHandle) {
     let win = app.get_webview_window("main").or_else(|| {
         let cfg = app.config().app.windows.iter().find(|w| w.label == "main")?.clone();
-        WebviewWindowBuilder::from_config(app, &cfg).ok()?.build().ok()
+        WebviewWindowBuilder::from_config(app, &cfg).ok()?.additional_browser_args(&browser_args(app)).build().ok()
     });
     if let Some(w) = win {
         let _ = w.unminimize();
@@ -140,6 +151,7 @@ fn invpanel(app: &AppHandle) -> Option<tauri::WebviewWindow> {
     }
     let win = WebviewWindowBuilder::new(app, "invpanel", WebviewUrl::App("invpanel.html".into()))
         .title("Multi Link Inventar")
+        .additional_browser_args(&browser_args(app))
         .transparent(true)
         .decorations(false)
         .always_on_top(true)

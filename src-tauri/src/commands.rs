@@ -251,6 +251,11 @@ pub fn overlay_set_edit(app: AppHandle, on: bool) {
 }
 
 #[tauri::command]
+pub fn restart_app(app: AppHandle) {
+    app.restart();
+}
+
+#[tauri::command]
 pub fn overlay_is_edit(state: State<AppState>) -> bool {
     state.overlay_edit.load(std::sync::atomic::Ordering::SeqCst)
 }

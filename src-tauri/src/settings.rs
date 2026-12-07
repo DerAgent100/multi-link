@@ -63,6 +63,8 @@ pub struct Settings {
     pub wishlist_urls: Vec<String>,
     /// Zuletzt gewählte Destiny-Version: 1 oder 2
     pub destiny_version: u8,
+    /// Grafikbeschleunigung der Oberfläche (WebView2). Aus = weniger RAM, CPU zeichnet.
+    pub hardware_acceleration: bool,
 }
 
 pub const VOLTRON: &str = "https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt";
@@ -102,6 +104,7 @@ impl Default for Settings {
             inventory_hotkey: "Ctrl+Shift+I".into(),
             wishlist_urls: vec![VOLTRON.into()],
             destiny_version: 2,
+            hardware_acceleration: true,
         }
     }
 }

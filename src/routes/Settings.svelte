@@ -18,6 +18,8 @@
   let data = $state<{ path: string; size: number } | null>(null);
   let update = $state<string | null | undefined>(undefined);
   let checking = $state(false);
+  // Grafikbeschleunigung wirkt erst nach einem Neustart
+  const accelAtStart = app.settings!.hardware_acceleration;
 
   onMount(async () => {
     version = await getVersion();
@@ -76,6 +78,13 @@
       <div class="set"><div><div>{t('set.autostart')}</div><div class="hint">{t('set.autostart_hint')}</div></div><Toggle checked={s.autostart} onchange={(v) => set({ autostart: v })} label={t('set.autostart')} /></div>
       <div class="set"><div><div>{t('set.tray')}</div><div class="hint">{t('set.tray_hint')}</div></div><Toggle checked={s.close_to_tray} onchange={(v) => set({ close_to_tray: v })} label={t('set.tray')} /></div>
       <div class="set"><div><div>{t('set.discord')}</div><div class="hint">{t('set.discord_hint')}</div></div><Toggle checked={s.discord_enabled} onchange={(v) => set({ discord_enabled: v })} label={t('set.discord')} /></div>
+      <div class="set">
+        <div><div>{t('set.gpu')}</div><div class="hint">{t('set.gpu_hint')}</div></div>
+        <div class="seg">
+          {#if s.hardware_acceleration !== accelAtStart}<button class="btn" onclick={() => api.restartApp()}>{t('set.restart')}</button>{/if}
+          <Toggle checked={s.hardware_acceleration} onchange={(v) => set({ hardware_acceleration: v })} label={t('set.gpu')} />
+        </div>
+      </div>
       <div class="set"><div><div>{t('set.vrchat')}</div><div class="hint">{t('set.vrchat_hint')}</div></div><Toggle checked={s.vrchat_osc} onchange={(v) => set({ vrchat_osc: v })} label={t('set.vrchat')} /></div>
     </div>
 

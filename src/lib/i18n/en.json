@@ -394,5 +394,8 @@
   "vd.missing": "Only missing (collection)",
   "vd.none": "No offers found.",
   "vd.not_owned": "missing from collection",
-  "vd.refresh": "new in {h} h"
+  "vd.refresh": "new in {h} h",
+  "set.gpu": "Hardware acceleration for the interface",
+  "set.gpu_hint": "Off = about 100 MB less memory; the CPU draws the interface (may feel a bit slower). Takes effect after a restart.",
+  "set.restart": "Restart now"
 }
