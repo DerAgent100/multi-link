@@ -19,6 +19,11 @@ const FILTERS: &[&str] = &[
     "*://*.outbrain.com/*",
     "*://*.nitropay.com/*",
     "*://*.nitrocnct.com/*",
+    "*://*.vntsm.com/*",
+    "*://*.venatusmedia.com/*",
+    "*://*.intergient.com/*",
+    "*://*.intergi.com/*",
+    "*://*.playwire.com/*",
 ];
 
 /// Domains, deren Anfragen blockiert werden (inkl. Subdomains).
@@ -27,6 +32,7 @@ const HOSTS: &[&str] = &[
     "googletagmanager.com", "google-analytics.com", "adservice.google.com", "adtrafficquality.google",
     "fundingchoicesmessages.google.com", "amazon-adsystem.com", "adnxs.com", "taboola.com", "outbrain.com",
     "nitropay.com", "nitrocnct.com",
+    "vntsm.com", "venatusmedia.com", "intergient.com", "intergi.com", "playwire.com",
 ];
 
 pub fn is_blocked(uri: &str) -> bool {
@@ -101,5 +107,8 @@ mod tests {
         assert!(!is_blocked("https://notdoubleclick.net/"));
         assert!(is_blocked("https://s.nitropay.com/ads-1.js"));
         assert!(!is_blocked("https://r6calls.com/"));
+        assert!(is_blocked("https://hb.vntsm.com/v4/live/vms/sites/wzstats.gg/index.js"));
+        assert!(is_blocked("https://cdn.intergient.com/1024/x/ramp.js"));
+        assert!(!is_blocked("https://wzstats.gg/"));
     }
 }

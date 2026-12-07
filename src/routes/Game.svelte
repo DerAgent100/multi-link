@@ -37,6 +37,17 @@
         { key: 'r6_roulette', url: 'https://r6roulette.com/' },
       ],
     },
+    cod: {
+      credit: 'WZStats, WZHUB, TrueGameData, Sym',
+      host: 'wzstats.gg, wzhub.gg, truegamedata.com, sym.gg',
+      items: [
+        { key: 'cod_wzstats', url: 'https://wzstats.gg/' },
+        { key: 'cod_camos', url: 'https://wzstats.gg/bo7/camo-tracker' },
+        { key: 'cod_wzhub', url: 'https://wzhub.gg/' },
+        { key: 'cod_tgd', url: 'https://www.truegamedata.com/' },
+        { key: 'cod_sym', url: 'https://sym.gg/' },
+      ],
+    },
     apex: {
       credit: 'apexseasons.online',
       host: 'apexseasons.online',
@@ -381,7 +392,8 @@
   .newscard strong { color: var(--text-strong); font-size: 17px; }
   .errbox { border-color: var(--action); }
   .seg { display: flex; gap: 8px; }
-  .seg.wrap { flex-wrap: wrap; flex: 1; }
+  .seg.wrap { flex-wrap: wrap; flex: 1 1 0; min-width: 0; }
+  .tools-head > .seg:last-child { flex: 0 1 auto; max-width: 38%; flex-wrap: wrap; justify-content: flex-end; align-items: center; text-align: right; }
   .tools-head { align-items: flex-start; gap: 12px; }
   .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 8px 0; }
   .tool-card { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; cursor: pointer; text-align: left; color: inherit; font: inherit; }

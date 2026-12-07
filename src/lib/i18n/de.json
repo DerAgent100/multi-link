@@ -437,5 +437,10 @@
   "tool.r6_calls": "Callouts & Strat-Planer",
   "tool.r6_maps": "Karten (R6Maps)",
   "tool.r6_strats": "Strat-Roulette",
-  "tool.r6_roulette": "Operator-Roulette"
+  "tool.r6_roulette": "Operator-Roulette",
+  "tool.cod_wzstats": "Meta-Loadouts (WZStats)",
+  "tool.cod_camos": "Camo-Tracker BO7",
+  "tool.cod_wzhub": "WZHUB (Loadouts & Karten)",
+  "tool.cod_tgd": "Waffenwerte (TrueGameData)",
+  "tool.cod_sym": "Waffen-Datenbank (Sym)"
 }
