@@ -8,7 +8,8 @@
     "build": "vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "tauri": "tauri",
-    "test": "vitest run"
+    "test": "vitest run",
+    "exe": "tauri build --no-bundle"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

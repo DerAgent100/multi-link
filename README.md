@@ -64,6 +64,12 @@ npm test               # Tests der Oberfläche (z. B. Inventar-Suche)
 npm run check          # Svelte/TypeScript-Prüfung
 ```
 
+Nur die EXE bauen (schnell, ca. 45 s nach kleinen Änderungen – `src-tauri/target/release/multi-link.exe`):
+
+```powershell
+npm run exe
+```
+
 Installer bauen (`.msi` und `.exe` in `src-tauri/target/release/bundle/`):
 
 ```powershell

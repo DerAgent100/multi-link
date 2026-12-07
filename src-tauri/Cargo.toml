@@ -43,7 +43,14 @@ url = "2"
 winreg = "0.55"
 
 [profile.release]
-codegen-units = 1
-lto = true
-opt-level = "s"
+# Schnelle Builds: mehrere Compiler-Stränge, leichte Link-Optimierung und
+# Wiederverwendung unveränderter Teile. Die App bleibt praktisch genauso schnell.
+codegen-units = 16
+lto = "thin"
+incremental = true
+opt-level = 3
 strip = true
+
+# Abhängigkeiten (ändern sich selten) voll optimieren – werden nur einmal gebaut
+[profile.release.package."*"]
+codegen-units = 1
