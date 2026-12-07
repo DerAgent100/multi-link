@@ -11,10 +11,11 @@ Unterstützte Spiele: Destiny 1 & 2 · World of Tanks · War Thunder · VRChat �
 | Bereich | Was es kann |
 |---|---|
 | **Statistik-Zentrale** | Destiny 2 & 1 (Bungie-API), World of Tanks (Wargaming-API), Verlauf mit Diagrammen, Match-Liste (Destiny 2) |
-| **Launcher & Hub** | Findet installierte Spiele (Steam, Epic, Wargaming, EA, Ubisoft …), Start per Klick, erfasst Spielzeit pro Tag/Spiel, News & Patchnotes |
+| **Launcher & Hub** | Findet installierte Spiele (Steam, Epic, Wargaming, EA, Ubisoft …), Start per Klick (mit eigenen Startoptionen pro Spiel), erfasst Spielzeit pro Tag/Spiel, News & Patchnotes |
 | **Overlay** | Frei verschiebbare Widgets: FPS, Uhrzeit/Sitzung, CPU/GPU/RAM, War-Thunder-Live-Daten, VRChat-OSC-Status, Hinweise |
 | **Social** | Discord Rich Presence, Steam-Freunde online, eigene Squads & Notizen, Benachrichtigungen |
 | **Destiny-Inventar** (wie DIM) | Inventar aller Charaktere + Tresor, Verschieben/Ausrüsten per Ziehen, Suche (`is:weapon power:>2000 tag:junk is:dupe` …), Tags & Notizen, Loadouts (inkl. DIM-Import), God-Roll-Wunschlisten (voltron), Optimierer für Armor 3.0 (Werte bis 200), Fortschritt, Händler, Farming-Modus, Inventar-Panel im Spiel (`Strg+Shift+I`), Destiny 1 eingeschränkt |
+| **Werkzeuge** | Eingebettete Rechner und Datenbanken pro Spiel: War Thunder (PablitoEssasito), Apex (apexseasons.online), Rainbow Six (R6Calls, R6Maps, StratRoulette, r6roulette), Call of Duty (WZStats, WZHUB, TrueGameData, Sym), World of Tanks (Wotlytics, im eigenen Fenster); eingebauter Werbeblocker |
 
 ### Datenquellen
 
