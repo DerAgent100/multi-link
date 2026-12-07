@@ -17,6 +17,8 @@ const FILTERS: &[&str] = &[
     "*://*.adnxs.com/*",
     "*://*.taboola.com/*",
     "*://*.outbrain.com/*",
+    "*://*.nitropay.com/*",
+    "*://*.nitrocnct.com/*",
 ];
 
 /// Domains, deren Anfragen blockiert werden (inkl. Subdomains).
@@ -24,6 +26,7 @@ const HOSTS: &[&str] = &[
     "googlesyndication.com", "doubleclick.net", "googleadservices.com", "googletagservices.com",
     "googletagmanager.com", "google-analytics.com", "adservice.google.com", "adtrafficquality.google",
     "fundingchoicesmessages.google.com", "amazon-adsystem.com", "adnxs.com", "taboola.com", "outbrain.com",
+    "nitropay.com", "nitrocnct.com",
 ];
 
 pub fn is_blocked(uri: &str) -> bool {
@@ -96,5 +99,7 @@ mod tests {
         assert!(!is_blocked("https://apexseasons.online/tools/weapon-stats/"));
         assert!(!is_blocked("https://pablitoessasito.github.io/wt-bombing-calculator/"));
         assert!(!is_blocked("https://notdoubleclick.net/"));
+        assert!(is_blocked("https://s.nitropay.com/ads-1.js"));
+        assert!(!is_blocked("https://r6calls.com/"));
     }
 }

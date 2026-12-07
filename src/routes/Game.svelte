@@ -27,6 +27,16 @@
       window: true,
       items: ['search',  'leaderboards',  'tanks',  'tank-stats',  'tank-performance',  'compare/tanks',  'compare/players',  'maps',  'equipment',  'commanders',  'battle-pass',  'tank-economics',  'replays',  'server-stats',  'mechanics/spotting',  'mechanics/gunnery',  'medals',  'patches'].map((k) => ({ key: 'wot_' + k.replace(/[-/]/g, '_'), url: 'https://wotlytics.com/' + k + '/' })),
     },
+    r6: {
+      credit: 'R6Calls, R6Maps, StratRoulette, r6roulette',
+      host: 'r6calls.com, r6maps.com, stratroulette.com, r6roulette.com',
+      items: [
+        { key: 'r6_calls', url: 'https://r6calls.com/' },
+        { key: 'r6_maps', url: 'https://www.r6maps.com/' },
+        { key: 'r6_strats', url: 'https://stratroulette.com/' },
+        { key: 'r6_roulette', url: 'https://r6roulette.com/' },
+      ],
+    },
     apex: {
       credit: 'apexseasons.online',
       host: 'apexseasons.online',

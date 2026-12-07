@@ -433,5 +433,9 @@
   "tool.wot_mechanics_gunnery": "Mechanics: gunnery",
   "tool.wot_medals": "Medals",
   "tool.wot_patches": "Patches",
-  "tool.window_hint": "{name} can't be embedded. Each tool opens in its own Multi Link window (with ad blocker)."
+  "tool.window_hint": "{name} can't be embedded. Each tool opens in its own Multi Link window (with ad blocker).",
+  "tool.r6_calls": "Callouts & strat planner",
+  "tool.r6_maps": "Maps (R6Maps)",
+  "tool.r6_strats": "Strat roulette",
+  "tool.r6_roulette": "Operator roulette"
 }
