@@ -178,14 +178,21 @@ mod tests {
             .stdout(std::process::Stdio::piped())
             .spawn()
             .unwrap();
-        use std::io::{BufRead, Write};
+        use std::io::Write;
+        // stdout leeren, sonst blockiert der Server irgendwann
         let out = child.stdout.take().unwrap();
+        std::thread::spawn(move || { let _ = std::io::copy(&mut std::io::BufReader::new(out), &mut std::io::sink()); });
+        let log = dir(&root, &def.id).join("logs").join("latest.log");
+        let start = std::time::Instant::now();
         let mut ok = false;
-        for line in std::io::BufReader::new(out).lines().map_while(Result::ok) {
-            println!("{line}");
-            if line.contains("Done (") {
+        while start.elapsed().as_secs() < 300 {
+            std::thread::sleep(std::time::Duration::from_secs(1));
+            let fresh = std::fs::metadata(&log).and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().map(|e| e.as_secs() < 400).unwrap_or(false));
+            if fresh && std::fs::read_to_string(&log).is_ok_and(|t| t.contains("Done (")) {
                 ok = true;
+                println!("Server meldet Done");
                 let _ = writeln!(child.stdin.as_mut().unwrap(), "stop");
+                break;
             }
         }
         let _ = child.wait();

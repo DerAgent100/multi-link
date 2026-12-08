@@ -93,30 +93,26 @@ pub fn start(app: &AppHandle, id: &str) -> Result<(), String> {
         });
     }
 
-    // Ausgabe lesen
+    // Ausgabe: Der Server puffert seine Konsolenausgabe, wenn sie umgeleitet wird. Deshalb kommt
+    // das eigentliche Log aus logs/latest.log; stdout/stderr liefern nur Zeilen außerhalb des
+    // Loggers (z. B. Java-Fehler vor dem Start) – und müssen gelesen werden, damit nichts blockiert.
     for stream in [child.stdout.take().map(|s| Box::new(s) as Box<dyn Read + Send>), child.stderr.take().map(|s| Box::new(s) as Box<dyn Read + Send>)]
         .into_iter()
         .flatten()
     {
         let (app, id, run) = (app.clone(), id.to_string(), run.clone());
         std::thread::spawn(move || {
-            let mc = app.state::<AppState>().mc.clone();
             for line in BufReader::new(stream).lines().map_while(Result::ok) {
-                if !run.ready.load(Ordering::SeqCst) && line.contains("Done (") && line.contains(")! For help") {
-                    run.ready.store(true, Ordering::SeqCst);
-                    emit_status(&app, &id, "online", serde_json::Value::Null);
+                if !is_logger_line(&line) {
+                    handle_line(&app, &id, &run, line);
                 }
-                if let Some((name, joined)) = player_event(&line) {
-                    let mut p = run.players.lock().unwrap();
-                    if joined { p.insert(name); } else { p.remove(&name); }
-                    let list: Vec<String> = p.iter().cloned().collect();
-                    drop(p);
-                    let _ = app.emit("srv-players", serde_json::json!({ "id": id, "players": list }));
-                }
-                mc.push_log(&log_key(&id), line.clone());
-                let _ = app.emit("srv-log", serde_json::json!({ "id": id, "line": line }));
             }
         });
+    }
+    {
+        let (app, id, run) = (app.clone(), id.to_string(), run.clone());
+        let log = dir(&r, id.as_str()).join("logs").join("latest.log");
+        std::thread::spawn(move || tail_log(&app, &id, &run, &log, started));
     }
 
     // Wächter: leerer Server, automatische Backups
@@ -166,6 +162,7 @@ pub fn start(app: &AppHandle, id: &str) -> Result<(), String> {
         let (app, id, run) = (app.clone(), id.to_string(), run.clone());
         std::thread::spawn(move || {
             let code = child.wait().ok().and_then(|s| s.code()).unwrap_or(-1);
+            std::thread::sleep(std::time::Duration::from_millis(800)); // letzte Logzeilen
             run.stop.store(true, Ordering::SeqCst);
             let st = app.state::<AppState>();
             st.mc.servers.running.lock().unwrap().remove(&id);
@@ -180,6 +177,73 @@ pub fn start(app: &AppHandle, id: &str) -> Result<(), String> {
         });
     }
     Ok(())
+}
+
+/// Zeile aus dem Logger („[12:00:00] [Thread/INFO]: …“)? Die kommen über logs/latest.log.
+pub fn is_logger_line(line: &str) -> bool {
+    line.starts_with('[') && line.contains("]: ")
+}
+
+/// Eine Logzeile verarbeiten: Status, Spieler, Log-Puffer, Ereignis.
+fn handle_line(app: &AppHandle, id: &str, run: &SrvRun, line: String) {
+    if !run.ready.load(Ordering::SeqCst) && line.contains("Done (") && line.contains(")! For help") {
+        run.ready.store(true, Ordering::SeqCst);
+        emit_status(app, id, "online", serde_json::Value::Null);
+    }
+    if let Some((name, joined)) = player_event(&line) {
+        let mut p = run.players.lock().unwrap();
+        if joined { p.insert(name); } else { p.remove(&name); }
+        let list: Vec<String> = p.iter().cloned().collect();
+        drop(p);
+        let _ = app.emit("srv-players", serde_json::json!({ "id": id, "players": list }));
+    }
+    app.state::<AppState>().mc.push_log(&log_key(id), line.clone());
+    let _ = app.emit("srv-log", serde_json::json!({ "id": id, "line": line }));
+}
+
+/// logs/latest.log mitlesen, solange der Server läuft (erst ab der Datei dieses Starts).
+fn tail_log(app: &AppHandle, id: &str, run: &SrvRun, log: &std::path::Path, started: i64) {
+    use std::io::{Seek, SeekFrom};
+    let mut offset: u64 = 0;
+    let mut buf = String::new();
+    let mut fresh = false;
+    let read_new = |offset: &mut u64, buf: &mut String| {
+        let Ok(mut f) = std::fs::File::open(log) else { return };
+        let len = f.metadata().map(|m| m.len()).unwrap_or(0);
+        if len < *offset {
+            *offset = 0;
+        }
+        if f.seek(SeekFrom::Start(*offset)).is_err() {
+            return;
+        }
+        let mut chunk = vec![];
+        if f.read_to_end(&mut chunk).is_ok() {
+            *offset += chunk.len() as u64;
+            buf.push_str(&String::from_utf8_lossy(&chunk));
+            while let Some(i) = buf.find('\n') {
+                let line = buf[..i].trim_end_matches('\r').to_string();
+                buf.drain(..=i);
+                handle_line(app, id, run, line);
+            }
+        }
+    };
+    loop {
+        let stopping = run.stop.load(Ordering::SeqCst);
+        if !fresh {
+            fresh = std::fs::metadata(log)
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .is_some_and(|d| d.as_secs() as i64 >= started - 2);
+        }
+        if fresh {
+            read_new(&mut offset, &mut buf);
+        }
+        if stopping {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(400));
+    }
 }
 
 /// Befehl an die Serverkonsole senden.
@@ -265,6 +329,13 @@ pub fn stats(pid: u32) -> (f32, u64) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn loggerzeilen() {
+        assert!(is_logger_line("[17:02:42] [Server thread/INFO]: Done (4.518s)! For help, type \"help\""));
+        assert!(!is_logger_line("Herunterladen der Bibliothek net.fabricmc:fabric-loader:0.20.1"));
+        assert!(!is_logger_line("Exception in thread \"main\" java.lang.Error"));
+    }
 
     #[test]
     fn spieler_erkennen() {
