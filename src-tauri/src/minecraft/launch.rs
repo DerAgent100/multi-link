@@ -250,6 +250,32 @@ pub async fn launch(app: AppHandle, id: String, account: String) -> Result<(), S
     let root = root(&settings);
     let mut inst = instances::load(&root, &id).ok_or("Instanz nicht gefunden")?;
     let account = if account.is_empty() { settings.mc_active_account.clone() } else { account };
+
+    // Startart: eigene Anmeldung (Azure-App + Konto) oder offizieller Minecraft Launcher
+    let own_ready = auth::client_id(&settings.mc_client_id).is_some() && !account.is_empty();
+    let via_official = match settings.mc_launch_via.as_str() {
+        "official" => true,
+        "multilink" => false,
+        _ => !own_ready,
+    };
+    if via_official {
+        if !super::official::available() {
+            return Err("Weder ein Konto in Multi Link noch der offizielle Minecraft Launcher ist vorhanden.".into());
+        }
+        let r = async {
+            let (merged, _) = prepare(&app, &mut inst).await?;
+            super::official::launch(&root, &inst, &merged)
+        }
+        .await;
+        if let Err(e) = r {
+            emit_progress(&app, &id, "error", 0, 0, &e);
+            return Err(e);
+        }
+        emit_progress(&app, &id, "waiting_launcher", 0, 1, "");
+        watch_official(app.clone(), id.clone(), instances::game_dir(&root, &id));
+        return Ok(());
+    }
+
     if account.is_empty() {
         return Err("Bitte zuerst ein Microsoft-Konto hinzufügen (oben in der Minecraft-Spalte).".into());
     }
@@ -319,39 +345,183 @@ pub async fn launch(app: AppHandle, id: String, account: String) -> Result<(), S
     }
 
     // Auf das Ende warten
-    let (app2, id2, mc2) = (app.clone(), id.clone(), mc.clone());
+    let (app2, id2) = (app.clone(), id.clone());
     std::thread::spawn(move || {
         let code = child.wait().ok().and_then(|s| s.code()).unwrap_or(-1);
         std::thread::sleep(std::time::Duration::from_millis(300)); // letzte Zeilen abwarten
-        mc2.running.lock().unwrap().remove(&id2);
-        let ended = chrono::Utc::now().timestamp();
-        let st = app2.state::<AppState>();
-        let root = super::root(&st.settings());
-        if let Some(mut i) = instances::load(&root, &id2) {
-            i.last_played = ended;
-            i.playtime_secs += (ended - started).max(0);
-            let _ = instances::save(&root, &i);
-        }
-        let crash = if code != 0 {
-            let lines: Vec<String> = mc2.logs.lock().unwrap().get(&id2).map(|b| b.iter().cloned().collect()).unwrap_or_default();
-            Some(crash::analyze(&lines))
-        } else {
-            None
-        };
-        let _ = app2.emit("mc-exit", serde_json::json!({ "id": id2, "code": code, "crash": crash }));
-        if st.settings().mc_hide_on_launch {
-            crate::overlay::show_main(&app2);
-        }
+        finish(&app2, &id2, started, code, None);
     });
 
-    open_log_window(&app, &id);
+    after_start(&app, &id);
+    Ok(())
+}
+
+/// Nach dem Start: Log-Fenster öffnen, Multi Link ggf. in den Infobereich.
+fn after_start(app: &AppHandle, id: &str) {
+    let settings = app.state::<AppState>().settings();
+    open_log_window(app, id);
     if settings.mc_hide_on_launch {
         if let Some(w) = app.get_webview_window("main") {
             // im Infobereich: Fenster freigeben; sonst nur verstecken (Schließen würde die App beenden)
             let _ = if settings.close_to_tray { w.close() } else { w.hide() };
         }
     }
-    Ok(())
+}
+
+/// Spielende: Spielzeit buchen, Absturz auswerten, Ereignis senden, Multi Link zurückholen.
+/// `extra`: zusätzliche Zeilen für die Auswertung (z. B. Absturzbericht).
+fn finish(app: &AppHandle, id: &str, started: i64, code: i32, extra: Option<Vec<String>>) {
+    let st = app.state::<AppState>();
+    st.mc.running.lock().unwrap().remove(id);
+    let ended = chrono::Utc::now().timestamp();
+    let root = super::root(&st.settings());
+    if let Some(mut i) = instances::load(&root, id) {
+        i.last_played = ended;
+        i.playtime_secs += (ended - started).max(0);
+        let _ = instances::save(&root, &i);
+    }
+    let crash = if code != 0 {
+        let mut lines: Vec<String> = st.mc.logs.lock().unwrap().get(id).map(|b| b.iter().cloned().collect()).unwrap_or_default();
+        lines.extend(extra.unwrap_or_default());
+        Some(crash::analyze(&lines))
+    } else {
+        None
+    };
+    let _ = app.emit("mc-exit", serde_json::json!({ "id": id, "code": code, "crash": crash }));
+    if st.settings().mc_hide_on_launch {
+        crate::overlay::show_main(app);
+    }
+}
+
+/// Prozess finden, dessen Name mit `prefix` beginnt und dessen Befehlszeile `--gameDir <game_dir>` enthält.
+pub fn find_pid(sys: &mut sysinfo::System, game_dir: &Path, prefix: &str) -> Option<sysinfo::Pid> {
+    use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, UpdateKind};
+    sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing().with_cmd(UpdateKind::OnlyIfNotSet));
+    sys.processes().iter().find_map(|(p, proc_)| {
+        if !proc_.name().to_string_lossy().to_lowercase().starts_with(prefix) {
+            return None;
+        }
+        let cmd: Vec<String> = proc_.cmd().iter().map(|c| c.to_string_lossy().to_string()).collect();
+        super::official::cmd_matches(&cmd, game_dir).then_some(*p)
+    })
+}
+
+/// Start über den offiziellen Launcher: auf das Spiel warten (erkannt am Spielordner in der
+/// Befehlszeile), dann `logs/latest.log` mitlesen und das Ende auswerten.
+fn watch_official(app: AppHandle, id: String, game_dir: PathBuf) {
+    use sysinfo::{Pid, ProcessesToUpdate, System};
+    let mc = app.state::<AppState>().mc.clone();
+    if !mc.watching.lock().unwrap().insert(id.clone()) {
+        return; // wartet schon
+    }
+    std::thread::spawn(move || {
+        let opened = chrono::Utc::now().timestamp();
+        let mut sys = System::new();
+        // 1) Auf den Spielprozess warten (bis 15 Minuten)
+        let mut pid = None;
+        while chrono::Utc::now().timestamp() - opened < 900 {
+            pid = find_pid(&mut sys, &game_dir, "java");
+            if pid.is_some() || !mc.watching.lock().unwrap().contains(&id) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_secs(2));
+        }
+        let cancelled = !mc.watching.lock().unwrap().remove(&id);
+        let restore_now = |app: &AppHandle| {
+            let root = super::root(&app.state::<AppState>().settings());
+            let _ = super::official::restore(&root, Some(&id));
+        };
+        let Some(pid) = pid else {
+            restore_now(&app);
+            if cancelled {
+                emit_progress(&app, &id, "ready", 1, 1, "");
+            } else {
+                emit_progress(&app, &id, "error", 0, 0, "Kein Spielstart erkannt. Im Minecraft Launcher das Profil „(Multi Link)“ wählen und Spielen drücken.");
+            }
+            return;
+        };
+        let started = chrono::Utc::now().timestamp();
+        mc.logs.lock().unwrap().insert(id.clone(), Default::default());
+        mc.running.lock().unwrap().insert(id.clone(), super::Running { pid: pid.as_u32(), started });
+        emit_progress(&app, &id, "done", 1, 1, "");
+        let _ = app.emit("mc-started", serde_json::json!({ "id": id }));
+        {
+            let (app, id) = (app.clone(), id.clone());
+            let _ = app.clone().run_on_main_thread(move || after_start(&app, &id));
+        }
+
+        // 2) Log-Datei mitlesen, solange das Spiel läuft
+        let log = game_dir.join("logs").join("latest.log");
+        let mut offset: u64 = 0;
+        let mut fresh = false; // erst lesen, wenn die Datei zu diesem Start gehört
+        let mut buf = String::new();
+        let read_new = |offset: &mut u64, buf: &mut String| {
+            use std::io::{Seek, SeekFrom};
+            let Ok(mut f) = std::fs::File::open(&log) else { return };
+            let len = f.metadata().map(|m| m.len()).unwrap_or(0);
+            if len < *offset {
+                *offset = 0; // neue Datei
+            }
+            if f.seek(SeekFrom::Start(*offset)).is_err() {
+                return;
+            }
+            let mut chunk = vec![];
+            if f.read_to_end(&mut chunk).is_ok() {
+                *offset += chunk.len() as u64;
+                buf.push_str(&String::from_utf8_lossy(&chunk));
+                while let Some(i) = buf.find('\n') {
+                    let line = buf[..i].trim_end_matches('\r').to_string();
+                    buf.drain(..=i);
+                    mc.push_log(&id, line.clone());
+                    let _ = app.emit("mc-log", serde_json::json!({ "id": id, "line": line }));
+                }
+            }
+        };
+        loop {
+            if !fresh {
+                fresh = std::fs::metadata(&log)
+                    .and_then(|m| m.modified())
+                    .ok()
+                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                    .is_some_and(|d| d.as_secs() as i64 >= opened - 5);
+            }
+            if fresh {
+                read_new(&mut offset, &mut buf);
+            }
+            sys.refresh_processes(ProcessesToUpdate::Some(&[Pid::from_u32(pid.as_u32())]), true);
+            if sys.process(pid).is_none() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        if fresh {
+            read_new(&mut offset, &mut buf);
+        }
+
+        // 3) Absturz? Neuer Absturzbericht oder Hinweis im Log
+        let report = std::fs::read_dir(game_dir.join("crash-reports"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|e| {
+                e.metadata()
+                    .and_then(|m| m.modified())
+                    .ok()
+                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                    .is_some_and(|d| d.as_secs() as i64 >= started - 5)
+            })
+            .filter_map(|e| std::fs::read_to_string(e.path()).ok())
+            .next();
+        let logged_crash = mc.logs.lock().unwrap().get(&id).is_some_and(|b| {
+            b.iter().any(|l| l.contains("Game crashed!") || l.contains("---- Minecraft Crash Report") || l.contains("Exception in thread \"main\""))
+        });
+        let code = if report.is_some() || logged_crash { 1 } else { 0 };
+        let extra = report.map(|r| r.lines().take(400).map(str::to_string).collect());
+        // Offiziellen Launcher wieder auf den Stand vor Multi Link setzen
+        restore_now(&app);
+        finish(&app, &id, started, code, extra);
+    });
 }
 
 /// Log-Fenster öffnen bzw. auf die Instanz umschalten.
@@ -391,6 +561,25 @@ pub fn kill(app: &AppHandle, id: &str) -> Result<(), String> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    /// Erkennung eines fremd gestarteten Prozesses am Spielordner (echter Prozess)
+    #[test]
+    fn prozess_erkennen() {
+        let dir = std::env::temp_dir().join("ml-erkennung").join("minecraft");
+        // PowerShell wartet 6 s; alles nach "#" ist Kommentar, steht aber in der Befehlszeile
+        let mut child = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-Command", "Start-Sleep -Seconds 6; #", "--gameDir"])
+            .arg(&dir)
+            .spawn()
+            .unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(800));
+        let mut sys = sysinfo::System::new();
+        let found = find_pid(&mut sys, &dir, "powershell");
+        let other = find_pid(&mut sys, &dir.with_file_name("anders"), "powershell");
+        let _ = child.kill();
+        assert_eq!(found.map(|p| p.as_u32()), Some(child.id()));
+        assert!(other.is_none());
+    }
 
     /// Manuell: `cargo test --release echter_start -- --ignored --nocapture`
     /// Lädt Minecraft + Loader in einen Testordner und startet das Spiel kurz mit einem

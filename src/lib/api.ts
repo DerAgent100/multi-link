@@ -37,6 +37,7 @@ export interface Settings {
   mc_accounts: { uuid: string; name: string }[];
   mc_active_account: string;
   mc_hide_on_launch: boolean;
+  mc_launch_via: 'auto' | 'official' | 'multilink';
   destiny_view: 'columns' | 'buckets';
   destiny_farming: boolean;
   inventory_hotkey: string;

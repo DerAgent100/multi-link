@@ -75,6 +75,8 @@ pub struct Settings {
     pub mc_active_account: String,
     /// Minecraft: Multi Link beim Spielstart in den Infobereich schicken
     pub mc_hide_on_launch: bool,
+    /// Minecraft-Startart: auto | official (offizieller Launcher) | multilink (eigene Anmeldung)
+    pub mc_launch_via: String,
     /// "columns" (wie DIM) oder "buckets" (Fach für Fach)
     pub destiny_view: String,
     pub destiny_farming: bool,
@@ -125,6 +127,7 @@ impl Default for Settings {
             mc_accounts: vec![],
             mc_active_account: String::new(),
             mc_hide_on_launch: true,
+            mc_launch_via: "auto".into(),
             destiny_view: "columns".into(),
             destiny_farming: false,
             inventory_hotkey: "Ctrl+Shift+I".into(),

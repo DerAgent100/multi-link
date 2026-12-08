@@ -19,6 +19,10 @@ pub struct Overview {
     pub running: Vec<String>,
     /// Startzeit pro laufender Instanz
     pub running_since: std::collections::HashMap<String, i64>,
+    /// Offizieller Minecraft Launcher installiert?
+    pub official: bool,
+    /// Tatsächliche Startart: official | multilink
+    pub launch_via: String,
 }
 
 fn store(app: &AppHandle, f: impl FnOnce(&mut Settings)) -> Res<Settings> {
@@ -48,6 +52,14 @@ pub fn mc_overview(state: State<AppState>) -> Overview {
         client_id_set: auth::client_id(&s.mc_client_id).is_some(),
         running,
         running_since,
+        official: super::official::available(),
+        launch_via: match s.mc_launch_via.as_str() {
+            "official" => "official",
+            "multilink" => "multilink",
+            _ if auth::client_id(&s.mc_client_id).is_some() && !s.mc_active_account.is_empty() => "multilink",
+            _ => "official",
+        }
+        .into(),
     }
 }
 
@@ -195,6 +207,13 @@ pub fn mc_open_folder(app: AppHandle, id: String, sub: String) -> Res<()> {
 #[tauri::command]
 pub async fn mc_launch(app: AppHandle, id: String, account: String) -> Res<()> {
     launch::launch(app, id, account).await
+}
+
+/// Warten auf den Start im offiziellen Launcher abbrechen.
+#[tauri::command]
+pub fn mc_cancel_wait(app: AppHandle, state: State<AppState>, id: String) {
+    state.mc.watching.lock().unwrap().remove(&id);
+    launch::emit_progress(&app, &id, "ready", 1, 1, "");
 }
 
 #[tauri::command]

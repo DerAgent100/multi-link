@@ -33,6 +33,8 @@ export interface Overview {
   client_id_set: boolean;
   running: string[];
   running_since: Record<string, number>;
+  official: boolean;
+  launch_via: 'official' | 'multilink';
 }
 
 export interface VersionEntry { id: string; type: string; releaseTime: string }
@@ -70,6 +72,7 @@ export const mcapi = {
   openFolder: (id: string, sub = '') => invoke<void>('mc_open_folder', { id, sub }),
   launch: (id: string, account = '') => invoke<void>('mc_launch', { id, account }),
   kill: (id: string) => invoke<void>('mc_kill', { id }),
+  cancelWait: (id: string) => invoke<void>('mc_cancel_wait', { id }),
   log: (id: string) => invoke<string[]>('mc_log', { id }),
   openLogWindow: (id: string) => invoke<void>('mc_open_log_window', { id }),
   showInApp: (id: string) => invoke<void>('mc_show_in_app', { id }),

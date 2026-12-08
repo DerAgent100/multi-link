@@ -59,7 +59,7 @@ export function progressText(p: Progress | undefined, tr: (k: string) => string)
 
 export function busy(id: string) {
   const p = mc.progress[id];
-  return !!p && !['ready', 'done', 'error'].includes(p.stage);
+  return !!p && !['ready', 'done', 'error', 'waiting_launcher'].includes(p.stage);
 }
 
 export function fmtHours(secs: number) {

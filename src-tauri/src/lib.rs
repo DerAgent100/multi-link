@@ -101,6 +101,12 @@ pub fn run() {
                 integrations::vrchat::start(handle.clone(), vrc);
             }
 
+            // Reste früherer Sitzungen aus dem offiziellen Minecraft Launcher entfernen
+            {
+                let root = minecraft::root(&handle.state::<state::AppState>().settings());
+                std::thread::spawn(move || minecraft::official::cleanup_on_start(&root));
+            }
+
             // Hauptfenster selbst erzeugen (mit den passenden WebView2-Argumenten);
             // beim Autostart nur im Infobereich starten
             if !std::env::args().any(|a| a == "--minimized") {
@@ -151,6 +157,7 @@ pub fn run() {
             minecraft::commands::mc_open_folder,
             minecraft::commands::mc_launch,
             minecraft::commands::mc_kill,
+            minecraft::commands::mc_cancel_wait,
             minecraft::commands::mc_log,
             minecraft::commands::mc_open_log_window,
             minecraft::commands::mc_show_in_app,

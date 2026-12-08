@@ -15,7 +15,7 @@ Unterstützte Spiele: Destiny 1 & 2 · World of Tanks · War Thunder · VRChat �
 | **Overlay** | Frei verschiebbare Widgets: FPS, Uhrzeit/Sitzung, CPU/GPU/RAM, War-Thunder-Live-Daten, VRChat-OSC-Status, Hinweise |
 | **Social** | Discord Rich Presence, Steam-Freunde online, eigene Squads & Notizen, Benachrichtigungen |
 | **Destiny-Inventar** (wie DIM) | Inventar aller Charaktere + Tresor, Verschieben/Ausrüsten per Ziehen, Suche (`is:weapon power:>2000 tag:junk is:dupe` …), Tags & Notizen, Loadouts (inkl. DIM-Import), God-Roll-Wunschlisten (voltron), Optimierer für Armor 3.0 (Werte bis 200), Fortschritt, Händler, Farming-Modus, Inventar-Panel im Spiel (`Strg+Shift+I`), Destiny 1 eingeschränkt |
-| **Minecraft-Launcher** | Instanzen mit Vanilla, Fabric, Quilt, Forge und NeoForge, passendes Java automatisch, RAM pro Instanz, mehrere Microsoft-Konten, Mods/Ressourcenpakete/Shader an- und ausschalten, eigenes Log-Fenster mit Absturz-Hilfe und Upload zu mclo.gs |
+| **Minecraft-Launcher** | Instanzen mit Vanilla, Fabric, Quilt, Forge und NeoForge, passendes Java automatisch, RAM pro Instanz, Start über den offiziellen Minecraft Launcher (wird danach zurückgesetzt) oder mit eigener Microsoft-Anmeldung, Mods/Ressourcenpakete/Shader an- und ausschalten, eigenes Log-Fenster mit Absturz-Hilfe und Upload zu mclo.gs |
 | **Werkzeuge** | Eingebettete Rechner und Datenbanken pro Spiel: War Thunder (PablitoEssasito), Apex (apexseasons.online), Rainbow Six (R6Calls, R6Maps, StratRoulette, r6roulette), Call of Duty (WZStats, WZHUB, TrueGameData, Sym), World of Tanks (Wotlytics, im eigenen Fenster); eingebauter Werbeblocker |
 
 ### Datenquellen
@@ -88,6 +88,16 @@ npm run tauri build
 3. Für Releases dieselben drei Werte als GitHub-Geheimnisse hinterlegen.
 
 Ohne eingebaute Werte lassen sie sich auch in der App unter *Einstellungen › Destiny* eintragen.
+
+### Start über den offiziellen Minecraft Launcher
+
+Ohne eigene Azure-App startet Multi Link Minecraft über den **offiziellen Minecraft Launcher**, der die Anmeldung übernimmt:
+
+1. Multi Link lädt Version, Modloader und Java, sichert `launcher_profiles.json` (Ordner `official-backup` im Minecraft-Ordner von Multi Link, die letzten 10 Stände) und trägt die Instanz als Profil „Name (Multi Link)“ ein.
+2. Der Launcher öffnet sich – dort **Spielen** drücken. Multi Link erkennt das Spiel am Spielordner, liest `logs/latest.log` ins Log-Fenster mit und wertet Abstürze aus.
+3. Nach dem Spielen entfernt Multi Link das Profil und alle Dateien, die es im Launcher-Ordner angelegt hat; der Launcher ist wieder auf dem Stand von vorher. Welten, Mods und Einstellungen bleiben in der Instanz gespeichert. Reste einer unterbrochenen Sitzung werden beim nächsten Start von Multi Link entfernt.
+
+Die Startart lässt sich unter *Minecraft › Einstellungen* wählen (Automatisch / Minecraft Launcher / Eigene Anmeldung).
 
 ### Microsoft-Anmeldung für Minecraft
 

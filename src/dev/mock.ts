@@ -29,7 +29,7 @@ const settings: Record<string, unknown> = {
   wot_region: 'eu', steam_id: '76561198000000000', discord_enabled: true, discord_app_id: '', notify_friend_online: true,
   notify_news: true, notify_in_overlay: true, presentmon_path: '', vrchat_osc: true,
   bungie_client_id: '', destiny_nav: 'column', destiny_nav_pinned: false,
-  mc_dir: '', mc_ram_mb: 4096, mc_client_id: '', mc_accounts: [{ uuid: '069a79f444e94726a5befca90e38aaf5', name: 'Steve_42' }], mc_active_account: '069a79f444e94726a5befca90e38aaf5', mc_hide_on_launch: true, destiny_view: 'columns', destiny_farming: false,
+  mc_dir: '', mc_ram_mb: 4096, mc_client_id: '', mc_accounts: [{ uuid: '069a79f444e94726a5befca90e38aaf5', name: 'Steve_42' }], mc_active_account: '069a79f444e94726a5befca90e38aaf5', mc_hide_on_launch: true, mc_launch_via: 'auto', destiny_view: 'columns', destiny_farming: false,
   inventory_hotkey: 'Ctrl+Shift+I', wishlist_urls: ['https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt'], destiny_version: 2, hardware_acceleration: true,
 };
 
@@ -116,7 +116,7 @@ const mcMods = ['Applied Energistics 2', 'Create', 'JEI', 'Mekanism', 'Sodium', 
 mockIPC((cmd, args: any) => {
   switch (cmd) {
     case 'get_settings': return settings;
-    case 'mc_overview': return { root: 'C:\Users\Du\AppData\Roaming\MultiLink\minecraft', instances: mcInst, accounts: settings.mc_accounts, active: settings.mc_active_account, client_id_set: true, running: ['better-mc'], running_since: { 'better-mc': now - 2520 } };
+    case 'mc_overview': return { root: 'C:\Users\Du\AppData\Roaming\MultiLink\minecraft', instances: mcInst, accounts: settings.mc_accounts, active: settings.mc_active_account, client_id_set: true, running: ['better-mc'], running_since: { 'better-mc': now - 2520 }, official: true, launch_via: 'multilink' };
     case 'mc_versions': return ['1.21.4', '1.21.3', '1.21.1', '1.20.1', '1.12.2'].map((id) => ({ id, type: 'release', releaseTime: '' }));
     case 'mc_loader_versions': return args.loader === 'neoforge' ? ['21.1.77', '21.1.76'] : ['0.16.9', '0.16.8'];
     case 'mc_content': return args.kind === 'mods' ? mcMods : args.kind === 'saves' ? [{ file: 'Neue Welt', name: 'Neue Welt', enabled: true, size: 0, modified: now - 3600, is_dir: true }] : [];

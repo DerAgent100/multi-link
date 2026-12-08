@@ -152,6 +152,14 @@
     </div>
   {/if}
 
+  {#if prog?.stage === 'waiting_launcher' && !running}
+    <div class="wait">
+      <div class="wt">⏳ {t('mc.wait_title')}</div>
+      <div>{t('mc.wait_text', { name: inst.name })}</div>
+      <div class="row-l"><span class="hint small">{t('mc.wait_restore')}</span><span class="sp"></span><button class="btn2" onclick={() => mcapi.cancelWait(inst.id)}>{t('cancel')}</button></div>
+    </div>
+  {/if}
+
   {#if crash && !running}
     <div class="crash">
       <div class="ct">⚠ {t('mc.crashed')}</div>
@@ -238,6 +246,8 @@
   .bar b { display: block; height: 100%; background: #6fbf3f; transition: width .2s; }
   .crash { margin: 12px 20px 0; background: #2a1416; border: 1px solid #5a2a2e; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
   .ct { color: #ffb4a8; font-weight: 700; font-size: 17px; }
+  .wait { margin: 12px 20px 0; background: #13201a; border: 1px solid #2a4a2e; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .wt { color: #9be0a6; font-weight: 700; font-size: 17px; }
   .fix { background: #6fbf3f; color: #0b1a05; font-weight: 700; border-radius: 8px; padding: 7px 14px; }
   .tabs { padding: 0 14px; margin-top: 6px; }
   .tab.act { box-shadow: inset 0 -2px 0 #6fbf3f; }

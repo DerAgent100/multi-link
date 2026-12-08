@@ -546,5 +546,17 @@
   "mc.stage_starting": "Start",
   "mc.stage_done": "Gestartet",
   "mc.stage_ready": "Bereit",
-  "mc.stage_error": "Fehler"
+  "mc.stage_error": "Fehler",
+  "mc.wait_title": "Minecraft Launcher ist geöffnet",
+  "mc.wait_text": "Wähle dort das Profil „{name} (Multi Link)“ und drücke Spielen. Multi Link erkennt den Start automatisch.",
+  "mc.wait_restore": "Nach dem Spielen setzt Multi Link den Launcher wieder auf den vorherigen Stand.",
+  "mc.via_official": "Minecraft Launcher",
+  "mc.via_official_sub": "Anmeldung dort",
+  "mc.set_via": "Startart",
+  "mc.set_via_q": "Wie wird Minecraft gestartet?",
+  "mc.set_via_hint": "Automatisch: mit eigener Anmeldung, sobald Azure-App-ID und Konto vorhanden sind, sonst über den offiziellen Minecraft Launcher.",
+  "mc.via_auto": "Automatisch",
+  "mc.via_multilink": "Eigene Anmeldung",
+  "mc.no_official": "Der offizielle Minecraft Launcher wurde nicht gefunden.",
+  "mc.via_restore_hint": "Beim Start über den offiziellen Launcher trägt Multi Link die Instanz dort kurz als Profil ein. Vorher wird der Stand gesichert (Ordner official-backup), nach dem Spielen wird alles wieder entfernt. Deine Welten, Mods und Einstellungen bleiben in der Instanz gespeichert."
 }

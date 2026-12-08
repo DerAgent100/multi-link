@@ -70,6 +70,9 @@
     {#if active}
       <img class="head" src={headUrl(active.uuid)} alt="" />
       <span class="who"><span class="n">{active.name}</span><span class="s">{t('mc.switch')} ▾</span></span>
+    {:else if mc.ov?.launch_via === 'official'}
+      <span class="head none">⛏</span>
+      <span class="who"><span class="n">{t('mc.via_official')}</span><span class="s">{t('mc.via_official_sub')}</span></span>
     {:else}
       <span class="head none">＋</span>
       <span class="who"><span class="n">{t('mc.no_account')}</span><span class="s">{t('mc.add_account')}</span></span>

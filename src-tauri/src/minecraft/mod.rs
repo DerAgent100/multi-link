@@ -9,10 +9,11 @@ pub mod instances;
 pub mod java;
 pub mod launch;
 pub mod loaders;
+pub mod official;
 pub mod versions;
 
 use crate::settings::Settings;
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -35,6 +36,8 @@ pub struct McState {
     pub tokens: Mutex<HashMap<String, (String, i64)>>,
     /// Laufende Geräte-Anmeldung abbrechen
     pub login_cancel: Mutex<Option<tokio::sync::oneshot::Sender<()>>>,
+    /// Instanzen, deren Start über den offiziellen Launcher gerade erwartet wird
+    pub watching: Mutex<HashSet<String>>,
 }
 
 impl Default for McState {
@@ -52,6 +55,7 @@ impl Default for McState {
             install_lock: tokio::sync::Mutex::new(()),
             tokens: Mutex::new(HashMap::new()),
             login_cancel: Mutex::new(None),
+            watching: Mutex::new(HashSet::new()),
         }
     }
 }

@@ -36,6 +36,20 @@
   </div>
 
   <div class="card">
+    <h3>{t('mc.set_via')}</h3>
+    <div class="set">
+      <div><div>{t('mc.set_via_q')}</div><div class="hint">{t('mc.set_via_hint')}</div></div>
+      <div class="seg">
+        {#each ['auto', 'official', 'multilink'] as const as m}
+          <button class:on={s.mc_launch_via === m} onclick={() => saveSettings({ ...s, mc_launch_via: m }).then(loadOverview)}>{t('mc.via_' + m)}</button>
+        {/each}
+      </div>
+    </div>
+    {#if mc.ov && !mc.ov.official}<p class="warnline">{t('mc.no_official')}</p>{/if}
+    <p class="hint small">{t('mc.via_restore_hint')}</p>
+  </div>
+
+  <div class="card">
     <h3>{t('mc.set_login')}</h3>
     <div class="set">
       <div>
@@ -67,6 +81,10 @@
   .mono { font-family: var(--font-num); font-size: 13px; }
   .link { color: var(--accent); font-size: 14px; padding: 0; margin-top: 4px; }
   .warnline { color: #e8c36a; font-size: 14px; padding-top: 8px; }
+  .seg { display: flex; border: 1px solid #2a2f58; border-radius: 8px; overflow: hidden; flex: none; }
+  .seg button { padding: 7px 14px; font-size: 14px; color: var(--muted); }
+  .seg button.on { background: rgba(111, 191, 63, .16); color: var(--text-strong); }
+  .small { font-size: 13px; padding-top: 6px; }
   .go { background: #6fbf3f; color: #0b1a05; font-weight: 700; border-radius: 8px; padding: 10px 22px; }
   input[type='range'] { width: 220px; accent-color: #6fbf3f; }
 </style>
