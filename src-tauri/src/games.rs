@@ -59,6 +59,15 @@ pub const GAMES: &[GameDef] = &[
         stats: "vrchat",
     },
     GameDef {
+        id: "minecraft",
+        name: "Minecraft",
+        steam_appid: None,
+        processes: &[],
+        uninstall: &[],
+        color: "#6fbf3f",
+        stats: "none",
+    },
+    GameDef {
         id: "apex",
         name: "Apex Legends",
         steam_appid: Some(1172470),

@@ -7,6 +7,7 @@ mod friends;
 mod games;
 mod hotkeys;
 mod integrations;
+mod minecraft;
 mod monitor;
 mod news;
 mod notify;
@@ -138,6 +139,26 @@ pub fn run() {
             commands::refresh_news,
             commands::open_url,
             commands::open_tool_window,
+            minecraft::commands::mc_overview,
+            minecraft::commands::mc_versions,
+            minecraft::commands::mc_loader_versions,
+            minecraft::commands::mc_create_instance,
+            minecraft::commands::mc_install,
+            minecraft::commands::mc_update_instance,
+            minecraft::commands::mc_delete_instance,
+            minecraft::commands::mc_content,
+            minecraft::commands::mc_toggle_content,
+            minecraft::commands::mc_open_folder,
+            minecraft::commands::mc_launch,
+            minecraft::commands::mc_kill,
+            minecraft::commands::mc_log,
+            minecraft::commands::mc_open_log_window,
+            minecraft::commands::mc_show_in_app,
+            minecraft::commands::mc_upload_log,
+            minecraft::commands::mc_login_start,
+            minecraft::commands::mc_login_cancel,
+            minecraft::commands::mc_remove_account,
+            minecraft::commands::mc_set_active,
             commands::list_friends,
             commands::save_friend,
             commands::delete_friend,

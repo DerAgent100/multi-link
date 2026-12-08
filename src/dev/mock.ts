@@ -12,13 +12,14 @@ const games = [
   ['wot', 'World of Tanks', '#84cc16', 'wargaming', true, 'Steam'],
   ['warthunder', 'War Thunder', '#f97316', 'warthunder', true, 'Steam'],
   ['vrchat', 'VRChat', '#c084fc', 'vrchat', true, 'Steam'],
+  ['minecraft', 'Minecraft', '#6fbf3f', 'none', true, 'Multi Link'],
   ['apex', 'Apex Legends', '#ef4444', 'none', true, 'Windows'],
   ['r6', 'Rainbow Six Siege', '#eab308', 'none', false, null],
   ['cod', 'Call of Duty', '#22c55e', 'none', true, 'Windows'],
   ['outlast', 'The Outlast Trials', '#94a3b8', 'none', true, 'Steam'],
 ].map(([id, name, color, stats, installed, source], i) => ({
   id, name, color, stats, installed, source, running: id === 'wot', enabled: true,
-  playtime_total: [412, 0, 188, 96, 230, 96, 0, 40, 12][i] * 3600, playtime_today: id === 'wot' ? 4980 : i === 0 ? 1800 : 0,
+  playtime_total: [412, 0, 188, 96, 230, 61, 96, 0, 40, 12][i] * 3600, playtime_today: id === 'wot' ? 4980 : i === 0 ? 1800 : 0,
 }));
 
 const settings: Record<string, unknown> = {
@@ -27,7 +28,8 @@ const settings: Record<string, unknown> = {
   overlay_widgets: {}, history_days: 365, bungie_name: 'Guardian#1234', d1_name: '', d1_platform: 2, wot_nickname: 'Tankfahrer',
   wot_region: 'eu', steam_id: '76561198000000000', discord_enabled: true, discord_app_id: '', notify_friend_online: true,
   notify_news: true, notify_in_overlay: true, presentmon_path: '', vrchat_osc: true,
-  bungie_client_id: '', destiny_nav: 'column', destiny_nav_pinned: false, destiny_view: 'columns', destiny_farming: false,
+  bungie_client_id: '', destiny_nav: 'column', destiny_nav_pinned: false,
+  mc_dir: '', mc_ram_mb: 4096, mc_client_id: '', mc_accounts: [{ uuid: '069a79f444e94726a5befca90e38aaf5', name: 'Steve_42' }], mc_active_account: '069a79f444e94726a5befca90e38aaf5', mc_hide_on_launch: true, destiny_view: 'columns', destiny_farming: false,
   inventory_hotkey: 'Ctrl+Shift+I', wishlist_urls: ['https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt'], destiny_version: 2, hardware_acceleration: true,
 };
 
@@ -105,9 +107,21 @@ function dmove(id: string, target: string, equip: boolean) {
 }
 
 mockWindows('main');
+const mcInst = [
+  { id: 'atm10', name: 'All the Mods 10', mc_version: '1.21.1', loader: 'neoforge', loader_version: '21.1.77', version_id: 'neoforge-21.1.77', installed: true, ram_mb: 10240, java_args: '', color: '#d9783e', created: now - 864000, last_played: now - 86400, playtime_secs: 23 * 3600, origin: '' },
+  { id: 'better-mc', name: 'Better MC [Fabric]', mc_version: '1.21.4', loader: 'fabric', loader_version: '0.16.9', version_id: 'fabric-loader-0.16.9-1.21.4', installed: true, ram_mb: 6144, java_args: '', color: '#6fbf3f', created: now - 600000, last_played: now - 7200, playtime_secs: 61 * 3600, origin: '' },
+  { id: 'vanilla', name: 'Vanilla Survival', mc_version: '1.21.4', loader: 'vanilla', loader_version: '', version_id: '1.21.4', installed: true, ram_mb: 4096, java_args: '', color: '#5aa9ff', created: now - 900000, last_played: now - 259200, playtime_secs: 112 * 3600, origin: '' },
+];
+const mcMods = ['Applied Energistics 2', 'Create', 'JEI', 'Mekanism', 'Sodium', 'Waystones'].map((n, i) => ({ file: n.toLowerCase().replace(/ /g, '-') + (i === 3 ? '.jar.disabled' : '.jar'), name: n.toLowerCase().replace(/ /g, '-'), enabled: i !== 3, size: 1e6 * (i + 1), modified: now - i * 86400, is_dir: false }));
 mockIPC((cmd, args: any) => {
   switch (cmd) {
     case 'get_settings': return settings;
+    case 'mc_overview': return { root: 'C:\Users\Du\AppData\Roaming\MultiLink\minecraft', instances: mcInst, accounts: settings.mc_accounts, active: settings.mc_active_account, client_id_set: true, running: ['better-mc'], running_since: { 'better-mc': now - 2520 } };
+    case 'mc_versions': return ['1.21.4', '1.21.3', '1.21.1', '1.20.1', '1.12.2'].map((id) => ({ id, type: 'release', releaseTime: '' }));
+    case 'mc_loader_versions': return args.loader === 'neoforge' ? ['21.1.77', '21.1.76'] : ['0.16.9', '0.16.8'];
+    case 'mc_content': return args.kind === 'mods' ? mcMods : args.kind === 'saves' ? [{ file: 'Neue Welt', name: 'Neue Welt', enabled: true, size: 0, modified: now - 3600, is_dir: true }] : [];
+    case 'mc_log': return ['[18:42:01] [main/INFO]: Loading Minecraft 1.21.1 with NeoForge 21.1.77', '[18:42:05] [main/WARN]: Mod uses deprecated API', '[18:42:09] [main/ERROR]: Incompatible mods found!'];
+    case 'mc_create_instance': return { ...mcInst[0], id: 'neu', name: args.name || 'Neu' };
     case 'save_settings': Object.assign(settings, args.settings); return [];
     case 'secret_status': return { bungie_api_key: true, wargaming_app_id: true, steam_api_key: true };
     case 'list_games': case 'scan_games': return games;

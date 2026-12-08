@@ -17,6 +17,12 @@ impl Default for WidgetPos {
 }
 
 /// Alle Einstellungen der App. Wird als JSON in der SQLite-Datenbank gespeichert.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct McAccount {
+    pub uuid: String,
+    pub name: String,
+}
+
 /// API-Schlüssel liegen NICHT hier, sondern im Windows-Anmeldeinformationsspeicher.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -58,6 +64,17 @@ pub struct Settings {
     /// "column" (zweite Spalte) oder "flyout" (Ausklapp-Menü)
     pub destiny_nav: String,
     pub destiny_nav_pinned: bool,
+    /// Minecraft: Speicherort (leer = %APPDATA%\MultiLink\minecraft)
+    pub mc_dir: String,
+    /// Minecraft: Standard-Arbeitsspeicher für neue Instanzen (MB)
+    pub mc_ram_mb: u32,
+    /// Minecraft: Azure-App-ID (öffentlicher Client) für die Microsoft-Anmeldung
+    pub mc_client_id: String,
+    /// Minecraft: angemeldete Konten (Token liegen im Windows-Anmeldeinformationsspeicher)
+    pub mc_accounts: Vec<McAccount>,
+    pub mc_active_account: String,
+    /// Minecraft: Multi Link beim Spielstart in den Infobereich schicken
+    pub mc_hide_on_launch: bool,
     /// "columns" (wie DIM) oder "buckets" (Fach für Fach)
     pub destiny_view: String,
     pub destiny_farming: bool,
@@ -102,6 +119,12 @@ impl Default for Settings {
             bungie_client_id: String::new(),
             destiny_nav: "column".into(),
             destiny_nav_pinned: false,
+            mc_dir: String::new(),
+            mc_ram_mb: 4096,
+            mc_client_id: String::new(),
+            mc_accounts: vec![],
+            mc_active_account: String::new(),
+            mc_hide_on_launch: true,
             destiny_view: "columns".into(),
             destiny_farming: false,
             inventory_hotkey: "Ctrl+Shift+I".into(),

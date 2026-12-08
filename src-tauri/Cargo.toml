@@ -38,6 +38,8 @@ tokio = { version = "1", features = ["time", "sync"] }
 zip = { version = "2", default-features = false, features = ["deflate"] }
 getrandom = "0.3"
 url = "2"
+sha1_smol = "1"
+futures-util = "0.3"
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.55"
@@ -56,3 +58,6 @@ strip = true
 # Abhängigkeiten (ändern sich selten) voll optimieren – werden nur einmal gebaut
 [profile.release.package."*"]
 codegen-units = 1
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "time", "sync"] }

@@ -27,7 +27,9 @@ pub fn start(app: AppHandle) {
                 .iter()
                 .filter(|g| settings.game_enabled(g.id))
                 .find(|g| g.processes.iter().any(|p| names.contains(*p)))
-                .map(|g| g.id.to_string());
+                .map(|g| g.id.to_string())
+                // Minecraft läuft als Java-Prozess – erkannt über die selbst gestarteten Instanzen
+                .or_else(|| (settings.game_enabled("minecraft") && st.mc.any_running()).then(|| "minecraft".to_string()));
 
             let now = db::now();
             let changed = running.as_deref() != current.as_ref().map(|(g, _)| g.as_str());

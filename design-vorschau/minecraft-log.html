@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Minecraft: Log und Absturz-Hilfe</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #d8dcf0; padding: 24px; font-size: 15px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch .t { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; } .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 1000px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  :root { --bg:#0b0d17; --side:#0e1120; --card:#121630; --card2:#161b3a; --line:#222850; --muted:#9aa0c8; --accent:#22d3ee; --action:#ff5a36; --ok:#22c55e; --mc:#6fbf3f; }
+  .win { width: 1280px; height: 740px; display: flex; overflow: hidden; background: var(--bg); border-radius: 12px; border: 1px solid #1e2240; }
+  .side { width: 200px; flex: none; background: var(--side); border-right: 1px solid #1a1e38; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .logo { font-family: Rajdhani; font-weight: 700; font-size: 20px; color: var(--accent); letter-spacing: 2px; padding: 0 8px 14px; }
+  .nav { padding: 7px 10px; border-radius: 8px; color: var(--muted); font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .nav.act { background: #14213a; color: #fff; box-shadow: inset 3px 0 var(--mc); }
+  .nav .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .cap { font-size: 11px; letter-spacing: 1.5px; color: #5d6390; padding: 12px 10px 4px; }
+  .sub { width: 190px; flex: none; background: #0c0f1d; border-right: 1px solid #1a1e38; padding: 18px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .sub .g { font-family: Rajdhani; font-weight: 700; font-size: 20px; color: #fff; padding: 0 8px 10px; }
+  .acc { display: flex; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin: 0 4px 12px; }
+  .head { width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(135deg,#8b5a2b 0 50%,#c08a55 50%); image-rendering: pixelated; flex: none; }
+  .acc .n { font-size: 15px; color: #fff; } .acc .s { font-size: 12px; color: var(--muted); }
+  .main { flex: 1; padding: 22px 26px; overflow: hidden; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-family: Rajdhani; font-weight: 700; font-size: 30px; color: #fff; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .sp { flex: 1; }
+  .btn { background: var(--card2); border: 1px solid var(--line); color: #d8dcf0; padding: 7px 14px; border-radius: 8px; font-size: 14px; font-family: inherit; }
+  .play { background: var(--mc); color: #0b1a05; font-weight: 700; border: none; padding: 9px 20px; border-radius: 8px; font-size: 16px; font-family: inherit; letter-spacing: .5px; }
+  .inp { background: var(--card); border: 1px solid var(--line); color: #d8dcf0; padding: 7px 12px; border-radius: 8px; font-size: 14px; width: 240px; font-family: inherit; }
+  .badge { font-size: 11px; padding: 2px 7px; border-radius: 5px; background: #1c2350; color: #b9c0ef; letter-spacing: .5px; }
+  .b-fabric { background: #2b2414; color: #dbc28c; } .b-neo { background: #2d1a12; color: #f0a37a; } .b-forge { background: #1d2230; color: #9fb3d8; } .b-van { background: #15281a; color: #8fd59a; }
+  .icon { border-radius: 10px; flex: none; image-rendering: pixelated; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  /* A: Kachelraster */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .tile .art { height: 96px; position: relative; }
+  .tile .art .icon { position: absolute; left: 14px; bottom: -22px; width: 52px; height: 52px; border: 3px solid var(--card); }
+  .tile .body { padding: 28px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .tile .t { font-size: 18px; color: #fff; font-weight: 600; }
+  .tile .foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .tile.new { border-style: dashed; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; min-height: 230px; }
+  .running { border-color: var(--mc); }
+
+  /* B: Liste + Detail */
+  .split { display: flex; gap: 16px; flex: 1; min-height: 0; }
+  .list { width: 360px; display: flex; flex-direction: column; gap: 6px; }
+  .li { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; }
+  .li.sel { background: var(--card); border-color: var(--line); box-shadow: inset 3px 0 var(--mc); }
+  .li .icon { width: 38px; height: 38px; }
+  .li .t { color: #fff; font-size: 16px; }
+  .detail { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+  .dhero { height: 150px; padding: 20px; display: flex; align-items: flex-end; gap: 16px; }
+  .dhero .icon { width: 76px; height: 76px; border: 3px solid #0008; }
+  .dhero .t { font-family: Rajdhani; font-size: 30px; font-weight: 700; color: #fff; }
+  .tabs { display: flex; gap: 18px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  .tabs span { padding: 10px 0; color: var(--muted); } .tabs span.on { color: #fff; box-shadow: inset 0 -2px var(--mc); }
+  .mods { padding: 10px 20px; display: flex; flex-direction: column; gap: 4px; }
+  .mod { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  .mod .icon { width: 30px; height: 30px; border-radius: 6px; }
+  .tg { width: 34px; height: 18px; border-radius: 9px; background: var(--mc); position: relative; }
+  .tg::after { content: ""; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+  .tg.off { background: #333a66; } .tg.off::after { right: auto; left: 2px; }
+
+  /* C: Hero */
+  .hero { height: 260px; border-radius: 14px; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 24px; gap: 18px; border: 1px solid var(--line); }
+  .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0b0d17ee 0, #0b0d1799 45%, transparent 75%); }
+  .hero > * { position: relative; }
+  .hero .icon { width: 88px; height: 88px; border: 3px solid #0008; }
+  .hero .t { font-family: Rajdhani; font-size: 38px; font-weight: 700; color: #fff; line-height: 1; }
+  .strip { display: flex; gap: 12px; }
+  .mini { width: 170px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .mini .icon { width: 44px; height: 44px; }
+  .mini .t { color: #fff; font-size: 16px; }
+  .cols { display: flex; gap: 14px; }
+  .box { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .box .h3 { font-family: Rajdhani; font-size: 17px; color: #fff; margin-bottom: 8px; }
+  .kv { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .con { background: #070910; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-family: "JetBrains Mono", monospace; font-size: 12.5px; line-height: 1.65; color: #b9c0ef; overflow: hidden; flex: 1; }
+  .con .i { color: #8fd59a; } .con .w { color: #e8c36a; } .con .e { color: #ff8a7a; } .con .m { color: #7d84b4; }
+  .lwin { width: 760px; height: 520px; background: var(--bg); border: 1px solid #2a3060; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px #000a; }
+  .tbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--side); border-bottom: 1px solid var(--line); font-size: 14px; color: #fff; }
+  .tbar .x { color: var(--muted); letter-spacing: 6px; }
+  .tools { display: flex; gap: 8px; padding: 10px 12px; align-items: center; }
+  .chip { font-size: 13px; padding: 4px 10px; border-radius: 6px; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
+  .chip.on { color: #fff; border-color: #3a4280; }
+  .crash { background: #2a1416; border: 1px solid #5a2a2e; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .crash .t { color: #ffb4a8; font-size: 18px; font-weight: 700; }
+  .fix { background: var(--mc); color: #0b1a05; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 15px; font-family: inherit; }
+  .stage { display: flex; gap: 24px; align-items: flex-start; }
+  .modal { width: 520px; background: var(--card); border: 1px solid #5a2a2e; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px #000a; }
+  .modal .t { font-family: Rajdhani; font-size: 24px; font-weight: 700; color: #fff; }
+  .cause { background: #1a1020; border: 1px solid #3a2440; border-radius: 10px; padding: 10px 12px; font-size: 15px; }
+  .drawer { position: absolute; left: 0; right: 0; bottom: 0; height: 250px; background: #090b14; border-top: 1px solid var(--line); display: flex; flex-direction: column; padding: 10px 16px; gap: 8px; }
+  .toast { position: absolute; right: 18px; top: 18px; width: 360px; background: #2a1416; border: 1px solid #5a2a2e; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="switch">
+  <span class="t">Minecraft · Log und Absturz-Hilfe</span>
+  <button class="on" onclick="show(1,this)">Variante 1 · Eigenes Log-Fenster</button>
+  <button onclick="show(2,this)">Variante 2 · Log-Tab in der Instanz</button>
+  <button onclick="show(3,this)">Variante 3 · Ausklappbare Leiste</button>
+</div>
+<template id="side">
+  <div class="side">
+    <div class="logo">MULTI LINK</div>
+    <div class="nav">⌂ Dashboard</div><div class="nav">▤ Statistiken</div><div class="nav">◉ Freunde</div><div class="nav">▦ News</div>
+    <div class="cap">SPIELE</div>
+    <div class="nav"><span class="dot" style="background:#5aa9ff"></span>Destiny 2</div>
+    <div class="nav"><span class="dot" style="background:#9fd04a"></span>World of Tanks</div>
+    <div class="nav"><span class="dot" style="background:#f39237"></span>War Thunder</div>
+    <div class="nav"><span class="dot" style="background:#d44"></span>Apex Legends</div>
+    <div class="nav act"><span class="dot" style="background:#6fbf3f"></span>Minecraft</div>
+    <div class="nav"><span class="dot" style="background:#ccc"></span>Rainbow Six Siege</div>
+  </div>
+  <div class="sub">
+    <div class="g">Minecraft</div>
+    <div class="acc"><div class="head"></div><div><div class="n">Steve_42</div><div class="s">Microsoft · umschalten ▾</div></div></div>
+    <div class="nav act">▣ Instanzen</div>
+    <div class="nav">✦ Entdecken</div>
+    <div class="nav">⬢ Server</div>
+    <div class="nav">⚒ Werkzeuge</div>
+    <div class="nav">✎ Einstellungen</div>
+  </div>
+</template>
+
+<div class="variant on" id="v1">
+  <p class="desc">Eigenes Log-Fenster: beim Start öffnet sich ein kleines, frei verschiebbares Fenster mit dem Live-Log, während Multi Link in den Infobereich geht. Filter nach Stufe, Suche, Kopieren, Hochladen zu mclo.gs. Bei einem Absturz erscheint oben im Fenster die Ursache mit Ein-Klick-Lösung.</p>
+  <div class="stage">
+    <div class="lwin">
+      <div class="tbar"><span style="color:#6fbf3f">■</span> Better MC [Fabric] · Log<span class="sp"></span><span class="x">– ▢ ✕</span></div>
+      <div class="tools"><span class="chip on">Alle</span><span class="chip">Info</span><span class="chip">Warnungen 1</span><span class="chip on" style="color:#ff8a7a">Fehler 2</span><input class="inp" style="width:180px" placeholder="Suchen …"><span class="sp"></span><span class="chip">⧉ Kopieren</span><span class="chip">⇧ mclo.gs</span></div>
+      <div style="padding:0 12px 12px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0"><div class="crash"><div class="t">⚠ Minecraft ist abgestürzt</div><div>Ursache: <b style="color:#fff">„Create: Steam 'n' Rails“ braucht Create 6.0.4 oder neuer</b>, installiert ist 6.0.1.</div><div class="row"><button class="fix">⟳ Create auf 6.0.4 aktualisieren</button><button class="btn">Mod deaktivieren</button><span class="sp"></span><button class="btn">Log hochladen (mclo.gs)</button></div></div><div class="con">
+<div><span class="m">[18:42:01]</span> [main/<span class="i">INFO</span>]: Loading Minecraft 1.21.1 with Fabric Loader 0.16.9</div>
+<div><span class="m">[18:42:02]</span> [main/<span class="i">INFO</span>]: Loading 214 mods</div>
+<div><span class="m">[18:42:05]</span> [main/<span class="w">WARN</span>]: Mod 'xaerominimap' uses deprecated API</div>
+<div><span class="m">[18:42:09]</span> [main/<span class="e">ERROR</span>]: Incompatible mods found!</div>
+<div><span class="m">[18:42:09]</span> [main/<span class="e">ERROR</span>]: Mod 'Create: Steam 'n' Rails' requires mod 'create' 6.0.4 or later, but 6.0.1 is present</div>
+<div><span class="m">[18:42:09]</span> [main/<span class="i">INFO</span>]: Minecraft wurde beendet (Code -1)</div>
+</div></div>
+    </div>
+    <p class="desc" style="max-width:300px">Läuft das Spiel normal, steht oben statt der roten Box eine schmale grüne Zeile „● läuft seit 0:42 · 214 Mods“ mit „Beenden“-Knopf.</p>
+  </div>
+</div>
+
+<div class="variant" id="v2">
+  <p class="desc">Log-Tab in der Instanz: das Log steht im Tab „Log“ der Instanz-Ansicht (Variante 2). Bei einem Absturz holt Multi Link sich aus dem Infobereich zurück, öffnet die Instanz und zeigt ein Fenster mit Ursache und Lösung.</p>
+  <div class="win" data-side style="position:relative">
+    <div class="main">
+      <div class="detail">
+        <div class="dhero" style="background:linear-gradient(90deg,#1e3a1a,#1d3b5a);height:110px"><div class="icon" style="background:#6fbf3f;width:60px;height:60px"></div><div><div class="t" style="font-size:26px">Better MC [Fabric]</div><div class="row"><span class="badge b-fabric">Fabric</span><span class="badge">1.21.4</span><span class="hint" style="color:#ff8a7a">· abgestürzt vor 1 min</span></div></div><span class="sp"></span><button class="play">▶ Spielen</button></div>
+        <div class="tabs"><span>Mods (214)</span><span>Ressourcenpakete</span><span>Shader</span><span>Welten</span><span class="on">Log</span><span>Einstellungen</span></div>
+        <div style="padding:12px 20px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0"><div class="tools" style="padding:0"><span class="chip on">Alle</span><span class="chip">Warnungen 1</span><span class="chip">Fehler 2</span><span class="sp"></span><span class="chip">⧉ Kopieren</span><span class="chip">⇧ mclo.gs</span><span class="chip">Ältere Logs ▾</span></div><div class="con">
+<div><span class="m">[18:42:01]</span> [main/<span class="i">INFO</span>]: Loading Minecraft 1.21.1 with Fabric Loader 0.16.9</div>
+<div><span class="m">[18:42:02]</span> [main/<span class="i">INFO</span>]: Loading 214 mods</div>
+<div><span class="m">[18:42:05]</span> [main/<span class="w">WARN</span>]: Mod 'xaerominimap' uses deprecated API</div>
+<div><span class="m">[18:42:09]</span> [main/<span class="e">ERROR</span>]: Incompatible mods found!</div>
+<div><span class="m">[18:42:09]</span> [main/<span class="e">ERROR</span>]: Mod 'Create: Steam 'n' Rails' requires mod 'create' 6.0.4 or later, but 6.0.1 is present</div>
+<div><span class="m">[18:42:09]</span> [main/<span class="i">INFO</span>]: Minecraft wurde beendet (Code -1)</div>
+</div></div>
+      </div>
+    </div>
+    <div style="position:absolute;inset:0;background:#0008;display:grid;place-items:center">
+      <div class="modal"><div class="t">⚠ Minecraft ist abgestürzt</div><div class="cause">„Create: Steam 'n' Rails“ braucht <b style="color:#fff">Create 6.0.4</b> oder neuer. Installiert ist 6.0.1.</div><div class="hint">Erkannt aus dem Log. Weitere bekannte Ursachen: falsche Java-Version, zu wenig RAM, fehlende Abhängigkeit, doppelte Mods.</div><div class="row"><button class="fix">⟳ Create aktualisieren</button><button class="btn">Mod deaktivieren</button><span class="sp"></span><button class="btn">Log ansehen</button></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="variant" id="v3">
+  <p class="desc">Ausklappbare Leiste: das Log ist eine Leiste am unteren Rand von Multi Link, die man aufziehen kann. Ein Absturz erscheint als Benachrichtigung oben rechts (auch als Windows-Benachrichtigung, wenn Multi Link im Infobereich ist).</p>
+  <div class="win" data-side style="position:relative">
+    <div class="main">
+      <div class="row"><h1>Instanzen</h1></div>
+      <div class="hint">… Instanz-Ansicht wie gewählt …</div>
+    </div>
+    <div class="toast"><div style="color:#ffb4a8;font-weight:700">⚠ Better MC ist abgestürzt</div><div style="font-size:14px">Create 6.0.4 oder neuer fehlt.</div><div class="row"><button class="fix" style="padding:5px 12px;font-size:14px">⟳ Beheben</button><button class="btn">Log</button></div></div>
+    <div class="drawer" style="left:390px"><div class="row"><span style="color:#fff">▼ Log · Better MC [Fabric]</span><span class="sp"></span><span class="chip">Fehler 2</span><span class="chip">⧉ Kopieren</span><span class="chip">⇧ mclo.gs</span></div><div class="con">
+<div><span class="m">[18:42:01]</span> [main/<span class="i">INFO</span>]: Loading Minecraft 1.21.1 with Fabric Loader 0.16.9</div>
+<div><span class="m">[18:42:02]</span> [main/<span class="i">INFO</span>]: Loading 214 mods</div>
+<div><span class="m">[18:42:05]</span> [main/<span class="w">WARN</span>]: Mod 'xaerominimap' uses deprecated API</div>
+<div><span class="m">[18:42:09]</span> [main/<span class="e">ERROR</span>]: Incompatible mods found!</div>
+<div><span class="m">[18:42:09]</span> [main/<span class="e">ERROR</span>]: Mod 'Create: Steam 'n' Rails' requires mod 'create' 6.0.4 or later, but 6.0.1 is present</div>
+<div><span class="m">[18:42:09]</span> [main/<span class="i">INFO</span>]: Minecraft wurde beendet (Code -1)</div>
+</div></div>
+  </div>
+</div>
+
+<script>
+  const side = document.getElementById('side').innerHTML;
+  document.querySelectorAll('[data-side]').forEach(w => w.insertAdjacentHTML('afterbegin', side));
+  function show(n, b) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === 'v' + n));
+    document.querySelectorAll('.switch button').forEach(x => x.classList.toggle('on', x === b));
+  }
+</script>
+</body>
+</html>

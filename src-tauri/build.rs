@@ -1,7 +1,7 @@
-/// Bungie-Zugangsdaten werden beim Bauen eingesetzt – nie im Quellcode gespeichert.
+/// Bungie- und Microsoft-Zugangsdaten werden beim Bauen eingesetzt – nie im Quellcode gespeichert.
 /// Quelle: Umgebungsvariablen (GitHub Actions) oder die lokale Datei `.env` im Projektordner.
 fn main() {
-    const KEYS: [&str; 3] = ["BUNGIE_API_KEY", "BUNGIE_CLIENT_ID", "BUNGIE_CLIENT_SECRET"];
+    const KEYS: [&str; 4] = ["BUNGIE_API_KEY", "BUNGIE_CLIENT_ID", "BUNGIE_CLIENT_SECRET", "MC_CLIENT_ID"];
     println!("cargo:rerun-if-changed=../.env");
     for k in KEYS {
         println!("cargo:rerun-if-env-changed={k}");

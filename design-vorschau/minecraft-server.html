@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Minecraft: Server</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #d8dcf0; padding: 24px; font-size: 15px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch .t { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; } .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 1000px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  :root { --bg:#0b0d17; --side:#0e1120; --card:#121630; --card2:#161b3a; --line:#222850; --muted:#9aa0c8; --accent:#22d3ee; --action:#ff5a36; --ok:#22c55e; --mc:#6fbf3f; }
+  .win { width: 1280px; height: 740px; display: flex; overflow: hidden; background: var(--bg); border-radius: 12px; border: 1px solid #1e2240; }
+  .side { width: 200px; flex: none; background: var(--side); border-right: 1px solid #1a1e38; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .logo { font-family: Rajdhani; font-weight: 700; font-size: 20px; color: var(--accent); letter-spacing: 2px; padding: 0 8px 14px; }
+  .nav { padding: 7px 10px; border-radius: 8px; color: var(--muted); font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .nav.act { background: #14213a; color: #fff; box-shadow: inset 3px 0 var(--mc); }
+  .nav .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .cap { font-size: 11px; letter-spacing: 1.5px; color: #5d6390; padding: 12px 10px 4px; }
+  .sub { width: 190px; flex: none; background: #0c0f1d; border-right: 1px solid #1a1e38; padding: 18px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .sub .g { font-family: Rajdhani; font-weight: 700; font-size: 20px; color: #fff; padding: 0 8px 10px; }
+  .acc { display: flex; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin: 0 4px 12px; }
+  .head { width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(135deg,#8b5a2b 0 50%,#c08a55 50%); image-rendering: pixelated; flex: none; }
+  .acc .n { font-size: 15px; color: #fff; } .acc .s { font-size: 12px; color: var(--muted); }
+  .main { flex: 1; padding: 22px 26px; overflow: hidden; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-family: Rajdhani; font-weight: 700; font-size: 30px; color: #fff; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .sp { flex: 1; }
+  .btn { background: var(--card2); border: 1px solid var(--line); color: #d8dcf0; padding: 7px 14px; border-radius: 8px; font-size: 14px; font-family: inherit; }
+  .play { background: var(--mc); color: #0b1a05; font-weight: 700; border: none; padding: 9px 20px; border-radius: 8px; font-size: 16px; font-family: inherit; letter-spacing: .5px; }
+  .inp { background: var(--card); border: 1px solid var(--line); color: #d8dcf0; padding: 7px 12px; border-radius: 8px; font-size: 14px; width: 240px; font-family: inherit; }
+  .badge { font-size: 11px; padding: 2px 7px; border-radius: 5px; background: #1c2350; color: #b9c0ef; letter-spacing: .5px; }
+  .b-fabric { background: #2b2414; color: #dbc28c; } .b-neo { background: #2d1a12; color: #f0a37a; } .b-forge { background: #1d2230; color: #9fb3d8; } .b-van { background: #15281a; color: #8fd59a; }
+  .icon { border-radius: 10px; flex: none; image-rendering: pixelated; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  /* A: Kachelraster */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .tile .art { height: 96px; position: relative; }
+  .tile .art .icon { position: absolute; left: 14px; bottom: -22px; width: 52px; height: 52px; border: 3px solid var(--card); }
+  .tile .body { padding: 28px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .tile .t { font-size: 18px; color: #fff; font-weight: 600; }
+  .tile .foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .tile.new { border-style: dashed; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; min-height: 230px; }
+  .running { border-color: var(--mc); }
+
+  /* B: Liste + Detail */
+  .split { display: flex; gap: 16px; flex: 1; min-height: 0; }
+  .list { width: 360px; display: flex; flex-direction: column; gap: 6px; }
+  .li { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; }
+  .li.sel { background: var(--card); border-color: var(--line); box-shadow: inset 3px 0 var(--mc); }
+  .li .icon { width: 38px; height: 38px; }
+  .li .t { color: #fff; font-size: 16px; }
+  .detail { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+  .dhero { height: 150px; padding: 20px; display: flex; align-items: flex-end; gap: 16px; }
+  .dhero .icon { width: 76px; height: 76px; border: 3px solid #0008; }
+  .dhero .t { font-family: Rajdhani; font-size: 30px; font-weight: 700; color: #fff; }
+  .tabs { display: flex; gap: 18px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  .tabs span { padding: 10px 0; color: var(--muted); } .tabs span.on { color: #fff; box-shadow: inset 0 -2px var(--mc); }
+  .mods { padding: 10px 20px; display: flex; flex-direction: column; gap: 4px; }
+  .mod { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  .mod .icon { width: 30px; height: 30px; border-radius: 6px; }
+  .tg { width: 34px; height: 18px; border-radius: 9px; background: var(--mc); position: relative; }
+  .tg::after { content: ""; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+  .tg.off { background: #333a66; } .tg.off::after { right: auto; left: 2px; }
+
+  /* C: Hero */
+  .hero { height: 260px; border-radius: 14px; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 24px; gap: 18px; border: 1px solid var(--line); }
+  .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0b0d17ee 0, #0b0d1799 45%, transparent 75%); }
+  .hero > * { position: relative; }
+  .hero .icon { width: 88px; height: 88px; border: 3px solid #0008; }
+  .hero .t { font-family: Rajdhani; font-size: 38px; font-weight: 700; color: #fff; line-height: 1; }
+  .strip { display: flex; gap: 12px; }
+  .mini { width: 170px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .mini .icon { width: 44px; height: 44px; }
+  .mini .t { color: #fff; font-size: 16px; }
+  .cols { display: flex; gap: 14px; }
+  .box { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .box .h3 { font-family: Rajdhani; font-size: 17px; color: #fff; margin-bottom: 8px; }
+  .kv { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .con { background: #070910; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-family: "JetBrains Mono", monospace; font-size: 12.5px; line-height: 1.6; color: #b9c0ef; overflow: hidden; flex: 1; }
+  .con .i { color: #8fd59a; } .con .w { color: #e8c36a; } .con .p { color: #7dd3fc; }
+  .cin { display: flex; gap: 8px; }
+  .cin .inp { flex: 1; width: auto; font-family: "JetBrains Mono", monospace; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; flex: 1; }
+  .stat .k { font-size: 11px; letter-spacing: 1.5px; color: #7d84b4; }
+  .stat .v { font-family: "JetBrains Mono", monospace; font-size: 22px; color: #fff; margin-top: 2px; }
+  .bar { height: 6px; border-radius: 3px; background: #1c2350; margin-top: 8px; overflow: hidden; }
+  .bar b { display: block; height: 100%; background: var(--mc); }
+  .on-dot { color: #5ee08c; } .off-dot { color: #7d84b4; }
+  .stop { background: #3a1a14; color: #ff9b85; border: 1px solid #5a2a20; padding: 9px 18px; border-radius: 8px; font-size: 15px; font-family: inherit; font-weight: 700; }
+  .addr { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .pl { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+  .pl .head { width: 26px; height: 26px; }
+  .tiny { font-size: 12px; padding: 4px 9px; border-radius: 6px; background: var(--card2); border: 1px solid var(--line); color: #d8dcf0; }
+  .srv { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .srv.sel { border-color: var(--mc); }
+  .wgrid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
+  .w { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .w .h3 { font-family: Rajdhani; font-size: 17px; color: #fff; margin-bottom: 8px; font-weight: 700; }
+
+  .pform { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .auto { display: flex; align-items: center; gap: 12px; background: #13201a; border: 1px solid #2a4a2e; border-radius: 10px; padding: 10px 14px; }
+  .h3x { font-family: Rajdhani; font-size: 17px; font-weight: 700; color: #fff; }
+  .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  .prow { display: flex; flex-direction: column; gap: 2px; }
+  .pl2 { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 15px; color: #e6e9fb; min-height: 38px; }
+  .pk { font-family: "JetBrains Mono", monospace; font-size: 12px; color: #8b92c4; padding-left: 4px; }
+  .tg2 { width: 46px; height: 24px; border-radius: 6px; background: #3a1a20; display: inline-flex; align-items: center; padding: 2px; }
+  .tg2 b { width: 20px; height: 20px; border-radius: 4px; background: #e2546a; color: #fff; font-size: 12px; display: grid; place-items: center; }
+  .tg2.on { background: #16331f; justify-content: flex-end; } .tg2.on b { background: var(--mc); color: #0b1a05; }
+  .num { display: inline-flex; align-items: center; background: #0c0f1d; border: 1px solid var(--line); border-radius: 6px; font-family: "JetBrains Mono", monospace; font-size: 13px; }
+  .num span { padding: 4px 10px; color: var(--muted); } .num b { padding: 4px 12px; color: #fff; min-width: 60px; text-align: right; font-weight: 500; }
+  .sel2 { background: #0c0f1d; border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; font-size: 14px; color: #fff; min-width: 170px; }
+  .txt { background: #0c0f1d; border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; font-size: 13px; color: #9aa0c8; min-width: 170px; font-family: "JetBrains Mono", monospace; }
+</style>
+</head>
+<body>
+<div class="switch">
+  <span class="t">Minecraft · Server</span>
+  <button class="on" onclick="show(1,this)">Variante 1 · Liste + Tabs</button>
+  <button onclick="show(4,this)">Variante 1 · Einstellungen ★</button>
+  <button onclick="show(2,this)">Variante 2 · Konsole im Mittelpunkt</button>
+  <button onclick="show(3,this)">Variante 3 · Dashboard-Kacheln</button>
+</div>
+<template id="side">
+  <div class="side">
+    <div class="logo">MULTI LINK</div>
+    <div class="nav">⌂ Dashboard</div><div class="nav">▤ Statistiken</div><div class="nav">◉ Freunde</div><div class="nav">▦ News</div>
+    <div class="cap">SPIELE</div>
+    <div class="nav"><span class="dot" style="background:#5aa9ff"></span>Destiny 2</div>
+    <div class="nav"><span class="dot" style="background:#9fd04a"></span>World of Tanks</div>
+    <div class="nav"><span class="dot" style="background:#f39237"></span>War Thunder</div>
+    <div class="nav"><span class="dot" style="background:#d44"></span>Apex Legends</div>
+    <div class="nav act"><span class="dot" style="background:#6fbf3f"></span>Minecraft</div>
+    <div class="nav"><span class="dot" style="background:#ccc"></span>Rainbow Six Siege</div>
+  </div>
+  <div class="sub">
+    <div class="g">Minecraft</div>
+    <div class="acc"><div class="head"></div><div><div class="n">Steve_42</div><div class="s">Microsoft · umschalten ▾</div></div></div>
+    <div class="nav">▣ Instanzen</div>
+    <div class="nav">✦ Entdecken</div>
+    <div class="nav act">⬢ Server</div>
+    <div class="nav">⚒ Werkzeuge</div>
+    <div class="nav">✎ Einstellungen</div>
+  </div>
+</template>
+
+<div class="variant on" id="v1">
+  <p class="desc">Liste + Tabs (passend zu den Instanzen): links deine Server, rechts der gewählte mit Kopfzeile (Status, Adresse für LAN und Internet, Stoppen) und Tabs für Konsole, Spieler, Einstellungen, Welten, Backups und Mods.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="split"><div class="list" style="width:240px">
+          <div class="li sel"><div class="icon" style="background:#d9783e"></div><div><div class="t">ATM10-Server</div><div class="hint"><span class="on-dot">●</span> online · 2/8</div></div></div>
+          <div class="li"><div class="icon" style="background:#6fbf3f"></div><div><div class="t">Fabric-Kumpels</div><div class="hint"><span class="off-dot">●</span> gestoppt</div></div></div>
+          <button class="btn" style="margin-top:6px">＋ Neuer Server</button>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:0">
+          <div class="row"><div class="icon" style="width:52px;height:52px;background:#d9783e"></div><div><h1 style="font-size:26px">ATM10-Server</h1><div class="hint"><span class="on-dot">●</span> online seit 1:08 · NeoForge 1.21.1 · All the Mods 10</div></div><span class="sp"></span><div class="addr"><span class="hint">LAN</span><span class="mono" style="color:#fff">192.168.0.24:25565</span><span class="hint">· Internet</span><span class="mono" style="color:#fff">84.12.x.x</span><span class="badge b-van">UPnP ✓</span><span class="tiny">Kopieren</span></div><button class="stop">■ Stoppen</button></div>
+          <div class="row"><div class="stat"><div class="k">SPIELER</div><div class="v">2 / 8</div></div><div class="stat"><div class="k">TPS</div><div class="v">19.6</div></div><div class="stat"><div class="k">RAM</div><div class="v">6,1 / 10 GB</div><div class="bar"><b style="width:61%"></b></div></div><div class="stat"><div class="k">CPU</div><div class="v">34 %</div><div class="bar"><b style="width:34%"></b></div></div></div>
+          <div class="tabs" style="padding:0"><span class="on">Konsole</span><span>Spieler (2)</span><span>Einstellungen</span><span>Welten</span><span>Backups</span><span>Mods (448)</span></div>
+          <div class="con">
+<div>[18:42:01] [Server thread/<span class="i">INFO</span>]: Starting minecraft server version 1.21.1</div>
+<div>[18:42:03] [Server thread/<span class="i">INFO</span>]: Loading 448 mods (NeoForge 21.1.77)</div>
+<div>[18:42:31] [Server thread/<span class="w">WARN</span>]: Can't keep up! Is the server overloaded? Running 2140ms behind</div>
+<div>[18:42:40] [Server thread/<span class="i">INFO</span>]: Done (38.912s)! For help, type "help"</div>
+<div>[18:44:12] [Server thread/<span class="i">INFO</span>]: <span class="p">Steve_42</span> joined the game</div>
+<div>[18:46:55] [Server thread/<span class="i">INFO</span>]: <span class="p">Alex_Builds</span> joined the game</div>
+<div>[18:47:02] [Server thread/<span class="i">INFO</span>]: &lt;Alex_Builds&gt; hi :)</div>
+<div>[18:50:00] [Multi Link/<span class="i">INFO</span>]: Backup erstellt: 2026-12-08_18-50.zip (1,2 GB)</div>
+</div>
+<div class="cin"><input class="inp" placeholder="Befehl eingeben, z. B. /time set day"><button class="btn">Senden</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="variant" id="v4">
+  <p class="desc">Variante 1, Tab „Einstellungen“ pro Server: oben der Auto-Start. Darunter server.properties als Formular in zwei Spalten, jede Zeile mit Schalter, Zahlenfeld oder Auswahl. Klein darunter steht der echte Eintrag in der Datei. Unten Java-Version und RAM.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="split"><div class="list" style="width:240px">
+          <div class="li sel"><div class="icon" style="background:#d9783e"></div><div><div class="t">ATM10-Server</div><div class="hint"><span class="on-dot">●</span> online · 2/8</div></div></div>
+          <div class="li"><div class="icon" style="background:#6fbf3f"></div><div><div class="t">Fabric-Kumpels</div><div class="hint"><span class="off-dot">●</span> gestoppt</div></div></div>
+          <button class="btn" style="margin-top:6px">＋ Neuer Server</button>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:0">
+          <div class="row"><div class="icon" style="width:52px;height:52px;background:#d9783e"></div><div><h1 style="font-size:26px">ATM10-Server</h1><div class="hint"><span class="on-dot">●</span> online seit 1:08 · NeoForge 1.21.1 · All the Mods 10</div></div><span class="sp"></span><div class="addr"><span class="hint">LAN</span><span class="mono" style="color:#fff">192.168.0.24:25565</span><span class="hint">· Internet</span><span class="mono" style="color:#fff">84.12.x.x</span><span class="badge b-van">UPnP ✓</span><span class="tiny">Kopieren</span></div><button class="stop">■ Stoppen</button></div>
+          <div class="row"><div class="stat"><div class="k">SPIELER</div><div class="v">2 / 8</div></div><div class="stat"><div class="k">TPS</div><div class="v">19.6</div></div><div class="stat"><div class="k">RAM</div><div class="v">6,1 / 10 GB</div><div class="bar"><b style="width:61%"></b></div></div><div class="stat"><div class="k">CPU</div><div class="v">34 %</div><div class="bar"><b style="width:34%"></b></div></div></div>
+          <div class="tabs" style="padding:0"><span>Konsole</span><span>Spieler (2)</span><span class="on">Einstellungen</span><span>Welten</span><span>Backups</span><span>Mods (448)</span></div>
+          <div class="pform">
+<div class="auto"><div><div style="color:#fff;font-size:16px">Automatisch starten, wenn ein Spieler beitritt</div><div class="hint">Multi Link lauscht auf dem Port, solange der Server aus ist, und startet ihn beim ersten Verbindungsversuch. Leerer Server stoppt nach 10 min.</div></div><span class="sp"></span><span class="tg2 on"><b>✓</b></span></div>
+<div class="h3x">server.properties</div>
+<div class="pgrid">
+<div class="prow"><div class="pl2"><span>Max. Spieler</span><span class="sp"></span><span class="num"><span>−</span><b>8</b><span>＋</span></span></div><div class="pk">max-players=8</div></div><div class="prow"><div class="pl2"><span>Spielmodus</span><span class="sp"></span><span class="sel2">Überleben ▾</span></div><div class="pk">gamemode=survival</div></div>
+<div class="prow"><div class="pl2"><span>Schwierigkeit</span><span class="sp"></span><span class="sel2">Normal ▾</span></div><div class="pk">difficulty=normal</div></div><div class="prow"><div class="pl2"><span>Whitelist</span><span class="sp"></span><span class="tg2 "><b>✕</b></span></div><div class="pk">white-list=false</div></div>
+<div class="prow"><div class="pl2"><span>PvP</span><span class="sp"></span><span class="tg2 on"><b>✓</b></span></div><div class="pk">pvp=true</div></div><div class="prow"><div class="pl2"><span>Fliegen erlauben</span><span class="sp"></span><span class="tg2 on"><b>✓</b></span></div><div class="pk">allow-flight=true</div></div>
+<div class="prow"><div class="pl2"><span>Spielmodus erzwingen</span><span class="sp"></span><span class="tg2 "><b>✕</b></span></div><div class="pk">force-gamemode=false</div></div><div class="prow"><div class="pl2"><span>Spawn-Schutz</span><span class="sp"></span><span class="num"><span>−</span><b>0</b><span>＋</span></span></div><div class="pk">spawn-protection=0</div></div>
+<div class="prow"><div class="pl2"><span>Sichtweite</span><span class="sp"></span><span class="num"><span>−</span><b>10</b><span>＋</span></span></div><div class="pk">view-distance=10</div></div><div class="prow"><div class="pl2"><span>Simulationsweite</span><span class="sp"></span><span class="num"><span>−</span><b>8</b><span>＋</span></span></div><div class="pk">simulation-distance=8</div></div>
+<div class="prow"><div class="pl2"><span>Hardcore</span><span class="sp"></span><span class="tg2 "><b>✕</b></span></div><div class="pk">hardcore=false</div></div><div class="prow"><div class="pl2"><span>Command-Blöcke</span><span class="sp"></span><span class="tg2 on"><b>✓</b></span></div><div class="pk">enable-command-block=true</div></div>
+<div class="prow"><div class="pl2"><span>Seed</span><span class="sp"></span><span class="txt">leer = zufällig</span></div><div class="pk">level-seed=</div></div><div class="prow"><div class="pl2"><span>Port</span><span class="sp"></span><span class="num"><span>−</span><b>25565</b><span>＋</span></span></div><div class="pk">server-port=25565</div></div>
+</div>
+<div class="prow"><div class="pl2"><span>Server-Beschreibung (MOTD)</span><span class="sp"></span><span class="txt" style="width:420px">§aATM10 mit den Kumpels</span></div><div class="pk">motd=§aATM10 mit den Kumpels</div></div>
+<div class="pgrid">
+<div class="prow"><div class="pl2"><span>Java-Version</span><span class="sp"></span><span class="sel2">Java 21 (automatisch) ▾</span></div><div class="pk">Umgebung</div></div><div class="prow"><div class="pl2"><span>Arbeitsspeicher</span><span class="sp"></span><span class="num"><span>−</span><b>10 GB</b><span>＋</span></span></div><div class="pk">-Xmx10G</div></div>
+</div>
+<div class="row"><span class="sp"></span><span class="hint">Änderungen gelten nach Neustart des Servers</span><button class="play">Speichern</button></div>
+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="variant" id="v2">
+  <p class="desc">Konsole im Mittelpunkt: große Live-Konsole in der Mitte, rechts daneben Spieler mit Schnellaktionen und Leistung. Einstellungen, Welten, Backups und Mods über Knöpfe oben. Server wechseln über ein Auswahlfeld.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="row"><div class="icon" style="width:52px;height:52px;background:#d9783e"></div><div><h1 style="font-size:26px">ATM10-Server ▾</h1><div class="hint"><span class="on-dot">●</span> online seit 1:08 · NeoForge 1.21.1 · All the Mods 10</div></div><span class="sp"></span><div class="addr"><span class="hint">LAN</span><span class="mono" style="color:#fff">192.168.0.24:25565</span><span class="hint">· Internet</span><span class="mono" style="color:#fff">84.12.x.x</span><span class="badge b-van">UPnP ✓</span><span class="tiny">Kopieren</span></div><button class="stop">■ Stoppen</button></div>
+      <div class="row"><button class="btn">⚙ Einstellungen</button><button class="btn">🌍 Welten</button><button class="btn">⟲ Backups</button><button class="btn">🧩 Mods</button><button class="btn">📁 Ordner</button><span class="sp"></span><button class="btn">＋ Neuer Server</button></div>
+      <div class="split">
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0"><div class="con">
+<div>[18:42:01] [Server thread/<span class="i">INFO</span>]: Starting minecraft server version 1.21.1</div>
+<div>[18:42:03] [Server thread/<span class="i">INFO</span>]: Loading 448 mods (NeoForge 21.1.77)</div>
+<div>[18:42:31] [Server thread/<span class="w">WARN</span>]: Can't keep up! Is the server overloaded? Running 2140ms behind</div>
+<div>[18:42:40] [Server thread/<span class="i">INFO</span>]: Done (38.912s)! For help, type "help"</div>
+<div>[18:44:12] [Server thread/<span class="i">INFO</span>]: <span class="p">Steve_42</span> joined the game</div>
+<div>[18:46:55] [Server thread/<span class="i">INFO</span>]: <span class="p">Alex_Builds</span> joined the game</div>
+<div>[18:47:02] [Server thread/<span class="i">INFO</span>]: &lt;Alex_Builds&gt; hi :)</div>
+<div>[18:50:00] [Multi Link/<span class="i">INFO</span>]: Backup erstellt: 2026-12-08_18-50.zip (1,2 GB)</div>
+</div>
+<div class="cin"><input class="inp" placeholder="Befehl eingeben, z. B. /time set day"><button class="btn">Senden</button></div></div>
+        <div style="width:300px;display:flex;flex-direction:column;gap:12px">
+          <div class="w"><div class="h3">Spieler 2 / 8</div><div class="pl"><div class="head"></div><div><div style="color:#fff">Steve_42</div><div class="hint">seit 0:38 · OP</div></div><span class="sp"></span><span class="tiny">OP</span><span class="tiny">Kick</span><span class="tiny">Bann</span></div>
+<div class="pl"><div class="head" style="background:linear-gradient(135deg,#d8a070 0 50%,#6b3b20 50%)"></div><div><div style="color:#fff">Alex_Builds</div><div class="hint">seit 0:35</div></div><span class="sp"></span><span class="tiny">OP</span><span class="tiny">Kick</span><span class="tiny">Bann</span></div><div class="row" style="margin-top:8px"><span class="tiny">Whitelist (5)</span><span class="tiny">Gebannt (1)</span></div></div>
+          <div class="w"><div class="h3">Leistung</div><div class="kv"><span>TPS</span><span class="mono">19.6</span></div><div class="kv"><span>RAM</span><span class="mono">6,1 / 10 GB</span></div><div class="kv"><span>CPU</span><span class="mono">34 %</span></div><div class="kv"><span>Letztes Backup</span><span>vor 2 min</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="variant" id="v3">
+  <p class="desc">Dashboard-Kacheln: oben alle Server als Karten mit Start/Stopp. Darunter für den gewählten Server Kacheln: Spieler, Leistung, Erreichbarkeit, Backups, Einstellungen-Schnellzugriff. Die Konsole öffnet sich als ausklappbare Leiste unten.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="row"><h1>Server</h1><span class="sp"></span><button class="btn">＋ Neuer Server</button><button class="btn">⇩ Aus Modpack</button></div>
+      <div class="row" style="align-items:stretch">
+        <div class="srv sel" style="flex:1"><div class="row"><div class="icon" style="width:40px;height:40px;background:#d9783e"></div><div><div style="color:#fff;font-size:17px">ATM10-Server</div><div class="hint"><span class="on-dot">●</span> online · 2/8 · NeoForge 1.21.1</div></div><span class="sp"></span><button class="stop">■ Stoppen</button></div></div>
+        <div class="srv" style="flex:1"><div class="row"><div class="icon" style="width:40px;height:40px;background:#6fbf3f"></div><div><div style="color:#fff;font-size:17px">Fabric-Kumpels</div><div class="hint"><span class="off-dot">●</span> gestoppt · Fabric 1.21.4</div></div><span class="sp"></span><button class="play">▶ Starten</button></div></div>
+      </div>
+      <div class="wgrid">
+        <div class="w"><div class="h3">Spieler 2 / 8</div><div class="pl"><div class="head"></div><div><div style="color:#fff">Steve_42</div><div class="hint">seit 0:38 · OP</div></div><span class="sp"></span><span class="tiny">OP</span><span class="tiny">Kick</span><span class="tiny">Bann</span></div>
+<div class="pl"><div class="head" style="background:linear-gradient(135deg,#d8a070 0 50%,#6b3b20 50%)"></div><div><div style="color:#fff">Alex_Builds</div><div class="hint">seit 0:35</div></div><span class="sp"></span><span class="tiny">OP</span><span class="tiny">Kick</span><span class="tiny">Bann</span></div></div>
+        <div class="w"><div class="h3">Leistung</div><div class="kv"><span>TPS</span><span class="mono">19.6</span></div><div class="kv"><span>RAM</span><span class="mono">6,1 / 10 GB</span></div><div class="bar"><b style="width:61%"></b></div><div class="kv"><span>CPU</span><span class="mono">34 %</span></div></div>
+        <div class="w"><div class="h3">Erreichbarkeit</div><div class="kv"><span>LAN</span><span class="mono">192.168.0.24</span></div><div class="kv"><span>Internet</span><span class="mono">84.12.x.x</span></div><div class="kv"><span>Portfreigabe</span><span style="color:#8fd59a">UPnP aktiv</span></div></div>
+        <div class="w"><div class="h3">Backups</div><div class="kv"><span>Automatisch</span><span>alle 30 min</span></div><div class="kv"><span>Letztes</span><span>18:50 · 1,2 GB</span></div><div class="row" style="margin-top:8px"><span class="tiny">Jetzt sichern</span><span class="tiny">Wiederherstellen</span></div></div>
+        <div class="w"><div class="h3">Einstellungen</div><div class="kv"><span>Spielmodus</span><span>Survival</span></div><div class="kv"><span>Schwierigkeit</span><span>Normal</span></div><div class="kv"><span>RAM</span><span>10 GB</span></div></div>
+        <div class="w"><div class="h3">Welt</div><div class="kv"><span>Aktiv</span><span>world</span></div><div class="kv"><span>Größe</span><span>3,4 GB</span></div><div class="row" style="margin-top:8px"><span class="tiny">Wechseln</span><span class="tiny">Hochladen</span></div></div>
+      </div>
+      <div class="con" style="flex:none;max-height:64px">▲ Konsole · [18:47:02] &lt;Alex_Builds&gt; hi :)</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const side = document.getElementById('side').innerHTML;
+  document.querySelectorAll('[data-side]').forEach(w => w.insertAdjacentHTML('afterbegin', side));
+  function show(n, b) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === 'v' + n));
+    document.querySelectorAll('.switch button').forEach(x => x.classList.toggle('on', x === b));
+  }
+</script>
+</body>
+</html>

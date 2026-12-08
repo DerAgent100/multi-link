@@ -1,0 +1,72 @@
+<script lang="ts">
+  /** Minecraft-Einstellungen: Speicherort, Standard-RAM, Azure-App-ID, Verhalten beim Start */
+  import { api } from '../../lib/api';
+  import { t } from '../../lib/i18n/index.svelte';
+  import { app, saveSettings, toast } from '../../lib/stores.svelte';
+  import Toggle from '../../lib/components/Toggle.svelte';
+  import { mcapi } from '../../lib/minecraft/api';
+  import { mc, loadOverview } from '../../lib/minecraft/store.svelte';
+
+  const s = $derived(app.settings!);
+  let dir = $state(app.settings!.mc_dir);
+  let ram = $state(app.settings!.mc_ram_mb);
+  let clientId = $state(app.settings!.mc_client_id);
+
+  async function save() {
+    await saveSettings({ ...s, mc_dir: dir.trim(), mc_ram_mb: Number(ram), mc_client_id: clientId.trim() });
+    await loadOverview();
+    toast(t('saved'));
+  }
+  const GUIDE = 'https://github.com/DerAgent100/multi-link#microsoft-anmeldung-f%C3%BCr-minecraft';
+</script>
+
+<div class="wrap scroll">
+  <h1>{t('mcp.settings')}</h1>
+
+  <div class="card">
+    <h3>{t('mc.set_storage')}</h3>
+    <div class="set">
+      <div><div>{t('mc.set_dir')}</div><div class="hint">{t('mc.set_dir_hint')}</div><div class="hint mono">{mc.ov?.root}</div></div>
+      <div class="row-l"><input class="inp" bind:value={dir} placeholder={t('mc.default')} /><button class="btn2" onclick={() => mcapi.openFolder('')}>📁</button></div>
+    </div>
+    <div class="set">
+      <div><div>{t('mc.set_ram')}</div><div class="hint">{t('mc.set_ram_hint')}</div></div>
+      <div class="row-l"><input type="range" min="1024" max="16384" step="512" bind:value={ram} /><span class="num">{(ram / 1024).toFixed(1)} GB</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>{t('mc.set_login')}</h3>
+    <div class="set">
+      <div>
+        <div>{t('mc.set_client_id')}</div>
+        <div class="hint">{t('mc.set_client_id_hint')}</div>
+        <button class="link" onclick={() => api.openUrl(GUIDE)}>{t('mc.guide')} ↗</button>
+      </div>
+      <input class="inp" bind:value={clientId} placeholder="00000000-0000-0000-0000-000000000000" />
+    </div>
+    {#if mc.ov && !mc.ov.client_id_set}<p class="warnline">{t('mc.need_client_id')}</p>{/if}
+  </div>
+
+  <div class="card">
+    <h3>{t('mc.set_launch')}</h3>
+    <div class="set">
+      <div><div>{t('mc.set_hide')}</div><div class="hint">{t('mc.set_hide_hint')}</div></div>
+      <Toggle checked={s.mc_hide_on_launch} label={t('mc.set_hide')} onchange={(v) => saveSettings({ ...s, mc_hide_on_launch: v })} />
+    </div>
+  </div>
+
+  <div class="row-r"><button class="go" onclick={save}>{t('save')}</button></div>
+</div>
+
+<style>
+  .wrap { height: 100%; padding: 22px 26px; display: flex; flex-direction: column; gap: 16px; max-width: 980px; }
+  h1 { font-size: 32px; }
+  .row-l { display: flex; align-items: center; gap: 8px; }
+  .row-r { display: flex; justify-content: flex-end; }
+  .mono { font-family: var(--font-num); font-size: 13px; }
+  .link { color: var(--accent); font-size: 14px; padding: 0; margin-top: 4px; }
+  .warnline { color: #e8c36a; font-size: 14px; padding-top: 8px; }
+  .go { background: #6fbf3f; color: #0b1a05; font-weight: 700; border-radius: 8px; padding: 10px 22px; }
+  input[type='range'] { width: 220px; accent-color: #6fbf3f; }
+</style>

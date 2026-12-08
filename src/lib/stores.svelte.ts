@@ -1,4 +1,5 @@
 import { listen } from '@tauri-apps/api/event';
+import { mc } from './minecraft/store.svelte';
 import { api, type GameInfo, type Live, type SecretName, type Settings } from './api';
 import { lang } from './i18n/index.svelte';
 
@@ -58,6 +59,16 @@ export async function init() {
   await listen<Live>('game-status', async (e) => {
     app.live = e.payload;
     await refreshGames();
+  });
+  // Vom Backend geänderte Einstellungen übernehmen (z. B. neues Minecraft-Konto)
+  await listen<Settings>('settings-changed', (e) => {
+    app.settings = e.payload;
+  });
+  // Aus dem Minecraft-Log-Fenster: Instanz in Multi Link zeigen
+  await listen<{ id: string }>('mc-select', (e) => {
+    go('game', 'minecraft');
+    mc.selected = e.payload.id;
+    mc.page = 'instances';
   });
   // Spielzeit-Anzeige jede Minute auffrischen
   setInterval(refreshGames, 60_000);

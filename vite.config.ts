@@ -16,6 +16,7 @@ export default defineConfig({
         main: resolve(root, 'index.html'),
         overlay: resolve(root, 'overlay.html'),
         invpanel: resolve(root, 'invpanel.html'),
+        logwin: resolve(root, 'logwin.html'),
       },
     },
   },

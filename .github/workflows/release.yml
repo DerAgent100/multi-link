@@ -32,6 +32,8 @@ jobs:
           BUNGIE_API_KEY: ${{ secrets.BUNGIE_API_KEY }}
           BUNGIE_CLIENT_ID: ${{ secrets.BUNGIE_CLIENT_ID }}
           BUNGIE_CLIENT_SECRET: ${{ secrets.BUNGIE_CLIENT_SECRET }}
+          # Azure-App-ID für die Minecraft-Anmeldung (öffentlich, kein Geheimnis im engeren Sinn)
+          MC_CLIENT_ID: ${{ secrets.MC_CLIENT_ID }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: 'Multi Link ${{ github.ref_name }}'

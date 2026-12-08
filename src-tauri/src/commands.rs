@@ -67,6 +67,7 @@ fn game_list(state: &AppState) -> Vec<GameInfo> {
     let live = state.live();
     let now = db::now();
     let today = db::local_day_start(0);
+    let mc_instances = crate::minecraft::instances::list(&crate::minecraft::root(&settings)).len();
     state.with_db(|c| {
         let installed = db::installed_all(c);
         GAMES
@@ -77,8 +78,8 @@ fn game_list(state: &AppState) -> Vec<GameInfo> {
                     id: g.id.into(),
                     name: g.name.into(),
                     color: g.color.into(),
-                    installed: inst.is_some(),
-                    source: inst.map(|i| i.source.clone()),
+                    installed: inst.is_some() || (g.id == "minecraft" && mc_instances > 0),
+                    source: if g.id == "minecraft" { Some("Multi Link".into()) } else { inst.map(|i| i.source.clone()) },
                     launch_kind: inst.map(|i| {
                         if i.launch.starts_with("steam://") { "steam" }
                         else if i.launch.contains("://") { "url" }
@@ -110,6 +111,15 @@ pub fn scan_games(state: State<AppState>) -> Vec<GameInfo> {
 
 #[tauri::command]
 pub fn launch_game(app: AppHandle, state: State<AppState>, id: String) -> Res<()> {
+    if id == "minecraft" {
+        // zuletzt gespielte Instanz starten
+        let r = crate::minecraft::root(&state.settings());
+        let last = crate::minecraft::instances::list(&r).into_iter().next().ok_or("Noch keine Minecraft-Instanz angelegt")?;
+        tauri::async_runtime::spawn(async move {
+            let _ = crate::minecraft::launch::launch(app, last.id, String::new()).await;
+        });
+        return Ok(());
+    }
     let launch = state
         .with_db(|c| db::installed_all(c))
         .into_iter()
@@ -147,7 +157,7 @@ fn with_launch_options(launch: &str, opts: &str) -> String {
 }
 
 /// Startoptionen wie in einer Kommandozeile zerlegen ("..." hält Leerzeichen zusammen).
-fn split_args(s: &str) -> Vec<String> {
+pub fn split_args(s: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut cur = String::new();
     let (mut quoted, mut any) = (false, false);

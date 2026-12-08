@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Minecraft: Instanzen</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #d8dcf0; padding: 24px; font-size: 15px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch .t { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; } .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 1000px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  :root { --bg:#0b0d17; --side:#0e1120; --card:#121630; --card2:#161b3a; --line:#222850; --muted:#9aa0c8; --accent:#22d3ee; --action:#ff5a36; --ok:#22c55e; --mc:#6fbf3f; }
+  .win { width: 1280px; height: 740px; display: flex; overflow: hidden; background: var(--bg); border-radius: 12px; border: 1px solid #1e2240; }
+  .side { width: 200px; flex: none; background: var(--side); border-right: 1px solid #1a1e38; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .logo { font-family: Rajdhani; font-weight: 700; font-size: 20px; color: var(--accent); letter-spacing: 2px; padding: 0 8px 14px; }
+  .nav { padding: 7px 10px; border-radius: 8px; color: var(--muted); font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .nav.act { background: #14213a; color: #fff; box-shadow: inset 3px 0 var(--mc); }
+  .nav .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .cap { font-size: 11px; letter-spacing: 1.5px; color: #5d6390; padding: 12px 10px 4px; }
+  .sub { width: 190px; flex: none; background: #0c0f1d; border-right: 1px solid #1a1e38; padding: 18px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .sub .g { font-family: Rajdhani; font-weight: 700; font-size: 20px; color: #fff; padding: 0 8px 10px; }
+  .acc { display: flex; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin: 0 4px 12px; }
+  .head { width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(135deg,#8b5a2b 0 50%,#c08a55 50%); image-rendering: pixelated; flex: none; }
+  .acc .n { font-size: 15px; color: #fff; } .acc .s { font-size: 12px; color: var(--muted); }
+  .main { flex: 1; padding: 22px 26px; overflow: hidden; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-family: Rajdhani; font-weight: 700; font-size: 30px; color: #fff; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .sp { flex: 1; }
+  .btn { background: var(--card2); border: 1px solid var(--line); color: #d8dcf0; padding: 7px 14px; border-radius: 8px; font-size: 14px; font-family: inherit; }
+  .play { background: var(--mc); color: #0b1a05; font-weight: 700; border: none; padding: 9px 20px; border-radius: 8px; font-size: 16px; font-family: inherit; letter-spacing: .5px; }
+  .inp { background: var(--card); border: 1px solid var(--line); color: #d8dcf0; padding: 7px 12px; border-radius: 8px; font-size: 14px; width: 240px; font-family: inherit; }
+  .badge { font-size: 11px; padding: 2px 7px; border-radius: 5px; background: #1c2350; color: #b9c0ef; letter-spacing: .5px; }
+  .b-fabric { background: #2b2414; color: #dbc28c; } .b-neo { background: #2d1a12; color: #f0a37a; } .b-forge { background: #1d2230; color: #9fb3d8; } .b-van { background: #15281a; color: #8fd59a; }
+  .icon { border-radius: 10px; flex: none; image-rendering: pixelated; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  /* A: Kachelraster */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .tile .art { height: 96px; position: relative; }
+  .tile .art .icon { position: absolute; left: 14px; bottom: -22px; width: 52px; height: 52px; border: 3px solid var(--card); }
+  .tile .body { padding: 28px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .tile .t { font-size: 18px; color: #fff; font-weight: 600; }
+  .tile .foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .tile.new { border-style: dashed; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; min-height: 230px; }
+  .running { border-color: var(--mc); }
+
+  /* B: Liste + Detail */
+  .split { display: flex; gap: 16px; flex: 1; min-height: 0; }
+  .list { width: 360px; display: flex; flex-direction: column; gap: 6px; }
+  .li { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; }
+  .li.sel { background: var(--card); border-color: var(--line); box-shadow: inset 3px 0 var(--mc); }
+  .li .icon { width: 38px; height: 38px; }
+  .li .t { color: #fff; font-size: 16px; }
+  .detail { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+  .dhero { height: 150px; padding: 20px; display: flex; align-items: flex-end; gap: 16px; }
+  .dhero .icon { width: 76px; height: 76px; border: 3px solid #0008; }
+  .dhero .t { font-family: Rajdhani; font-size: 30px; font-weight: 700; color: #fff; }
+  .tabs { display: flex; gap: 18px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  .tabs span { padding: 10px 0; color: var(--muted); } .tabs span.on { color: #fff; box-shadow: inset 0 -2px var(--mc); }
+  .mods { padding: 10px 20px; display: flex; flex-direction: column; gap: 4px; }
+  .mod { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  .mod .icon { width: 30px; height: 30px; border-radius: 6px; }
+  .tg { width: 34px; height: 18px; border-radius: 9px; background: var(--mc); position: relative; }
+  .tg::after { content: ""; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+  .tg.off { background: #333a66; } .tg.off::after { right: auto; left: 2px; }
+
+  /* C: Hero */
+  .hero { height: 260px; border-radius: 14px; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 24px; gap: 18px; border: 1px solid var(--line); }
+  .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0b0d17ee 0, #0b0d1799 45%, transparent 75%); }
+  .hero > * { position: relative; }
+  .hero .icon { width: 88px; height: 88px; border: 3px solid #0008; }
+  .hero .t { font-family: Rajdhani; font-size: 38px; font-weight: 700; color: #fff; line-height: 1; }
+  .strip { display: flex; gap: 12px; }
+  .mini { width: 170px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .mini .icon { width: 44px; height: 44px; }
+  .mini .t { color: #fff; font-size: 16px; }
+  .cols { display: flex; gap: 14px; }
+  .box { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .box .h3 { font-family: Rajdhani; font-size: 17px; color: #fff; margin-bottom: 8px; }
+  .kv { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="switch">
+  <span class="t">Minecraft · Instanzen</span>
+  <button class="on" onclick="show(1,this)">Variante 1 · Kachelraster</button>
+  <button onclick="show(2,this)">Variante 2 · Liste + Detail</button>
+  <button onclick="show(3,this)">Variante 3 · Zuletzt gespielt groß</button>
+</div>
+
+<template id="side">
+  <div class="side">
+    <div class="logo">MULTI LINK</div>
+    <div class="nav">⌂ Dashboard</div><div class="nav">▤ Statistiken</div><div class="nav">◉ Freunde</div><div class="nav">▦ News</div>
+    <div class="cap">SPIELE</div>
+    <div class="nav"><span class="dot" style="background:#5aa9ff"></span>Destiny 2</div>
+    <div class="nav"><span class="dot" style="background:#9fd04a"></span>World of Tanks</div>
+    <div class="nav"><span class="dot" style="background:#f39237"></span>War Thunder</div>
+    <div class="nav"><span class="dot" style="background:#d44"></span>Apex Legends</div>
+    <div class="nav act"><span class="dot" style="background:#6fbf3f"></span>Minecraft</div>
+    <div class="nav"><span class="dot" style="background:#ccc"></span>Rainbow Six Siege</div>
+  </div>
+  <div class="sub">
+    <div class="g">Minecraft</div>
+    <div class="acc"><div class="head"></div><div><div class="n">Steve_42</div><div class="s">Microsoft · umschalten ▾</div></div></div>
+    <div class="nav act">▣ Instanzen</div>
+    <div class="nav">✦ Entdecken</div>
+    <div class="nav">⬢ Server</div>
+    <div class="nav">⚒ Werkzeuge</div>
+    <div class="nav">✎ Einstellungen</div>
+  </div>
+</template>
+
+<!-- Variante 1 -->
+<div class="variant on" id="v1">
+  <p class="desc">Kachelraster: jede Instanz als Karte mit Bild, Version, Loader, Mod-Anzahl und Spielzeit. Großer grüner Spielen-Knopf pro Karte, laufende Instanz leuchtet. Klick auf die Karte öffnet die Details (Mods, Welten, Einstellungen).</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="row"><h1>Instanzen</h1><span class="sp"></span><input class="inp" placeholder="Instanz suchen …"><button class="btn">⇩ Importieren</button><button class="btn">＋ Neue Instanz</button></div>
+      <div class="grid">
+        <div class="tile running"><div class="art" style="background:linear-gradient(135deg,#3b6e2a,#1d3b5a)"><div class="icon" style="background:#6fbf3f"></div></div>
+          <div class="body"><div class="t">Better MC [Fabric]</div><div class="row"><span class="badge b-fabric">Fabric</span><span class="badge">1.21.4</span><span class="hint">· 214 Mods</span></div>
+          <div class="hint">Läuft seit 0:42 · 61 h gespielt</div><div class="foot"><button class="play" style="background:#2c3a22;color:#9fd47c">■ Beenden</button><span class="sp"></span><span class="hint">⋯</span></div></div></div>
+        <div class="tile"><div class="art" style="background:linear-gradient(135deg,#6a3a20,#2a1a40)"><div class="icon" style="background:#d9783e"></div></div>
+          <div class="body"><div class="t">All the Mods 10</div><div class="row"><span class="badge b-neo">NeoForge</span><span class="badge">1.21.1</span><span class="hint">· 448 Mods</span></div>
+          <div class="hint">Zuletzt gestern · 23 h</div><div class="foot"><button class="play">▶ Spielen</button><span class="sp"></span><span class="hint">⋯</span></div></div></div>
+        <div class="tile"><div class="art" style="background:linear-gradient(135deg,#25402a,#3d5c1e)"><div class="icon" style="background:#8fd59a"></div></div>
+          <div class="body"><div class="t">Vanilla Survival</div><div class="row"><span class="badge b-van">Vanilla</span><span class="badge">1.21.4</span></div>
+          <div class="hint">Zuletzt vor 3 Tagen · 112 h</div><div class="foot"><button class="play">▶ Spielen</button><span class="sp"></span><span class="hint">⋯</span></div></div></div>
+        <div class="tile"><div class="art" style="background:linear-gradient(135deg,#283048,#463070)"><div class="icon" style="background:#9fb3d8"></div></div>
+          <div class="body"><div class="t">Create: Above &amp; Beyond</div><div class="row"><span class="badge b-forge">Forge</span><span class="badge">1.16.5</span><span class="hint">· 190 Mods</span></div>
+          <div class="hint">Zuletzt vor 2 Wochen · 9 h</div><div class="foot"><button class="play">▶ Spielen</button><span class="sp"></span><span class="hint">⋯</span></div></div></div>
+        <div class="tile"><div class="art" style="background:linear-gradient(135deg,#3a2a50,#1f3d4d)"><div class="icon" style="background:#c4a5ff"></div></div>
+          <div class="body"><div class="t">Shader-Test</div><div class="row"><span class="badge b-fabric">Fabric</span><span class="badge">1.21.4</span><span class="hint">· 12 Mods</span></div>
+          <div class="hint">Noch nie gestartet</div><div class="foot"><button class="play">▶ Spielen</button><span class="sp"></span><span class="hint">⋯</span></div></div></div>
+        <div class="tile new">＋ Neue Instanz<br><span class="hint">oder Modpack installieren</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Variante 2 -->
+<div class="variant" id="v2">
+  <p class="desc">Liste + Detail (ähnlich Prism/Modrinth App): links kompakte Liste aller Instanzen, rechts die gewählte Instanz mit Bild, Spielen-Knopf und Tabs für Mods, Ressourcenpakete, Shader, Welten, Log und Einstellungen. Mods direkt an- und ausschaltbar.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="row"><h1>Instanzen</h1><span class="sp"></span><button class="btn">⇩ Importieren</button><button class="btn">＋ Neue Instanz</button></div>
+      <div class="split">
+        <div class="list">
+          <input class="inp" style="width:100%" placeholder="Suchen …">
+          <div class="li sel"><div class="icon" style="background:#d9783e"></div><div><div class="t">All the Mods 10</div><div class="hint">NeoForge 1.21.1 · 448 Mods</div></div></div>
+          <div class="li"><div class="icon" style="background:#6fbf3f"></div><div><div class="t">Better MC [Fabric]</div><div class="hint" style="color:#9fd47c">● läuft · 0:42</div></div></div>
+          <div class="li"><div class="icon" style="background:#8fd59a"></div><div><div class="t">Vanilla Survival</div><div class="hint">Vanilla 1.21.4</div></div></div>
+          <div class="li"><div class="icon" style="background:#9fb3d8"></div><div><div class="t">Create: Above &amp; Beyond</div><div class="hint">Forge 1.16.5 · 190 Mods</div></div></div>
+          <div class="li"><div class="icon" style="background:#c4a5ff"></div><div><div class="t">Shader-Test</div><div class="hint">Fabric 1.21.4 · 12 Mods</div></div></div>
+        </div>
+        <div class="detail">
+          <div class="dhero" style="background:linear-gradient(90deg,#3a2016,#2a1a40)">
+            <div class="icon" style="background:#d9783e"></div>
+            <div><div class="t">All the Mods 10</div><div class="row"><span class="badge b-neo">NeoForge 21.1.77</span><span class="badge">1.21.1</span><span class="hint">· CurseForge-Modpack · 23 h gespielt</span></div></div>
+            <span class="sp"></span><button class="btn">📁</button><button class="play">▶ Spielen</button>
+          </div>
+          <div class="tabs"><span class="on">Mods (448)</span><span>Ressourcenpakete</span><span>Shader</span><span>Welten</span><span>Log</span><span>Einstellungen</span></div>
+          <div class="mods">
+            <div class="row" style="padding:6px 0"><input class="inp" placeholder="Mods filtern …"><span class="sp"></span><span class="hint">3 Updates verfügbar</span><button class="btn">⟳ Alle aktualisieren</button><button class="btn">＋ Mods hinzufügen</button></div>
+            <div class="mod"><div class="icon" style="background:#4a7"></div><div><div style="color:#fff">Applied Energistics 2</div><div class="hint mono">19.2.4 · CurseForge</div></div><span class="sp"></span><span class="badge" style="background:#1f3a24;color:#8fd59a">Update 19.2.5</span><div class="tg"></div></div>
+            <div class="mod"><div class="icon" style="background:#c84"></div><div><div style="color:#fff">Create</div><div class="hint mono">6.0.4 · Modrinth</div></div><span class="sp"></span><div class="tg"></div></div>
+            <div class="mod"><div class="icon" style="background:#68c"></div><div><div style="color:#fff">JEI – Just Enough Items</div><div class="hint mono">19.21.0 · Modrinth</div></div><span class="sp"></span><div class="tg"></div></div>
+            <div class="mod"><div class="icon" style="background:#a5a"></div><div><div style="color:#fff">Mekanism</div><div class="hint mono">10.7.8 · CurseForge</div></div><span class="sp"></span><div class="tg off"></div></div>
+            <div class="mod"><div class="icon" style="background:#5aa"></div><div><div style="color:#fff">Sodium</div><div class="hint mono">0.6.9 · Modrinth</div></div><span class="sp"></span><div class="tg"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Variante 3 -->
+<div class="variant" id="v3">
+  <p class="desc">Zuletzt gespielt groß: oben ein großes Banner der zuletzt gespielten Instanz mit Spielen-Knopf, darunter eine Leiste aller Instanzen. Unten Kurzinfos: Updates, Server-Status, Minecraft-News. Ein Klick auf eine Instanz öffnet die Detailseite.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="hero" style="background:linear-gradient(135deg,#3b6e2a,#1d3b5a 60%,#2b1d4a)">
+        <div class="icon" style="background:#6fbf3f"></div>
+        <div><div class="hint" style="letter-spacing:1.5px;color:#9fd47c">ZULETZT GESPIELT · VOR 2 STD</div><div class="t">Better MC [Fabric]</div>
+          <div class="row" style="margin-top:6px"><span class="badge b-fabric">Fabric</span><span class="badge">1.21.4</span><span class="hint">· 214 Mods · 61 h</span></div></div>
+        <span class="sp"></span><button class="btn">Details</button><button class="play" style="padding:12px 30px;font-size:18px">▶ Spielen</button>
+      </div>
+      <div class="row"><h1 style="font-size:22px">Alle Instanzen</h1><span class="sp"></span><button class="btn">⇩ Importieren</button><button class="btn">＋ Neue Instanz</button></div>
+      <div class="strip">
+        <div class="mini"><div class="icon" style="background:#d9783e"></div><div class="t">All the Mods 10</div><div class="hint">NeoForge 1.21.1</div><button class="play" style="padding:6px">▶</button></div>
+        <div class="mini"><div class="icon" style="background:#8fd59a"></div><div class="t">Vanilla Survival</div><div class="hint">Vanilla 1.21.4</div><button class="play" style="padding:6px">▶</button></div>
+        <div class="mini"><div class="icon" style="background:#9fb3d8"></div><div class="t">Create: A&amp;B</div><div class="hint">Forge 1.16.5</div><button class="play" style="padding:6px">▶</button></div>
+        <div class="mini"><div class="icon" style="background:#c4a5ff"></div><div class="t">Shader-Test</div><div class="hint">Fabric 1.21.4</div><button class="play" style="padding:6px">▶</button></div>
+        <div class="mini" style="border-style:dashed;align-items:center;justify-content:center;color:var(--muted)">＋ Neu</div>
+      </div>
+      <div class="cols">
+        <div class="box"><h2 class="h3">Updates</h2><div class="kv"><span>All the Mods 10</span><span style="color:#8fd59a">3 Mods</span></div><div class="kv"><span>Better MC</span><span style="color:#8fd59a">Modpack 2.1 → 2.2</span></div></div>
+        <div class="box"><h2 class="h3">Server</h2><div class="kv"><span>ATM10-Server</span><span style="color:#8fd59a">● online · 2/8</span></div><div class="kv"><span>Creative-Welt</span><span class="hint">gestoppt</span></div></div>
+        <div class="box"><h2 class="h3">Minecraft-News</h2><div class="kv"><span>Snapshot 26w49a</span><span class="hint">heute</span></div><div class="kv"><span>Java Edition 1.21.11</span><span class="hint">vor 5 T</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const side = document.getElementById('side').innerHTML;
+  document.querySelectorAll('[data-side]').forEach(w => w.insertAdjacentHTML('afterbegin', side));
+  function show(n, b) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === 'v' + n));
+    document.querySelectorAll('.switch button').forEach(x => x.classList.toggle('on', x === b));
+  }
+</script>
+</body>
+</html>

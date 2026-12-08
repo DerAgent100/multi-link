@@ -1,4 +1,4 @@
-use crate::{db, destiny::DestinyState, integrations::vrchat::VrcState, settings::Settings};
+use crate::{db, destiny::DestinyState, minecraft::McState, integrations::vrchat::VrcState, settings::Settings};
 use rusqlite::Connection;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -36,6 +36,7 @@ pub struct AppState {
     pub overlay_manual: Mutex<Option<bool>>,
     pub shortcuts: Mutex<HashMap<u32, String>>,
     pub destiny: Arc<DestinyState>,
+    pub mc: Arc<McState>,
 }
 
 impl AppState {
@@ -69,6 +70,7 @@ impl AppState {
             overlay_manual: Mutex::new(None),
             shortcuts: Mutex::new(HashMap::new()),
             destiny,
+            mc: Arc::new(McState::default()),
         })
     }
 

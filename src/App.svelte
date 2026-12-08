@@ -7,6 +7,7 @@
   import Dashboard from './routes/Dashboard.svelte';
   import Game from './routes/Game.svelte';
   import DestinyArea from './routes/destiny/DestinyArea.svelte';
+  import MinecraftArea from './routes/minecraft/MinecraftArea.svelte';
   import Stats from './routes/Stats.svelte';
   import Friends from './routes/Friends.svelte';
   import News from './routes/News.svelte';
@@ -34,6 +35,7 @@
         <div class="page" in:slideIn>
         {#if app.page === 'dashboard'}<Dashboard />
         {:else if app.page === 'game' && (app.game === 'destiny2' || app.game === 'destiny1')}<DestinyArea />
+        {:else if app.page === 'game' && app.game === 'minecraft'}<MinecraftArea />
         {:else if app.page === 'game'}<Game />
         {:else if app.page === 'stats'}<Stats />
         {:else if app.page === 'friends'}<Friends />

@@ -15,6 +15,7 @@ Unterstützte Spiele: Destiny 1 & 2 · World of Tanks · War Thunder · VRChat �
 | **Overlay** | Frei verschiebbare Widgets: FPS, Uhrzeit/Sitzung, CPU/GPU/RAM, War-Thunder-Live-Daten, VRChat-OSC-Status, Hinweise |
 | **Social** | Discord Rich Presence, Steam-Freunde online, eigene Squads & Notizen, Benachrichtigungen |
 | **Destiny-Inventar** (wie DIM) | Inventar aller Charaktere + Tresor, Verschieben/Ausrüsten per Ziehen, Suche (`is:weapon power:>2000 tag:junk is:dupe` …), Tags & Notizen, Loadouts (inkl. DIM-Import), God-Roll-Wunschlisten (voltron), Optimierer für Armor 3.0 (Werte bis 200), Fortschritt, Händler, Farming-Modus, Inventar-Panel im Spiel (`Strg+Shift+I`), Destiny 1 eingeschränkt |
+| **Minecraft-Launcher** | Instanzen mit Vanilla, Fabric, Quilt, Forge und NeoForge, passendes Java automatisch, RAM pro Instanz, mehrere Microsoft-Konten, Mods/Ressourcenpakete/Shader an- und ausschalten, eigenes Log-Fenster mit Absturz-Hilfe und Upload zu mclo.gs |
 | **Werkzeuge** | Eingebettete Rechner und Datenbanken pro Spiel: War Thunder (PablitoEssasito), Apex (apexseasons.online), Rainbow Six (R6Calls, R6Maps, StratRoulette, r6roulette), Call of Duty (WZStats, WZHUB, TrueGameData, Sym), World of Tanks (Wotlytics, im eigenen Fenster); eingebauter Werbeblocker |
 
 ### Datenquellen
@@ -87,6 +88,20 @@ npm run tauri build
 3. Für Releases dieselben drei Werte als GitHub-Geheimnisse hinterlegen.
 
 Ohne eingebaute Werte lassen sie sich auch in der App unter *Einstellungen › Destiny* eintragen.
+
+### Microsoft-Anmeldung für Minecraft
+
+Der Minecraft-Launcher meldet sich wie jeder Drittanbieter-Launcher über eine **eigene Azure-App** an. Das ist kostenlos, braucht aber einmalig eine Freigabe von Mojang:
+
+1. Im [Azure-Portal](https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade) unter **App-Registrierungen › Neue Registrierung**:
+   - Name: z. B. `Multi Link`
+   - Unterstützte Kontotypen: **Nur persönliche Microsoft-Konten** (oder „… und persönliche Microsoft-Konten“)
+   - Umleitungs-URI: leer lassen
+2. In der neuen App unter **Authentifizierung** ganz unten **„Öffentliche Clientflows zulassen“ auf Ja** stellen und speichern.
+3. Die **Anwendungs-ID (Client-ID)** kopieren und in Multi Link unter *Minecraft › Einstellungen › Azure-App-ID* eintragen (oder lokal als `MC_CLIENT_ID` in `.env`, für Releases als GitHub-Geheimnis).
+4. Bei Mojang den Zugang zur Minecraft-Schnittstelle beantragen: Formular <https://aka.ms/mce-reviewappid>, dort die Client-ID angeben. Die Prüfung kann einige Tage dauern.
+
+Bis die Freigabe da ist, meldet Multi Link beim Anmelden „Minecraft lehnt die Anmeldung über diese App ab“. Instanzen anlegen und Spieldateien laden funktioniert schon vorher.
 
 ### Releases mit Auto-Update
 

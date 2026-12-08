@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Minecraft: Entdecken</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #d8dcf0; padding: 24px; font-size: 15px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch .t { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; } .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 1000px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+
+  :root { --bg:#0b0d17; --side:#0e1120; --card:#121630; --card2:#161b3a; --line:#222850; --muted:#9aa0c8; --accent:#22d3ee; --action:#ff5a36; --ok:#22c55e; --mc:#6fbf3f; }
+  .win { width: 1280px; height: 740px; display: flex; overflow: hidden; background: var(--bg); border-radius: 12px; border: 1px solid #1e2240; }
+  .side { width: 200px; flex: none; background: var(--side); border-right: 1px solid #1a1e38; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .logo { font-family: Rajdhani; font-weight: 700; font-size: 20px; color: var(--accent); letter-spacing: 2px; padding: 0 8px 14px; }
+  .nav { padding: 7px 10px; border-radius: 8px; color: var(--muted); font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .nav.act { background: #14213a; color: #fff; box-shadow: inset 3px 0 var(--mc); }
+  .nav .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .cap { font-size: 11px; letter-spacing: 1.5px; color: #5d6390; padding: 12px 10px 4px; }
+  .sub { width: 190px; flex: none; background: #0c0f1d; border-right: 1px solid #1a1e38; padding: 18px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .sub .g { font-family: Rajdhani; font-weight: 700; font-size: 20px; color: #fff; padding: 0 8px 10px; }
+  .acc { display: flex; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin: 0 4px 12px; }
+  .head { width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(135deg,#8b5a2b 0 50%,#c08a55 50%); image-rendering: pixelated; flex: none; }
+  .acc .n { font-size: 15px; color: #fff; } .acc .s { font-size: 12px; color: var(--muted); }
+  .main { flex: 1; padding: 22px 26px; overflow: hidden; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-family: Rajdhani; font-weight: 700; font-size: 30px; color: #fff; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .sp { flex: 1; }
+  .btn { background: var(--card2); border: 1px solid var(--line); color: #d8dcf0; padding: 7px 14px; border-radius: 8px; font-size: 14px; font-family: inherit; }
+  .play { background: var(--mc); color: #0b1a05; font-weight: 700; border: none; padding: 9px 20px; border-radius: 8px; font-size: 16px; font-family: inherit; letter-spacing: .5px; }
+  .inp { background: var(--card); border: 1px solid var(--line); color: #d8dcf0; padding: 7px 12px; border-radius: 8px; font-size: 14px; width: 240px; font-family: inherit; }
+  .badge { font-size: 11px; padding: 2px 7px; border-radius: 5px; background: #1c2350; color: #b9c0ef; letter-spacing: .5px; }
+  .b-fabric { background: #2b2414; color: #dbc28c; } .b-neo { background: #2d1a12; color: #f0a37a; } .b-forge { background: #1d2230; color: #9fb3d8; } .b-van { background: #15281a; color: #8fd59a; }
+  .icon { border-radius: 10px; flex: none; image-rendering: pixelated; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  /* A: Kachelraster */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .tile .art { height: 96px; position: relative; }
+  .tile .art .icon { position: absolute; left: 14px; bottom: -22px; width: 52px; height: 52px; border: 3px solid var(--card); }
+  .tile .body { padding: 28px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .tile .t { font-size: 18px; color: #fff; font-weight: 600; }
+  .tile .foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .tile.new { border-style: dashed; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; min-height: 230px; }
+  .running { border-color: var(--mc); }
+
+  /* B: Liste + Detail */
+  .split { display: flex; gap: 16px; flex: 1; min-height: 0; }
+  .list { width: 360px; display: flex; flex-direction: column; gap: 6px; }
+  .li { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; }
+  .li.sel { background: var(--card); border-color: var(--line); box-shadow: inset 3px 0 var(--mc); }
+  .li .icon { width: 38px; height: 38px; }
+  .li .t { color: #fff; font-size: 16px; }
+  .detail { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+  .dhero { height: 150px; padding: 20px; display: flex; align-items: flex-end; gap: 16px; }
+  .dhero .icon { width: 76px; height: 76px; border: 3px solid #0008; }
+  .dhero .t { font-family: Rajdhani; font-size: 30px; font-weight: 700; color: #fff; }
+  .tabs { display: flex; gap: 18px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  .tabs span { padding: 10px 0; color: var(--muted); } .tabs span.on { color: #fff; box-shadow: inset 0 -2px var(--mc); }
+  .mods { padding: 10px 20px; display: flex; flex-direction: column; gap: 4px; }
+  .mod { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  .mod .icon { width: 30px; height: 30px; border-radius: 6px; }
+  .tg { width: 34px; height: 18px; border-radius: 9px; background: var(--mc); position: relative; }
+  .tg::after { content: ""; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+  .tg.off { background: #333a66; } .tg.off::after { right: auto; left: 2px; }
+
+  /* C: Hero */
+  .hero { height: 260px; border-radius: 14px; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 24px; gap: 18px; border: 1px solid var(--line); }
+  .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0b0d17ee 0, #0b0d1799 45%, transparent 75%); }
+  .hero > * { position: relative; }
+  .hero .icon { width: 88px; height: 88px; border: 3px solid #0008; }
+  .hero .t { font-family: Rajdhani; font-size: 38px; font-weight: 700; color: #fff; line-height: 1; }
+  .strip { display: flex; gap: 12px; }
+  .mini { width: 170px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .mini .icon { width: 44px; height: 44px; }
+  .mini .t { color: #fff; font-size: 16px; }
+  .cols { display: flex; gap: 14px; }
+  .box { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .box .h3 { font-family: Rajdhani; font-size: 17px; color: #fff; margin-bottom: 8px; }
+  .kv { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .seg2 { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg2 span { padding: 5px 12px; border-radius: 6px; color: var(--muted); font-size: 14px; }
+  .seg2 span.on { background: #1f2752; color: #fff; }
+  .filters { width: 200px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+  .fgroup .cap2 { font-size: 11px; letter-spacing: 1.5px; color: #7d84b4; margin-bottom: 6px; }
+  .chk { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 14px; }
+  .chk i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid #3a4280; display: inline-block; }
+  .chk i.on { background: var(--mc); border-color: var(--mc); }
+  .results { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .res { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .res .icon { width: 56px; height: 56px; }
+  .res .t { color: #fff; font-size: 17px; font-weight: 600; }
+  .res .d { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 560px; }
+  .meta { display: flex; gap: 12px; color: #8b92c4; font-size: 13px; margin-top: 3px; }
+  .src { font-size: 11px; padding: 2px 7px; border-radius: 5px; }
+  .src-mr { background: #13301f; color: #5ee08c; } .src-cf { background: #33190f; color: #f48a52; }
+  .inst { background: var(--mc); color: #0b1a05; font-weight: 700; border: none; padding: 8px 16px; border-radius: 8px; font-size: 15px; font-family: inherit; }
+  .inst.done { background: #1f3a24; color: #8fd59a; }
+  .inst.warn { background: #3a2c12; color: #e8c36a; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pc { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .pc .bn { height: 90px; }
+  .pc .bd { padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .pc .t { color: #fff; font-size: 17px; font-weight: 600; }
+  .target { display: flex; align-items: center; gap: 12px; background: #13201a; border: 1px solid #2a4a2e; border-radius: 12px; padding: 10px 14px; }
+  .target .icon { width: 36px; height: 36px; }
+  .feat { display: flex; gap: 12px; }
+  .feat .pc { flex: 1; }
+</style>
+</head>
+<body>
+<div class="switch">
+  <span class="t">Minecraft · Entdecken</span>
+  <button class="on" onclick="show(1,this)">Variante 1 · Liste mit Filterspalte</button>
+  <button onclick="show(2,this)">Variante 2 · Kacheln</button>
+  <button onclick="show(3,this)">Variante 3 · Für eine Instanz</button>
+</div>
+<template id="side">
+  <div class="side">
+    <div class="logo">MULTI LINK</div>
+    <div class="nav">⌂ Dashboard</div><div class="nav">▤ Statistiken</div><div class="nav">◉ Freunde</div><div class="nav">▦ News</div>
+    <div class="cap">SPIELE</div>
+    <div class="nav"><span class="dot" style="background:#5aa9ff"></span>Destiny 2</div>
+    <div class="nav"><span class="dot" style="background:#9fd04a"></span>World of Tanks</div>
+    <div class="nav"><span class="dot" style="background:#f39237"></span>War Thunder</div>
+    <div class="nav"><span class="dot" style="background:#d44"></span>Apex Legends</div>
+    <div class="nav act"><span class="dot" style="background:#6fbf3f"></span>Minecraft</div>
+    <div class="nav"><span class="dot" style="background:#ccc"></span>Rainbow Six Siege</div>
+  </div>
+  <div class="sub">
+    <div class="g">Minecraft</div>
+    <div class="acc"><div class="head"></div><div><div class="n">Steve_42</div><div class="s">Microsoft · umschalten ▾</div></div></div>
+    <div class="nav">▣ Instanzen</div>
+    <div class="nav act">✦ Entdecken</div>
+    <div class="nav">⬢ Server</div>
+    <div class="nav">⚒ Werkzeuge</div>
+    <div class="nav">✎ Einstellungen</div>
+  </div>
+</template>
+
+<div class="variant on" id="v1">
+  <p class="desc">Liste mit Filterspalte (wie auf modrinth.com): oben Art wählen (Mods, Modpacks, Ressourcenpakete, Shader) und Quelle (beide, Modrinth, CurseForge). Links Filter für Loader, Version und Kategorie. Jeder Treffer mit Quelle, Downloads und Datum. „Installieren“ fragt nach der Ziel-Instanz; Abhängigkeiten kommen automatisch mit.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="row"><h1>Entdecken</h1><span class="sp"></span><div class="seg2"><span class="on">Mods</span><span>Modpacks</span><span>Ressourcenpakete</span><span>Shader</span></div></div>
+      <div class="row"><input class="inp" style="width:420px" placeholder="Suchen, z. B. „Create“ …" value="create"><div class="seg2"><span class="on">Beide</span><span>Modrinth</span><span>CurseForge</span></div><span class="sp"></span><span class="hint">Sortieren:</span><div class="seg2"><span class="on">Relevanz</span><span>Downloads</span><span>Neu</span></div></div>
+      <div class="split">
+        <div class="filters">
+          <div class="fgroup"><div class="cap2">LOADER</div><div class="chk"><i class="on"></i>Fabric</div><div class="chk"><i></i>Forge</div><div class="chk"><i class="on"></i>NeoForge</div><div class="chk"><i></i>Quilt</div></div>
+          <div class="fgroup"><div class="cap2">VERSION</div><select class="inp" style="width:100%"><option>1.21.1</option></select></div>
+          <div class="fgroup"><div class="cap2">KATEGORIE</div><div class="chk"><i class="on"></i>Technik</div><div class="chk"><i></i>Abenteuer</div><div class="chk"><i></i>Dekoration</div><div class="chk"><i></i>Optimierung</div><div class="chk"><i></i>Magie</div></div>
+          <div class="fgroup"><div class="cap2">UMGEBUNG</div><div class="chk"><i class="on"></i>Client</div><div class="chk"><i></i>Server</div></div>
+        </div>
+        <div class="results">
+          <div class="res"><div class="icon" style="background:#c84"></div><div style="min-width:0"><div class="row"><span class="t">Create</span><span class="src src-mr">Modrinth</span><span class="src src-cf">CurseForge</span></div><div class="d">Aesthetic technology that empowers the player with rotating contraptions and automation.</div><div class="meta"><span>⇩ 58,2 Mio.</span><span>♥ 21 k</span><span>vor 4 Tagen</span><span>Fabric · NeoForge</span></div></div><span class="sp"></span><button class="inst done">✓ In „ATM 10“</button></div>
+          <div class="res"><div class="icon" style="background:#6a8"></div><div style="min-width:0"><div class="row"><span class="t">Create: Steam 'n' Rails</span><span class="src src-mr">Modrinth</span></div><div class="d">Adds new rail types, train features and more to Create.</div><div class="meta"><span>⇩ 9,1 Mio.</span><span>vor 2 Wochen</span><span>Fabric · NeoForge</span></div></div><span class="sp"></span><button class="inst">⇩ Installieren</button></div>
+          <div class="res"><div class="icon" style="background:#a86"></div><div style="min-width:0"><div class="row"><span class="t">Create Crafts &amp; Additions</span><span class="src src-cf">CurseForge</span></div><div class="d">Electricity and more for Create.</div><div class="meta"><span>⇩ 31 Mio.</span><span>vor 1 Monat</span><span>NeoForge</span></div></div><span class="sp"></span><button class="inst warn">⚠ Manuell laden</button></div>
+          <div class="res"><div class="icon" style="background:#68a"></div><div style="min-width:0"><div class="row"><span class="t">Create Deco</span><span class="src src-mr">Modrinth</span><span class="src src-cf">CurseForge</span></div><div class="d">Decorative blocks inspired by Create's aesthetic.</div><div class="meta"><span>⇩ 22 Mio.</span><span>vor 3 Wochen</span><span>Fabric · NeoForge</span></div></div><span class="sp"></span><button class="inst">⇩ Installieren</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="variant" id="v2">
+  <p class="desc">Kacheln: größere Karten mit Bannerbild, gut für Modpacks und Shader, bei denen Bilder wichtig sind. Filter als Leiste oben statt Spalte. Klick auf eine Kachel öffnet eine Detailseite mit Beschreibung, Bildern und Versionen.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="row"><h1>Entdecken</h1><span class="sp"></span><div class="seg2"><span>Mods</span><span class="on">Modpacks</span><span>Ressourcenpakete</span><span>Shader</span></div></div>
+      <div class="row"><input class="inp" style="width:340px" placeholder="Modpacks suchen …"><div class="seg2"><span class="on">Beide</span><span>Modrinth</span><span>CurseForge</span></div><select class="inp" style="width:120px"><option>Alle Loader</option></select><select class="inp" style="width:120px"><option>Alle Versionen</option></select><select class="inp" style="width:140px"><option>Kategorie</option></select></div>
+      <div class="cards">
+        <div class="pc"><div class="bn" style="background:linear-gradient(135deg,#6a3a20,#2a1a40)"></div><div class="bd"><div class="row"><span class="t">All the Mods 10</span><span class="sp"></span><span class="src src-cf">CurseForge</span></div><div class="hint">Kitchen-Sink-Pack mit über 400 Mods.</div><div class="meta"><span>NeoForge 1.21.1</span><span>⇩ 4,1 Mio.</span></div><button class="inst done">✓ Installiert</button></div></div>
+        <div class="pc"><div class="bn" style="background:linear-gradient(135deg,#3b6e2a,#1d3b5a)"></div><div class="bd"><div class="row"><span class="t">Better MC [Fabric]</span><span class="sp"></span><span class="src src-mr">Modrinth</span><span class="src src-cf">CurseForge</span></div><div class="hint">Vanilla+, besseres Minecraft.</div><div class="meta"><span>Fabric 1.21.4</span><span>⇩ 12 Mio.</span></div><button class="inst">⇩ Installieren</button></div></div>
+        <div class="pc"><div class="bn" style="background:linear-gradient(135deg,#283048,#463070)"></div><div class="bd"><div class="row"><span class="t">Fabulously Optimized</span><span class="sp"></span><span class="src src-mr">Modrinth</span></div><div class="hint">Mehr FPS, schöneres Bild, alles Vanilla.</div><div class="meta"><span>Fabric 1.21.4</span><span>⇩ 30 Mio.</span></div><button class="inst">⇩ Installieren</button></div></div>
+        <div class="pc"><div class="bn" style="background:linear-gradient(135deg,#4a2a20,#20403a)"></div><div class="bd"><div class="row"><span class="t">Create: Above &amp; Beyond</span><span class="sp"></span><span class="src src-cf">CurseForge</span></div><div class="hint">Questbasiertes Create-Technikpack.</div><div class="meta"><span>Forge 1.16.5</span><span>⇩ 7 Mio.</span></div><button class="inst">⇩ Installieren</button></div></div>
+        <div class="pc"><div class="bn" style="background:linear-gradient(135deg,#1f3d4d,#3a2a50)"></div><div class="bd"><div class="row"><span class="t">Cobblemon Official</span><span class="sp"></span><span class="src src-mr">Modrinth</span></div><div class="hint">Pokémon-Abenteuer in Minecraft.</div><div class="meta"><span>Fabric 1.21.1</span><span>⇩ 5 Mio.</span></div><button class="inst">⇩ Installieren</button></div></div>
+        <div class="pc"><div class="bn" style="background:linear-gradient(135deg,#40301a,#1a2a40)"></div><div class="bd"><div class="row"><span class="t">Prominence II</span><span class="sp"></span><span class="src src-cf">CurseForge</span></div><div class="hint">RPG-Pack mit Quests und Bossen.</div><div class="meta"><span>Fabric 1.20.1</span><span>⇩ 3 Mio.</span></div><button class="inst">⇩ Installieren</button></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="variant" id="v3">
+  <p class="desc">Für eine Instanz: oben wählst du die Ziel-Instanz. Danach zeigt die Suche nur passende Mods (richtiger Loader, richtige Version) und installiert mit einem Klick direkt dorthin. Darunter Empfehlungen, z. B. beliebte Performance-Mods für genau diesen Loader.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="row"><h1>Entdecken</h1><span class="sp"></span><div class="seg2"><span class="on">Mods</span><span>Ressourcenpakete</span><span>Shader</span></div><button class="btn">Modpacks →</button></div>
+      <div class="target"><div class="icon" style="background:#6fbf3f"></div><div><div style="color:#fff;font-size:16px">Ziel: Better MC [Fabric]</div><div class="hint">Fabric · 1.21.4 · 214 Mods – es werden nur passende Mods gezeigt</div></div><span class="sp"></span><button class="btn">Instanz wechseln ▾</button></div>
+      <div class="row"><input class="inp" style="width:420px" placeholder="In passenden Mods suchen …"><div class="seg2"><span class="on">Beide</span><span>Modrinth</span><span>CurseForge</span></div></div>
+      <div class="hint" style="letter-spacing:1.5px;font-size:12px">EMPFOHLEN FÜR FABRIC 1.21.4</div>
+      <div class="feat">
+        <div class="pc"><div class="bd"><div class="row"><div class="icon" style="width:40px;height:40px;background:#5aa"></div><span class="t">Sodium</span></div><div class="hint">Deutlich mehr FPS.</div><button class="inst done">✓ Installiert</button></div></div>
+        <div class="pc"><div class="bd"><div class="row"><div class="icon" style="width:40px;height:40px;background:#a5c"></div><span class="t">Iris Shaders</span></div><div class="hint">Shader mit Sodium.</div><button class="inst">⇩ Installieren</button></div></div>
+        <div class="pc"><div class="bd"><div class="row"><div class="icon" style="width:40px;height:40px;background:#c95"></div><span class="t">Mod Menu</span></div><div class="hint">Mod-Liste im Spiel.</div><button class="inst done">✓ Installiert</button></div></div>
+        <div class="pc"><div class="bd"><div class="row"><div class="icon" style="width:40px;height:40px;background:#79c"></div><span class="t">Xaero's Minimap</span></div><div class="hint">Minikarte.</div><button class="inst">⇩ Installieren</button></div></div>
+      </div>
+      <div class="results">
+        <div class="res"><div class="icon" style="background:#4a8"></div><div style="min-width:0"><div class="row"><span class="t">Lithium</span><span class="src src-mr">Modrinth</span></div><div class="d">Allgemeine Spiel-Optimierungen ohne Änderung am Spielverhalten.</div><div class="meta"><span>⇩ 40 Mio.</span><span>vor 6 Tagen</span></div></div><span class="sp"></span><button class="inst">⇩ Installieren</button></div>
+        <div class="res"><div class="icon" style="background:#c66"></div><div style="min-width:0"><div class="row"><span class="t">Waystones</span><span class="src src-mr">Modrinth</span><span class="src src-cf">CurseForge</span></div><div class="d">Teleport-Steine, Abhängigkeit „Balm“ wird automatisch mit installiert.</div><div class="meta"><span>⇩ 120 Mio.</span><span>vor 2 Wochen</span></div></div><span class="sp"></span><button class="inst">⇩ Installieren</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const side = document.getElementById('side').innerHTML;
+  document.querySelectorAll('[data-side]').forEach(w => w.insertAdjacentHTML('afterbegin', side));
+  function show(n, b) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === 'v' + n));
+    document.querySelectorAll('.switch button').forEach(x => x.classList.toggle('on', x === b));
+  }
+</script>
+</body>
+</html>

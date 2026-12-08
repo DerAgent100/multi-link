@@ -31,6 +31,12 @@ export interface Settings {
   bungie_client_id: string;
   destiny_nav: 'column' | 'flyout';
   destiny_nav_pinned: boolean;
+  mc_dir: string;
+  mc_ram_mb: number;
+  mc_client_id: string;
+  mc_accounts: { uuid: string; name: string }[];
+  mc_active_account: string;
+  mc_hide_on_launch: boolean;
   destiny_view: 'columns' | 'buckets';
   destiny_farming: boolean;
   inventory_hotkey: string;
