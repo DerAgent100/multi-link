@@ -178,6 +178,7 @@ pub fn run() {
             minecraft::commands::mc_manual_list,
             minecraft::commands::mc_importable,
             minecraft::commands::mc_import,
+            minecraft::commands::mc_fetch_missing,
             minecraft::srv_commands::srv_list,
             minecraft::srv_commands::srv_create,
             minecraft::srv_commands::srv_create_from_pack,

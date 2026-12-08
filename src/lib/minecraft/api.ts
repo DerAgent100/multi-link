@@ -56,7 +56,8 @@ export interface DeviceCode { user_code: string; verification_uri: string; expir
 
 export interface Progress { id: string; stage: string; done: number; total: number; message: string }
 
-export interface Crash { kind: string; detail: string; mod_id: string | null; action: string }
+export interface Crash { kind: string; detail: string; mod_id: string | null; action: string; missing: string[] }
+export interface DepReport { installed: string[]; not_found: string[]; manual: Manual[] }
 
 export type ContentKind = 'mods' | 'resourcepacks' | 'shaderpacks' | 'saves';
 
@@ -84,6 +85,7 @@ export const mcapi = {
   manualList: (id: string) => invoke<Manual[]>('mc_manual_list', { id }),
   importable: () => invoke<Importable[]>('mc_importable'),
   importInstance: (path: string) => invoke<Instance>('mc_import', { path }),
+  fetchMissing: (target: string, extra: string[] = []) => invoke<DepReport>('mc_fetch_missing', { target, extra }),
   openFolder: (id: string, sub = '') => invoke<void>('mc_open_folder', { id, sub }),
   launch: (id: string, account = '') => invoke<void>('mc_launch', { id, account }),
   kill: (id: string) => invoke<void>('mc_kill', { id }),

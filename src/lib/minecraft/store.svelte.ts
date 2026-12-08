@@ -1,5 +1,5 @@
 import { listen } from '@tauri-apps/api/event';
-import { mcapi, type Crash, type Overview, type Progress } from './api';
+import { mcapi, type Crash, type DepReport, type Overview, type Progress } from './api';
 
 export type McPage = 'instances' | 'discover' | 'servers' | 'tools' | 'settings';
 
@@ -11,6 +11,8 @@ export const mc = $state({
   progress: {} as Record<string, Progress>,
   /** Letzter Absturz pro Instanz */
   crashes: {} as Record<string, Crash | null>,
+  /** Zuletzt automatisch nachgeladene Mods je Instanz/Server */
+  deps: {} as Record<string, { report: DepReport; after_crash: boolean } | null>,
   flyoutOpen: false,
   error: '',
   /** Ziel für „Entdecken“: instance:<id> oder server:<id> */
@@ -47,12 +49,16 @@ export async function initMinecraft() {
   });
   await listen<{ id: string }>('mc-started', (e) => {
     delete mc.progress[e.payload.id];
+    mc.deps[e.payload.id] = null;
     mc.crashes[e.payload.id] = null;
     loadOverview();
   });
   await listen<{ id: string; code: number; crash: Crash | null }>('mc-exit', (e) => {
     mc.crashes[e.payload.id] = e.payload.crash;
     loadOverview();
+  });
+  await listen<{ id: string; report: DepReport; after_crash: boolean }>('mc-deps', (e) => {
+    mc.deps[e.payload.id] = { report: e.payload.report, after_crash: e.payload.after_crash };
   });
   await listen('settings-changed', () => loadOverview());
 }

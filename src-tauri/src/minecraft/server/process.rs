@@ -293,6 +293,12 @@ pub fn arm(app: &AppHandle, id: &str) {
     let (app2, id2) = (app.clone(), id.to_string());
     let motd = super::read_properties(&dir(&r, id).join("server.properties")).get("motd").cloned().unwrap_or(def.name.clone());
     match net::listen(def.port, motd, keep.clone(), move || {
+        // fehlende Mods nachladen, dann starten
+        if let Ok(t) = super::target(&root(&app2.state::<AppState>().settings()), &id2) {
+            let http = app2.state::<AppState>().mc.http.clone();
+            let key = crate::secrets::get("curseforge_api_key");
+            let _ = tauri::async_runtime::block_on(super::super::deps::ensure(&http, key.as_deref(), &t, &[]));
+        }
         let _ = start(&app2, &id2).map_err(|e| emit_status(&app2, &id2, "error", serde_json::json!({ "error": e })));
     }) {
         Ok(()) => {

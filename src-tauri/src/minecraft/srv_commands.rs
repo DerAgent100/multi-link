@@ -193,8 +193,19 @@ pub fn srv_accept_eula(app: AppHandle, id: String) -> Res<()> {
     Ok(())
 }
 
+/// Server starten; vorher fehlende Mods automatisch nachladen.
 #[tauri::command]
-pub fn srv_start(app: AppHandle, id: String) -> Res<()> { process::start(&app, &id) }
+pub async fn srv_start(app: AppHandle, id: String) -> Res<()> {
+    let r = rootp(&app);
+    let t = server::target(&r, &id)?;
+    launch::emit_progress(&app, &prog_key(&id), "deps", 0, 1, "");
+    let http = app.state::<AppState>().mc.http.clone();
+    let key = crate::secrets::get("curseforge_api_key");
+    let rep = super::deps::ensure(&http, key.as_deref(), &t, &[]).await;
+    launch::emit_deps(&app, &prog_key(&id), &rep, false);
+    launch::emit_progress(&app, &prog_key(&id), "ready", 1, 1, "");
+    process::start(&app, &id)
+}
 #[tauri::command]
 pub fn srv_stop(app: AppHandle, id: String) -> Res<()> { process::stop(&app, &id) }
 #[tauri::command]

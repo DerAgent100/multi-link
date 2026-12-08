@@ -74,6 +74,11 @@
     un.push(await listen<{ id: string; ok: boolean; error?: string }>('srv-backup', (e) => {
       if (e.payload.id === srv.id) { toast(e.payload.ok ? t('srv.backup_done') : e.payload.error ?? ''); if (tab === 'backups') loadTab(); }
     }));
+    un.push(await listen<{ id: string; report: { installed: string[]; not_found: string[] } }>('mc-deps', (e) => {
+      if (e.payload.id !== `srv:${srv.id}`) return;
+      if (e.payload.report.installed.length) toast(t('mc.deps_installed', { list: e.payload.report.installed.join(', ') }));
+      if (e.payload.report.not_found.length) toast(t('mc.deps_not_found', { list: e.payload.report.not_found.join(', ') }));
+    }));
     timer = setInterval(async () => {
       if (running) stats = await srvapi.stats(srv.id).catch(() => null);
     }, 4000);
@@ -341,6 +346,7 @@
     {:else if tab === 'mods'}
       <div class="add-row">
         <span class="hint small">{mods.length} {t('mc.files')}</span><span class="sp"></span>
+        <button class="btn2" onclick={() => act(async () => { const r = await mcapi.fetchMissing(target); toast(r.installed.length ? t('mc.deps_installed', { list: r.installed.join(', ') }) : r.not_found.length ? t('mc.deps_not_found', { list: r.not_found.join(', ') }) : t('mc.deps_none')); })}>🧩 {t('mc.deps_check')}</button>
         <button class="play" onclick={() => discoverFor(target, 'mods')}>＋ {t('mc.add')}</button>
       </div>
       <p class="hint small">{t('srv.mods_hint')}</p>

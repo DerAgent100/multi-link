@@ -744,5 +744,12 @@
   "tool.mc_chunkbase": "Seed map (Chunkbase)",
   "tool.mc_wiki": "Minecraft Wiki",
   "tool.mc_namemc": "NameMC",
-  "tool.mc_planet": "Planet Minecraft"
+  "tool.mc_planet": "Planet Minecraft",
+  "mc.deps_check": "Check missing mods",
+  "mc.deps_fetching": "Downloading missing mods automatically …",
+  "mc.deps_installed": "Added automatically: {list}",
+  "mc.deps_not_found": "Not found (please get them yourself): {list}",
+  "mc.deps_manual": "Only downloadable on CurseForge yourself: {list}",
+  "mc.deps_none": "No mods are missing.",
+  "mc.stage_deps": "Checking dependencies"
 }

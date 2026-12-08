@@ -6,6 +6,7 @@ pub mod commands;
 pub mod content;
 pub mod crash;
 pub mod curseforge;
+pub mod deps;
 pub mod download;
 pub mod instances;
 pub mod import;

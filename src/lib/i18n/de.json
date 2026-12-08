@@ -744,5 +744,12 @@
   "tool.mc_chunkbase": "Seed-Karte (Chunkbase)",
   "tool.mc_wiki": "Minecraft-Wiki",
   "tool.mc_namemc": "NameMC",
-  "tool.mc_planet": "Planet Minecraft"
+  "tool.mc_planet": "Planet Minecraft",
+  "mc.deps_check": "Fehlende Mods prüfen",
+  "mc.deps_fetching": "Fehlende Mods werden automatisch geladen …",
+  "mc.deps_installed": "Automatisch nachgeladen: {list}",
+  "mc.deps_not_found": "Nicht gefunden (bitte selbst besorgen): {list}",
+  "mc.deps_manual": "Nur über CurseForge selbst ladbar: {list}",
+  "mc.deps_none": "Es fehlen keine Mods.",
+  "mc.stage_deps": "Prüfe Abhängigkeiten"
 }

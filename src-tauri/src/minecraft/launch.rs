@@ -43,7 +43,21 @@ pub async fn prepare(app: &AppHandle, inst: &mut instances::Instance) -> Result<
     let report = move |stage: &str, d: usize, t: usize, msg: &str| emit_progress(&app2, &id, stage, d, t, msg);
     let r = prepare_core(&mc.http, &root, inst, &report).await?;
     instances::save(&root, inst)?;
+    // Fehlende Mods automatisch nachladen
+    if inst.loader != "vanilla" {
+        report("deps", 0, 1, "");
+        let key = crate::secrets::get("curseforge_api_key");
+        let rep = super::deps::ensure(&mc.http, key.as_deref(), &super::content::instance_target(&root, inst), &[]).await;
+        emit_deps(app, &inst.id, &rep, false);
+    }
     Ok(r)
+}
+
+/// Ergebnis des Nachladens an die Oberfläche melden (nur wenn etwas passiert ist).
+pub fn emit_deps(app: &AppHandle, id: &str, rep: &super::deps::DepReport, after_crash: bool) {
+    if after_crash || !rep.installed.is_empty() || !rep.not_found.is_empty() || !rep.manual.is_empty() {
+        let _ = app.emit("mc-deps", serde_json::json!({ "id": id, "report": rep, "after_crash": after_crash }));
+    }
 }
 
 pub async fn prepare_core(
@@ -387,6 +401,19 @@ fn finish(app: &AppHandle, id: &str, started: i64, code: i32, extra: Option<Vec<
     } else {
         None
     };
+    // Absturz wegen fehlender Mods: sofort nachladen
+    if let Some(c) = crash.as_ref().filter(|c| c.kind == "missing_dep") {
+        if let Some(inst) = instances::load(&root, id) {
+            let (app2, id2, extra) = (app.clone(), id.to_string(), c.missing.clone());
+            tauri::async_runtime::spawn(async move {
+                let st = app2.state::<AppState>();
+                let key = crate::secrets::get("curseforge_api_key");
+                let t = super::content::instance_target(&super::root(&st.settings()), &inst);
+                let rep = super::deps::ensure(&st.mc.http, key.as_deref(), &t, &extra).await;
+                emit_deps(&app2, &id2, &rep, true);
+            });
+        }
+    }
     let _ = app.emit("mc-exit", serde_json::json!({ "id": id, "code": code, "crash": crash }));
     if st.settings().mc_hide_on_launch {
         crate::overlay::show_main(app);

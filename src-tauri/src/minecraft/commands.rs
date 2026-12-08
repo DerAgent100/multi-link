@@ -508,3 +508,12 @@ pub async fn mc_import(app: AppHandle, path: String) -> Res<instances::Instance>
     });
     Ok(inst)
 }
+
+/// Fehlende Mods eines Ziels jetzt nachladen (`extra`: zusätzliche IDs, z. B. aus dem Absturz).
+#[tauri::command]
+pub async fn mc_fetch_missing(app: AppHandle, target: String, extra: Vec<String>) -> Res<super::deps::DepReport> {
+    let t = resolve_target(&app, &target)?;
+    let http = app.state::<AppState>().mc.http.clone();
+    let key = cf_key();
+    Ok(super::deps::ensure(&http, key.as_deref(), &t, &extra).await)
+}

@@ -10,12 +10,14 @@ pub struct Crash {
     pub detail: String,
     /// Betroffene Mod (ID oder Name), falls erkennbar
     pub mod_id: Option<String>,
-    /// Vorgeschlagene Aktion: raise_ram | disable_mod | update_drivers | none
+    /// Vorgeschlagene Aktion: raise_ram | disable_mod | update_drivers | fetch_mods | none
     pub action: String,
+    /// Fehlende Mod-IDs (zum automatischen Nachladen)
+    pub missing: Vec<String>,
 }
 
 fn crash(kind: &str, detail: String, mod_id: Option<String>, action: &str) -> Crash {
-    Crash { kind: kind.into(), detail, mod_id, action: action.into() }
+    Crash { kind: kind.into(), detail, mod_id, action: action.into(), missing: vec![] }
 }
 
 fn between<'a>(s: &'a str, a: &str, b: &str) -> Option<&'a str> {
@@ -24,7 +26,43 @@ fn between<'a>(s: &'a str, a: &str, b: &str) -> Option<&'a str> {
     Some(&s[i..j])
 }
 
+/// Alle fehlenden bzw. zu alten Mod-IDs aus dem Log (Fabric/Quilt und Forge/NeoForge).
+pub fn missing_ids(lines: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = vec![];
+    for l in lines {
+        // Fabric: "… requires version 6.0.4 or later of mod 'Create' (create), but …"
+        //         "… requires any version of mod 'Fabric API' (fabric-api), which is missing!"
+        if l.contains(" requires ") && l.contains(" of mod '") {
+            if let Some(rest) = l.split(" of mod '").nth(1) {
+                if let Some(id) = between(rest, "' (", ")") {
+                    out.push(id.to_lowercase());
+                }
+            }
+        }
+        // Forge/NeoForge: "Mod ID: 'create', Requested by: 'railways', …"
+        if l.contains("Mod ID: '") && l.contains("Requested by: '") {
+            if let Some(id) = between(l, "Mod ID: '", "'") {
+                out.push(id.to_lowercase());
+            }
+        }
+    }
+    out.sort();
+    out.dedup();
+    out
+}
+
 pub fn analyze(lines: &[String]) -> Crash {
+    let mut c = analyze_inner(lines);
+    if c.kind == "missing_dep" {
+        c.missing = missing_ids(lines);
+        if !c.missing.is_empty() {
+            c.action = "fetch_mods".into();
+        }
+    }
+    c
+}
+
+fn analyze_inner(lines: &[String]) -> Crash {
     let text = lines.join("\n");
 
     if text.contains("java.lang.OutOfMemoryError") || text.contains("Could not reserve enough space for object heap") {
@@ -131,6 +169,7 @@ mod tests {
         assert_eq!(c.kind, "missing_dep");
         assert!(c.detail.contains("6.0.4"), "{}", c.detail);
         assert_eq!(c.mod_id.as_deref(), Some("Create: Steam 'n' Rails"));
+        assert_eq!(c.missing, vec!["create"]);
     }
 
     #[test]
@@ -139,6 +178,8 @@ mod tests {
         assert_eq!(c.kind, "missing_dep");
         assert_eq!(c.mod_id.as_deref(), Some("railways"));
         assert!(c.detail.contains("fehlt"));
+        assert_eq!(c.missing, vec!["create"]);
+        assert_eq!(c.action, "fetch_mods");
     }
 
     #[test]

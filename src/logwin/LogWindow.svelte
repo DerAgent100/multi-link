@@ -5,7 +5,7 @@
   import { api } from '../lib/api';
   import { lang, t } from '../lib/i18n/index.svelte';
   import { errText } from '../lib/errors';
-  import { mcapi, type Crash, type Instance } from '../lib/minecraft/api';
+  import { mcapi, type Crash, type DepReport, type Instance } from '../lib/minecraft/api';
 
   let id = $state(new URLSearchParams(location.search).get('id') ?? '');
   let inst = $state<Instance | null>(null);
@@ -13,6 +13,7 @@
   let running = $state(false);
   let since = $state(0);
   let crash = $state<Crash | null>(null);
+  let deps = $state<DepReport | null>(null);
   let exitCode = $state<number | null>(null);
   let level = $state<'all' | 'warn' | 'error'>('all');
   let query = $state('');
@@ -62,7 +63,10 @@
         scrollDown();
       }),
       listen<{ id: string }>('mc-started', (e) => {
-        if (e.payload.id === id) { running = true; since = Date.now() / 1000; crash = null; exitCode = null; lines = []; }
+        if (e.payload.id === id) { running = true; since = Date.now() / 1000; crash = null; deps = null; exitCode = null; lines = []; }
+      }),
+      listen<{ id: string; report: DepReport; after_crash: boolean }>('mc-deps', (e) => {
+        if (e.payload.id === id && e.payload.after_crash) deps = e.payload.report;
       }),
       listen<{ id: string; code: number; crash: Crash | null }>('mc-exit', (e) => {
         if (e.payload.id !== id) return;
@@ -113,11 +117,20 @@
       <div>{crash.detail}</div>
       <div class="row">
         {#if crash.action === 'raise_ram'}<button class="fix" onclick={raiseRam}>{t('mc.fix_ram', { gb: Math.round(((inst?.ram_mb ?? 4096) + 2048) / 1024) })}</button>{/if}
-        {#if crash.kind === 'missing_dep' || crash.kind === 'mixin' || crash.kind === 'duplicate'}<button class="fix" onclick={() => mcapi.showInApp(id)}>{t('mc.fix_mods')}</button>{/if}
+        {#if crash.kind === 'missing_dep'}
+          {#if deps}<button class="fix" onclick={restart}>▶ {t('mc.play_again')}</button>{:else}<span class="wait">⏳ {t('mc.deps_fetching')}</span>{/if}
+        {:else if crash.kind === 'mixin' || crash.kind === 'duplicate'}<button class="fix" onclick={() => mcapi.showInApp(id)}>{t('mc.fix_mods')}</button>{/if}
         <button class="b" onclick={upload}>⇧ {t('mc.upload')}</button>
         <span class="sp"></span>
         <button class="b" onclick={restart}>▶ {t('mc.play_again')}</button>
       </div>
+      {#if deps}
+        <div class="deps">
+          {#if deps.installed.length}<div>✓ {t('mc.deps_installed', { list: deps.installed.join(', ') })}</div>{/if}
+          {#if deps.not_found.length}<div class="warn">⚠ {t('mc.deps_not_found', { list: deps.not_found.join(', ') })}</div>{/if}
+          {#if deps.manual.length}<div class="warn">⚠ {t('mc.deps_manual', { list: deps.manual.map((m) => m.title).join(', ') })}</div>{/if}
+        </div>
+      {/if}
     </div>
   {:else if running}
     <div class="status ok">● {inst?.name} · {t('mc.running_for', { t: dur(now - since) })}<span class="sp"></span><button class="stop" onclick={() => mcapi.kill(id)}>■ {t('mc.stop')}</button></div>
@@ -152,6 +165,9 @@
   .status.ok { color: #8fd59a; border-color: #2a4a2e; background: #13201a; }
   .crash { background: #2a1416; border: 1px solid #5a2a2e; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
   .ct { color: #ffb4a8; font-weight: 700; font-size: 17px; }
+  .deps { font-size: 14px; color: #9be0a6; display: flex; flex-direction: column; gap: 3px; }
+  .deps .warn { color: #e8c36a; }
+  .wait { font-size: 14px; color: var(--muted); }
   .fix { background: #6fbf3f; color: #0b1a05; font-weight: 700; border-radius: 8px; padding: 7px 14px; font-size: 15px; }
   .b, .stop { border: 1px solid #333a66; border-radius: 8px; padding: 6px 12px; font-size: 14px; color: var(--text); }
   .stop { background: #3a1a14; color: #ffb4a8; border-color: #5a2a20; }

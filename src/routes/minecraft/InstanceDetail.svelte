@@ -37,6 +37,21 @@
   const prog = $derived(mc.progress[inst.id]);
   const isBusy = $derived(busy(inst.id) || starting);
   const crash = $derived(mc.crashes[inst.id]);
+  const deps = $derived(mc.deps[inst.id]);
+  let fetching = $state(false);
+  async function fetchMissing() {
+    fetching = true;
+    try {
+      const r = await mcapi.fetchMissing(target, crash?.missing ?? []);
+      mc.deps[inst.id] = { report: r, after_crash: !!crash };
+      if (!r.installed.length && !r.not_found.length) toast(t('mc.deps_none'));
+      await loadFiles();
+    } catch (e) {
+      toast(errText(e));
+    } finally {
+      fetching = false;
+    }
+  }
   const shown = $derived(files.filter((f) => !filter || f.name.toLowerCase().includes(filter.toLowerCase())));
   const visibleTabs = $derived(tabs.filter((x) => inst.loader !== 'vanilla' || x !== 'mods'));
 
@@ -165,6 +180,13 @@
   }
 </script>
 
+{#snippet depText(r: { installed: string[]; not_found: string[]; manual: { title: string }[] })}
+  {#if r.installed.length}<div>✓ {t('mc.deps_installed', { list: r.installed.join(', ') })}</div>{/if}
+  {#if r.not_found.length}<div class="warnline">⚠ {t('mc.deps_not_found', { list: r.not_found.join(', ') })}</div>{/if}
+  {#if r.manual.length}<div class="warnline">⚠ {t('mc.deps_manual', { list: r.manual.map((m) => m.title).join(', ') })}</div>{/if}
+  {#if !r.installed.length && !r.not_found.length && !r.manual.length}<div>{t('mc.deps_none')}</div>{/if}
+{/snippet}
+
 <div class="detail">
   <div class="hero" style:--c={inst.color}>
     <span class="icon">{inst.name.slice(0, 1).toUpperCase()}</span>
@@ -210,12 +232,28 @@
       <div>{crash.detail}</div>
       <div class="row-l">
         {#if crash.action === 'raise_ram'}<button class="fix" onclick={raiseRam}>{t('mc.fix_ram', { gb: Math.round((ram + 2048) / 1024) })}</button>{/if}
-        {#if crash.kind === 'missing_dep' || crash.kind === 'mixin' || crash.kind === 'duplicate'}<button class="fix" onclick={() => (tab = 'mods')}>{t('mc.fix_mods')}</button>{/if}
+        {#if crash.kind === 'missing_dep'}
+          {#if deps?.after_crash}
+            <button class="fix" onclick={play}>▶ {t('mc.play_again')}</button>
+          {:else}
+            <span class="hint small">⏳ {t('mc.deps_fetching')}</span>
+          {/if}
+        {:else if crash.kind === 'mixin' || crash.kind === 'duplicate'}<button class="fix" onclick={() => (tab = 'mods')}>{t('mc.fix_mods')}</button>{/if}
         <button class="btn2" onclick={() => (tab = 'log')}>{t('mc.show_log')}</button>
         <button class="btn2" onclick={upload}>⇧ mclo.gs</button>
         <span class="sp"></span>
         <button class="btn2" onclick={() => (mc.crashes[inst.id] = null)}>✕</button>
       </div>
+      {#if crash.kind === 'missing_dep' && deps?.after_crash}
+        <div class="depres">{@render depText(deps.report)}</div>
+      {/if}
+    </div>
+  {/if}
+
+  {#if deps && !deps.after_crash && !crash && (deps.report.installed.length || deps.report.not_found.length)}
+    <div class="depbox">
+      <div class="depres">{@render depText(deps.report)}</div>
+      <button class="btn2 sm" onclick={() => (mc.deps[inst.id] = null)}>✕</button>
     </div>
   {/if}
 
@@ -259,6 +297,7 @@
         <span class="hint small">{files.length} {t('mc.files')}</span>
         <span class="sp"></span>
         {#if tab !== 'saves'}
+          {#if tab === 'mods'}<button class="btn2" onclick={fetchMissing} disabled={fetching}>{fetching ? t('loading') : `🧩 ${t('mc.deps_check')}`}</button>{/if}
           <button class="btn2" onclick={checkUpdates} disabled={checking}>{checking ? t('loading') : `⟳ ${t('mc.check_updates')}`}</button>
           <button class="add" onclick={() => discoverFor(target, tab as 'mods' | 'resourcepacks' | 'shaderpacks')}>＋ {t('mc.add')}</button>
         {/if}
@@ -345,5 +384,9 @@
   .src-curseforge { background: #33190f; color: #f48a52; }
   .del { color: var(--muted); padding: 4px 6px; font-size: 14px; }
   .del:hover { color: #ff8a7a; }
+  .depbox { margin: 12px 20px 0; background: #13201a; border: 1px solid #2a4a2e; border-radius: 12px; padding: 10px 14px; display: flex; align-items: flex-start; gap: 10px; color: #9be0a6; }
+  .depbox .depres { flex: 1; }
+  .depres { font-size: 14px; display: flex; flex-direction: column; gap: 3px; color: #9be0a6; }
+  .depres .warnline, .warnline { color: #e8c36a; }
   .manual { margin: 12px 20px 0; background: #2a2210; border: 1px solid #5a4a20; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; color: #e8c36a; }
 </style>
