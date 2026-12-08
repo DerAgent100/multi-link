@@ -35,14 +35,19 @@ fn store(app: &AppHandle, f: impl FnOnce(&mut Settings)) -> Res<Settings> {
 pub fn mc_overview(state: State<AppState>) -> Overview {
     let s = state.settings();
     let r = root(&s);
+    // Sperre nur einmal nehmen und sofort wieder lösen (zweimal im selben Ausdruck = Verklemmung)
+    let (running, running_since) = {
+        let run = state.mc.running.lock().unwrap();
+        (run.keys().cloned().collect(), run.iter().map(|(k, v)| (k.clone(), v.started)).collect())
+    };
     Overview {
         root: r.to_string_lossy().to_string(),
         instances: instances::list(&r),
         accounts: s.mc_accounts.clone(),
         active: s.mc_active_account.clone(),
         client_id_set: auth::client_id(&s.mc_client_id).is_some(),
-        running: state.mc.running.lock().unwrap().keys().cloned().collect(),
-        running_since: state.mc.running.lock().unwrap().iter().map(|(k, v)| (k.clone(), v.started)).collect(),
+        running,
+        running_since,
     }
 }
 
