@@ -120,6 +120,11 @@ pub struct ContentFile {
     pub size: u64,
     pub modified: i64,
     pub is_dir: bool,
+    /// Herkunft (falls über Multi Link installiert oder erkannt)
+    pub title: String,
+    pub icon: String,
+    pub source: String,
+    pub version: String,
 }
 
 pub fn content_dir(kind: &str) -> Option<&'static str> {
@@ -132,9 +137,15 @@ pub fn content_dir(kind: &str) -> Option<&'static str> {
     }
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn content(root: &Path, id: &str, kind: &str) -> Vec<ContentFile> {
+    content_in(&game_dir(root, id), kind)
+}
+
+/// Inhalte eines beliebigen Spiel- oder Serverordners.
+pub fn content_in(base: &Path, kind: &str) -> Vec<ContentFile> {
     let Some(sub) = content_dir(kind) else { return vec![] };
-    let mut out: Vec<ContentFile> = std::fs::read_dir(game_dir(root, id).join(sub))
+    let mut out: Vec<ContentFile> = std::fs::read_dir(base.join(sub))
         .into_iter()
         .flatten()
         .flatten()
@@ -159,6 +170,10 @@ pub fn content(root: &Path, id: &str, kind: &str) -> Vec<ContentFile> {
                     .unwrap_or(0),
                 is_dir: meta.is_dir(),
                 file,
+                title: String::new(),
+                icon: String::new(),
+                source: String::new(),
+                version: String::new(),
             })
         })
         .collect();
@@ -167,12 +182,17 @@ pub fn content(root: &Path, id: &str, kind: &str) -> Vec<ContentFile> {
 }
 
 /// Mod/Pack an- oder ausschalten (Endung `.disabled`).
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn toggle(root: &Path, id: &str, kind: &str, file: &str, enabled: bool) -> Result<String, String> {
+    toggle_in(&game_dir(root, id), kind, file, enabled)
+}
+
+pub fn toggle_in(base: &Path, kind: &str, file: &str, enabled: bool) -> Result<String, String> {
     let sub = content_dir(kind).ok_or("Unbekannte Art")?;
     if file.contains(['/', '\\']) || file.contains("..") {
         return Err("Ungültiger Dateiname".into());
     }
-    let dir = game_dir(root, id).join(sub);
+    let dir = base.join(sub);
     let base = file.trim_end_matches(".disabled");
     let target = if enabled { base.to_string() } else { format!("{base}.disabled") };
     if target != file {

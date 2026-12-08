@@ -1,4 +1,6 @@
 <script lang="ts">
+  import ToolsTab from '../lib/components/ToolsTab.svelte';
+  import { TOOLS } from '../lib/tools';
   import { slideIn } from '../lib/motion';
   import { onMount, onDestroy } from 'svelte';
   import { listen, type UnlistenFn } from '@tauri-apps/api/event';
@@ -8,57 +10,6 @@
   import { errText, needsSetup } from '../lib/errors';
   import LineChart from '../lib/components/LineChart.svelte';
   import Toggle from '../lib/components/Toggle.svelte';
-
-  // Eingebettete Werkzeuge fremder Seiten (laufen auf deren Seite, brauchen Internet)
-  // window: Seite verbietet Einbettung -> eigenes App-Fenster statt iframe
-  type ToolSet = { credit: string; host: string; window?: boolean; items: { key: string; url: string }[] };
-  const APEX = 'https://apexseasons.online/tools/';
-  const TOOLS: Record<string, ToolSet> = {
-    warthunder: {
-      credit: 'PablitoEssasito',
-      host: 'pablitoessasito.github.io',
-      items: [
-        { key: 'wt_bombing', url: 'https://pablitoessasito.github.io/wt-bombing-calculator/' },
-        { key: 'wt_battlepass', url: 'https://pablitoessasito.github.io/wt-battlepass-helper/' },
-      ],
-    },
-    wot: {
-      credit: 'Wotlytics',
-      host: 'wotlytics.com',
-      window: true,
-      items: ['search',  'leaderboards',  'tanks',  'tank-stats',  'tank-performance',  'compare/tanks',  'compare/players',  'maps',  'equipment',  'commanders',  'battle-pass',  'tank-economics',  'replays',  'server-stats',  'mechanics/spotting',  'mechanics/gunnery',  'medals',  'patches'].map((k) => ({ key: 'wot_' + k.replace(/[-/]/g, '_'), url: 'https://wotlytics.com/' + k + '/' })),
-    },
-    r6: {
-      credit: 'R6Calls, R6Maps, StratRoulette, r6roulette',
-      host: 'r6calls.com, r6maps.com, stratroulette.com, r6roulette.com',
-      items: [
-        { key: 'r6_calls', url: 'https://r6calls.com/' },
-        { key: 'r6_maps', url: 'https://www.r6maps.com/' },
-        { key: 'r6_strats', url: 'https://stratroulette.com/' },
-        { key: 'r6_roulette', url: 'https://r6roulette.com/' },
-      ],
-    },
-    cod: {
-      credit: 'WZStats, WZHUB, TrueGameData, Sym',
-      host: 'wzstats.gg, wzhub.gg, truegamedata.com, sym.gg',
-      items: [
-        { key: 'cod_wzstats', url: 'https://wzstats.gg/' },
-        { key: 'cod_camos', url: 'https://wzstats.gg/bo7/camo-tracker' },
-        { key: 'cod_wzhub', url: 'https://wzhub.gg/' },
-        { key: 'cod_tgd', url: 'https://www.truegamedata.com/' },
-        { key: 'cod_sym', url: 'https://sym.gg/' },
-      ],
-    },
-    apex: {
-      credit: 'apexseasons.online',
-      host: 'apexseasons.online',
-      items: [
-        'weapon-stats', 'ranked-calculator', 'ranked-split', 'battle-pass-calculator', 'apex-pack-calculator',
-        'collection-event-calculator', 'team-comp-builder', 'random-legend-picker', 'ring-damage',
-        'reticle-color-picker', 'launch-options-generator',
-      ].map((k) => ({ key: 'apex_' + k.replace(/-/g, '_'), url: APEX + k + '/' })),
-    },
-  };
 
   const game = $derived(gameById(app.game)!);
   const hasStats = $derived(['bungie', 'bungie_d1', 'wargaming'].includes(game.stats));
@@ -82,8 +33,6 @@
   let chat = $state('');
 
   const toolSet = $derived(TOOLS[game.id]);
-  let toolKey = $state('');
-  const tool = $derived(toolSet?.items.find((i) => i.key === toolKey) ?? toolSet?.items[0]);
   let unlisten: UnlistenFn[] = [];
 
   onMount(async () => {
@@ -317,42 +266,8 @@
       </tbody>
     </table>
 
-  {:else if app.gameTab === 'tools' && toolSet?.window}
-    <div class="row tools-head">
-      <p class="hint">{t('tool.window_hint', { name: toolSet.credit })}</p>
-      <span class="hint">{t('tool.credit', { name: toolSet.credit })}</span>
-    </div>
-    <div class="tool-grid">
-      {#each toolSet.items as it (it.key)}
-        <button class="card tool-card" onclick={() => api.openToolWindow(it.url, toolSet.credit + ' – ' + t('tool.' + it.key))}>
-          <span>{t('tool.' + it.key)}</span><span class="hint">↗</span>
-        </button>
-      {/each}
-    </div>
-    <p class="hint small">{t('tool.offline', { host: toolSet.host })}</p>
-
-  {:else if app.gameTab === 'tools' && toolSet && tool}
-    <div class="row tools-head">
-      <div class="seg wrap">
-        {#each toolSet.items as it (it.key)}
-          <button class="btn2" class:active={tool.key === it.key} onclick={() => (toolKey = it.key)}>{t('tool.' + it.key)}</button>
-        {/each}
-      </div>
-      <div class="seg">
-        <span class="hint">{t('tool.credit', { name: toolSet.credit })}</span>
-        <button class="btn2" onclick={() => api.openUrl(tool.url)}>{t('tool.open')} ↗</button>
-      </div>
-    </div>
-    {#key tool.url}
-      <iframe
-        class="tool"
-        src={tool.url}
-        title={t('tool.' + tool.key)}
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-        referrerpolicy="no-referrer"
-      ></iframe>
-    {/key}
-    <p class="hint small">{t('tool.offline', { host: toolSet.host })}</p>
+  {:else if app.gameTab === 'tools' && toolSet}
+    <ToolsTab set={toolSet} />
 
   {:else if app.gameTab === 'news'}
     <div class="stack">
@@ -420,15 +335,8 @@
   .newscard strong { color: var(--text-strong); font-size: 17px; }
   .errbox { border-color: var(--action); }
   .seg { display: flex; gap: 8px; }
-  .seg.wrap { flex-wrap: wrap; flex: 1 1 0; min-width: 0; }
-  .tools-head > .seg:last-child { flex: 0 1 auto; max-width: 38%; flex-wrap: wrap; justify-content: flex-end; align-items: center; text-align: right; }
   .hint.warn { color: #f0b23c; margin-top: 4px; }
-  .tools-head { align-items: flex-start; gap: 12px; }
-  .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 8px 0; }
-  .tool-card { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; cursor: pointer; text-align: left; color: inherit; font: inherit; }
-  .tool-card:hover { border-color: var(--accent); }
   .small-t { font-size: 12px; }
-  .tool { width: 100%; height: max(620px, calc(100vh - 330px)); border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
   .small { font-size: 13px; }
   table { width: 100%; border-collapse: collapse; font-size: 15px; }
   th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--line-soft); }

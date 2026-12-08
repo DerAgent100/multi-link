@@ -75,7 +75,7 @@ export interface VrcInfo {
 export interface SysStats { cpu: number; gpu: number | null; ram_used_gb: number; ram_total_gb: number; fps: number | null }
 export interface WtLive { valid: boolean; vehicle: string; speed_kmh: number | null; altitude_m: number | null; throttle: number | null }
 
-export const SECRET_NAMES = ['bungie_api_key', 'wargaming_app_id', 'steam_api_key', 'bungie_client_secret'] as const;
+export const SECRET_NAMES = ['bungie_api_key', 'wargaming_app_id', 'steam_api_key', 'bungie_client_secret', 'curseforge_api_key'] as const;
 export type SecretName = (typeof SECRET_NAMES)[number];
 
 export const api = {

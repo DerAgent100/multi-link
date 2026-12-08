@@ -25,7 +25,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost; frame-src https://pablitoessasito.github.io https://apexseasons.online https://r6calls.com https://www.r6maps.com https://stratroulette.com https://r6roulette.com https://wzstats.gg https://wzhub.gg https://www.truegamedata.com https://sym.gg"
+      "csp": "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost; frame-src https://pablitoessasito.github.io https://apexseasons.online https://r6calls.com https://www.r6maps.com https://stratroulette.com https://r6roulette.com https://wzstats.gg https://wzhub.gg https://www.truegamedata.com https://sym.gg https://mcstacker.net https://misode.github.io https://minecraft.tools"
     }
   },
   "bundle": {

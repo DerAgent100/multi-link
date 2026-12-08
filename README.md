@@ -15,8 +15,9 @@ Unterstützte Spiele: Destiny 1 & 2 · World of Tanks · War Thunder · VRChat �
 | **Overlay** | Frei verschiebbare Widgets: FPS, Uhrzeit/Sitzung, CPU/GPU/RAM, War-Thunder-Live-Daten, VRChat-OSC-Status, Hinweise |
 | **Social** | Discord Rich Presence, Steam-Freunde online, eigene Squads & Notizen, Benachrichtigungen |
 | **Destiny-Inventar** (wie DIM) | Inventar aller Charaktere + Tresor, Verschieben/Ausrüsten per Ziehen, Suche (`is:weapon power:>2000 tag:junk is:dupe` …), Tags & Notizen, Loadouts (inkl. DIM-Import), God-Roll-Wunschlisten (voltron), Optimierer für Armor 3.0 (Werte bis 200), Fortschritt, Händler, Farming-Modus, Inventar-Panel im Spiel (`Strg+Shift+I`), Destiny 1 eingeschränkt |
-| **Minecraft-Launcher** | Instanzen mit Vanilla, Fabric, Quilt, Forge und NeoForge, passendes Java automatisch, RAM pro Instanz, Start über den offiziellen Minecraft Launcher (wird danach zurückgesetzt) oder mit eigener Microsoft-Anmeldung, Mods/Ressourcenpakete/Shader an- und ausschalten, eigenes Log-Fenster mit Absturz-Hilfe und Upload zu mclo.gs |
-| **Werkzeuge** | Eingebettete Rechner und Datenbanken pro Spiel: War Thunder (PablitoEssasito), Apex (apexseasons.online), Rainbow Six (R6Calls, R6Maps, StratRoulette, r6roulette), Call of Duty (WZStats, WZHUB, TrueGameData, Sym), World of Tanks (Wotlytics, im eigenen Fenster); eingebauter Werbeblocker |
+| **Minecraft-Launcher** | Instanzen mit Vanilla, Fabric, Quilt, Forge und NeoForge, passendes Java automatisch, RAM pro Instanz; **Entdecken**: Mods, Modpacks, Ressourcenpakete und Shader von Modrinth und CurseForge mit Abhängigkeiten und Updates; Import aus CurseForge-App und Modrinth App; Start über den offiziellen Launcher (danach zurückgesetzt) oder mit eigener Microsoft-Anmeldung; eigenes Log-Fenster mit Absturz-Hilfe und mclo.gs-Upload |
+| **Minecraft-Server** | Fabric/Forge/NeoForge-Server oder Modrinth-Modpack als Server; Konsole, Spieler (OP, Kick, Bann, Whitelist), server.properties als Formular, Auto-Start beim Beitreten, Auto-Stopp, automatische Backups, Welten wechseln/übernehmen, Server-Mods, LAN-Adresse und UPnP-Portfreigabe |
+| **Werkzeuge** | Eingebettete Rechner und Datenbanken pro Spiel: Minecraft (MCStacker, Misode, minecraft.tools; Chunkbase, Wiki, NameMC, Planet Minecraft im eigenen Fenster), War Thunder (PablitoEssasito), Apex (apexseasons.online), Rainbow Six (R6Calls, R6Maps, StratRoulette, r6roulette), Call of Duty (WZStats, WZHUB, TrueGameData, Sym), World of Tanks (Wotlytics, im eigenen Fenster); eingebauter Werbeblocker |
 
 ### Datenquellen
 
@@ -98,6 +99,10 @@ Ohne eigene Azure-App startet Multi Link Minecraft über den **offiziellen Minec
 3. Nach dem Spielen entfernt Multi Link das Profil und alle Dateien, die es im Launcher-Ordner angelegt hat; der Launcher ist wieder auf dem Stand von vorher. Welten, Mods und Einstellungen bleiben in der Instanz gespeichert. Reste einer unterbrochenen Sitzung werden beim nächsten Start von Multi Link entfernt.
 
 Die Startart lässt sich unter *Minecraft › Einstellungen* wählen (Automatisch / Minecraft Launcher / Eigene Anmeldung).
+
+### CurseForge (Mods und Modpacks)
+
+Modrinth funktioniert ohne Schlüssel. Für CurseForge braucht jeder Nutzer einen eigenen, kostenlosen API-Schlüssel aus der [CurseForge-Konsole](https://console.curseforge.com/); er wird unter *Minecraft › Einstellungen* eingetragen und im Windows-Anmeldeinformationsspeicher abgelegt. Dateien, deren Autoren keinen Download über andere Programme erlauben, zeigt Multi Link als Liste zum Selbst-Laden an.
 
 ### Microsoft-Anmeldung für Minecraft
 

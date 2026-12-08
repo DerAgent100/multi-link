@@ -1,6 +1,6 @@
 //! Tauri-Befehle für den Minecraft-Bereich.
 
-use super::{auth, instances, launch, loaders, root, versions};
+use super::{auth, content, instances, launch, loaders, root, versions};
 use crate::settings::{McAccount, Settings};
 use crate::{db, state::AppState};
 use serde::Serialize;
@@ -170,22 +170,27 @@ pub fn mc_delete_instance(state: State<AppState>, id: String) -> Res<()> {
     std::fs::remove_dir_all(instances::path(&r, &id)).map_err(|e| e.to_string())
 }
 
+/// Inhalte eines Ziels (`instance:<id>` oder `server:<id>`) mit Herkunft.
 #[tauri::command]
-pub fn mc_content(state: State<AppState>, id: String, kind: String) -> Vec<instances::ContentFile> {
-    let r = root(&state.settings());
-    if !instances::valid_id(&id) {
-        return vec![];
+pub fn mc_content(app: AppHandle, target: String, kind: String) -> Res<Vec<instances::ContentFile>> {
+    let t = resolve_target(&app, &target)?;
+    let tracked = content::load_tracked(&t);
+    let mut list = instances::content_in(&t.dir, &kind);
+    for f in &mut list {
+        if let Some(tr) = content::lookup(&tracked, &kind, &f.file) {
+            f.title = tr.title.clone();
+            f.icon = tr.icon.clone();
+            f.source = tr.source.clone();
+            f.version = tr.version_name.clone();
+        }
     }
-    instances::content(&r, &id, &kind)
+    Ok(list)
 }
 
 #[tauri::command]
-pub fn mc_toggle_content(state: State<AppState>, id: String, kind: String, file: String, enabled: bool) -> Res<String> {
-    let r = root(&state.settings());
-    if !instances::valid_id(&id) {
-        return Err("Ungültige Instanz".into());
-    }
-    instances::toggle(&r, &id, &kind, &file, enabled)
+pub fn mc_toggle_content(app: AppHandle, target: String, kind: String, file: String, enabled: bool) -> Res<String> {
+    let t = resolve_target(&app, &target)?;
+    instances::toggle_in(&t.dir, &kind, &file, enabled)
 }
 
 #[tauri::command]
@@ -333,4 +338,173 @@ pub fn mc_set_active(app: AppHandle, uuid: String) -> Res<()> {
         }
     })?;
     Ok(())
+}
+
+// ---------- Inhalte, Modpacks, Import ----------
+
+fn cf_key() -> Option<String> {
+    crate::secrets::get("curseforge_api_key")
+}
+
+/// Ziel auflösen: `instance:<id>` oder `server:<id>`
+pub fn resolve_target(app: &AppHandle, target: &str) -> Res<content::Target> {
+    let r = root(&app.state::<AppState>().settings());
+    if let Some(id) = target.strip_prefix("instance:") {
+        let inst = instances::load(&r, id).ok_or("Instanz nicht gefunden")?;
+        return Ok(content::instance_target(&r, &inst));
+    }
+    if let Some(id) = target.strip_prefix("server:") {
+        return super::server::target(&r, id);
+    }
+    Err("Unbekanntes Ziel".into())
+}
+
+#[derive(Serialize)]
+pub struct SearchResult {
+    pub hits: Vec<content::Hit>,
+    pub total: u64,
+    pub notes: Vec<String>,
+}
+
+#[tauri::command]
+pub async fn mc_search(state: State<'_, AppState>, query: content::Query) -> Res<SearchResult> {
+    let key = cf_key();
+    let (hits, total, notes) = content::search(&state.mc.http, key.as_deref(), &query).await?;
+    Ok(SearchResult { hits, total, notes })
+}
+
+#[tauri::command]
+pub fn mc_tracked(app: AppHandle, target: String) -> Res<Vec<content::Tracked>> {
+    Ok(content::load_tracked(&resolve_target(&app, &target)?))
+}
+
+#[tauri::command]
+pub async fn mc_install_content(app: AppHandle, target: String, source: String, project: String, kind: String) -> Res<content::InstallResult> {
+    let t = resolve_target(&app, &target)?;
+    let http = app.state::<AppState>().mc.http.clone();
+    let key = cf_key();
+    content::install(&http, key.as_deref(), &t, &source, &project, &kind).await
+}
+
+#[tauri::command]
+pub async fn mc_check_updates(app: AppHandle, target: String) -> Res<Vec<content::Update>> {
+    let t = resolve_target(&app, &target)?;
+    let st = app.state::<AppState>();
+    let key = cf_key();
+    let ups = content::check_updates(&st.mc.http, key.as_deref(), &t).await?;
+    st.mc.updates.lock().unwrap().insert(target, ups.clone());
+    Ok(ups)
+}
+
+#[derive(Serialize)]
+pub struct UpdateResult {
+    pub updated: usize,
+    pub manual: Vec<content::Manual>,
+    pub errors: Vec<String>,
+}
+
+/// Gefundene Updates einspielen (`files` leer = alle).
+#[tauri::command]
+pub async fn mc_apply_updates(app: AppHandle, target: String, files: Vec<String>) -> Res<UpdateResult> {
+    let t = resolve_target(&app, &target)?;
+    let st = app.state::<AppState>();
+    let list: Vec<content::Update> = st.mc.updates.lock().unwrap().get(&target).cloned().unwrap_or_default();
+    let mut res = UpdateResult { updated: 0, manual: vec![], errors: vec![] };
+    for u in list.iter().filter(|u| files.is_empty() || files.contains(&u.file)) {
+        match content::apply_update(&st.mc.http, &t, u).await {
+            Ok(None) => res.updated += 1,
+            Ok(Some(m)) => res.manual.push(m),
+            Err(e) => res.errors.push(format!("{}: {e}", u.title)),
+        }
+    }
+    st.mc.updates.lock().unwrap().remove(&target);
+    Ok(res)
+}
+
+#[tauri::command]
+pub fn mc_remove_content(app: AppHandle, target: String, kind: String, file: String) -> Res<()> {
+    content::remove(&resolve_target(&app, &target)?, &kind, &file)
+}
+
+#[derive(Serialize)]
+pub struct PackResult {
+    pub instance: instances::Instance,
+    pub manual: Vec<content::Manual>,
+}
+
+/// Modpack als neue Instanz installieren; danach werden die Spieldateien im Hintergrund geladen.
+#[tauri::command]
+pub async fn mc_install_modpack(app: AppHandle, source: String, project: String, version: String) -> Res<PackResult> {
+    let st = app.state::<AppState>();
+    let s = st.settings();
+    let r = root(&s);
+    let http = st.mc.http.clone();
+    let tmp_id = format!("pack-{project}");
+    let app2 = app.clone();
+    let report = move |d: usize, t: usize, m: &str| launch::emit_progress(&app2, &tmp_id, "pack", d, t, m);
+    let (inst, manual) = if source == "curseforge" {
+        let key = cf_key().ok_or("Für CurseForge fehlt der API-Schlüssel (Minecraft › Einstellungen).")?;
+        super::modpacks::install_curseforge(&http, &key, &r, &project, &version, s.mc_ram_mb, &report).await?
+    } else {
+        (super::modpacks::install_modrinth(&http, &r, &project, &version, s.mc_ram_mb, &report).await?, vec![])
+    };
+    launch::emit_progress(&app, &format!("pack-{project}"), "ready", 1, 1, "");
+    let (app3, mut i3) = (app.clone(), inst.clone());
+    tauri::async_runtime::spawn(async move {
+        match launch::prepare(&app3, &mut i3).await {
+            Ok(_) => launch::emit_progress(&app3, &i3.id, "ready", 1, 1, ""),
+            Err(e) => launch::emit_progress(&app3, &i3.id, "error", 0, 0, &e),
+        }
+    });
+    Ok(PackResult { instance: inst, manual })
+}
+
+/// Dateien, die der Nutzer bei CurseForge selbst laden muss (aus der Modpack-Installation).
+#[tauri::command]
+pub fn mc_manual_list(state: State<AppState>, id: String) -> Vec<content::Manual> {
+    let r = root(&state.settings());
+    if !instances::valid_id(&id) {
+        return vec![];
+    }
+    let p = instances::path(&r, &id).join("manual.json");
+    let list: Vec<serde_json::Value> = std::fs::read_to_string(&p).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+    let mods = instances::game_dir(&r, &id).join("mods");
+    list.into_iter()
+        .filter(|m| !mods.join(m["filename"].as_str().unwrap_or("-")).exists())
+        .map(|m| content::Manual {
+            title: m["title"].as_str().unwrap_or_default().into(),
+            url: m["url"].as_str().unwrap_or_default().into(),
+            filename: m["filename"].as_str().unwrap_or_default().into(),
+        })
+        .collect()
+}
+
+#[tauri::command]
+pub fn mc_importable() -> Vec<super::import::Importable> {
+    super::import::list()
+}
+
+#[tauri::command]
+pub async fn mc_import(app: AppHandle, path: String) -> Res<instances::Instance> {
+    let item = super::import::list().into_iter().find(|i| i.path == path).ok_or("Quelle nicht gefunden")?;
+    let st = app.state::<AppState>();
+    let s = st.settings();
+    let r = root(&s);
+    let app2 = app.clone();
+    let key = format!("import-{}", instances::slug(&item.name));
+    let k2 = key.clone();
+    let inst = tauri::async_runtime::spawn_blocking(move || {
+        super::import::import(&r, &item, s.mc_ram_mb, &|d, t| launch::emit_progress(&app2, &k2, "import", d, t, ""))
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    launch::emit_progress(&app, &key, "ready", 1, 1, "");
+    let (app3, mut i3) = (app.clone(), inst.clone());
+    tauri::async_runtime::spawn(async move {
+        match launch::prepare(&app3, &mut i3).await {
+            Ok(_) => launch::emit_progress(&app3, &i3.id, "ready", 1, 1, ""),
+            Err(e) => launch::emit_progress(&app3, &i3.id, "error", 0, 0, &e),
+        }
+    });
+    Ok(inst)
 }

@@ -3,7 +3,7 @@
 const SERVICE: &str = "MultiLink";
 
 /// Namen der Geheimnisse, die die Oberfläche setzen darf.
-pub const NAMES: &[&str] = &["bungie_api_key", "wargaming_app_id", "steam_api_key", "bungie_client_secret"];
+pub const NAMES: &[&str] = &["bungie_api_key", "wargaming_app_id", "steam_api_key", "bungie_client_secret", "curseforge_api_key"];
 
 pub fn set(name: &str, value: &str) -> Result<(), String> {
     if !NAMES.contains(&name) {

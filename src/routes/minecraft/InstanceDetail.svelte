@@ -7,8 +7,9 @@
   import { toast } from '../../lib/stores.svelte';
   import { errText } from '../../lib/errors';
   import Toggle from '../../lib/components/Toggle.svelte';
-  import { mcapi, LOADER_NAMES, type ContentFile, type ContentKind, type Instance } from '../../lib/minecraft/api';
-  import { mc, busy, fmtHours, fmtSize, loadOverview, progressText } from '../../lib/minecraft/store.svelte';
+  import { mcapi, LOADER_NAMES, type ContentFile, type ContentKind, type Instance, type Manual, type Update } from '../../lib/minecraft/api';
+  import { mc, busy, discoverFor, fmtHours, fmtSize, loadOverview, progressText } from '../../lib/minecraft/store.svelte';
+  import ManualDialog from './ManualDialog.svelte';
 
   let { inst }: { inst: Instance } = $props();
 
@@ -20,6 +21,12 @@
   let filter = $state('');
   let log = $state<string[]>([]);
   let starting = $state(false);
+  const target = $derived(`instance:${inst.id}`);
+  let updates = $state<Update[] | null>(null);
+  let checking = $state(false);
+  let updating = $state(false);
+  let manual = $state<Manual[]>([]);
+  let showManual = $state(false);
 
   // Einstellungen
   let name = $state(untrack(() => inst.name));
@@ -35,7 +42,7 @@
 
   async function loadFiles() {
     if (tab === 'log' || tab === 'settings') return;
-    files = await mcapi.content(inst.id, tab);
+    files = await mcapi.content(target, tab);
   }
   $effect(() => {
     tab;
@@ -44,6 +51,7 @@
 
   let un: UnlistenFn[] = [];
   onMount(async () => {
+    manual = await mcapi.manualList(inst.id).catch(() => []);
     log = await mcapi.log(inst.id);
     un.push(await listen<{ id: string; line: string }>('mc-log', (e) => {
       if (e.payload.id !== inst.id) return;
@@ -70,12 +78,48 @@
   }
   async function toggle(f: ContentFile, on: boolean) {
     try {
-      await mcapi.toggle(inst.id, tab as ContentKind, f.file, on);
+      await mcapi.toggle(target, tab as ContentKind, f.file, on);
       await loadFiles();
     } catch (e) {
       toast(errText(e));
     }
   }
+  async function checkUpdates() {
+    checking = true;
+    try {
+      updates = await mcapi.checkUpdates(target);
+      if (!updates.length) toast(t('mc.all_current'));
+    } catch (e) {
+      toast(errText(e));
+    } finally {
+      checking = false;
+    }
+  }
+  async function applyUpdates(files: string[]) {
+    updating = true;
+    try {
+      const r = await mcapi.applyUpdates(target, files);
+      toast(t('mc.updated_n', { n: r.updated }));
+      if (r.errors.length) toast(r.errors.join(' · '));
+      if (r.manual.length) { manual = r.manual; showManual = true; }
+      updates = null;
+      await loadFiles();
+    } catch (e) {
+      toast(errText(e));
+    } finally {
+      updating = false;
+    }
+  }
+  async function removeFile(f: ContentFile) {
+    if (!confirm(t('mc.remove_file_q', { name: f.title || f.name }))) return;
+    try {
+      await mcapi.removeContent(target, tab, f.file);
+      await loadFiles();
+    } catch (e) {
+      toast(errText(e));
+    }
+  }
+
   async function saveSettings() {
     try {
       await mcapi.update(inst.id, { name, ram_mb: Number(ram), java_args: javaArgs });
@@ -175,6 +219,14 @@
     </div>
   {/if}
 
+  {#if manual.length && !showManual}
+    <div class="manual">
+      <span>⚠ {t('mc.manual_banner', { n: manual.length })}</span>
+      <span class="sp"></span>
+      <button class="btn2" onclick={() => (showManual = true)}>{t('mc.manual_show')}</button>
+    </div>
+  {/if}
+
   <div class="tabs">
     {#each visibleTabs as x}
       <button class="tab" class:act={tab === x} onclick={() => (tab = x)}>{t('mct.' + x)}</button>
@@ -206,16 +258,32 @@
         <input class="inp" placeholder={t('mc.filter')} bind:value={filter} />
         <span class="hint small">{files.length} {t('mc.files')}</span>
         <span class="sp"></span>
-        <button class="btn2" onclick={() => mcapi.openFolder(inst.id, tab).then(loadFiles)}>📁 {t('mc.open_folder')}</button>
-        <button class="btn2" onclick={loadFiles}>⟳</button>
+        {#if tab !== 'saves'}
+          <button class="btn2" onclick={checkUpdates} disabled={checking}>{checking ? t('loading') : `⟳ ${t('mc.check_updates')}`}</button>
+          <button class="add" onclick={() => discoverFor(target, tab as 'mods' | 'resourcepacks' | 'shaderpacks')}>＋ {t('mc.add')}</button>
+        {/if}
+        <button class="btn2" title={t('mc.open_folder')} onclick={() => mcapi.openFolder(inst.id, tab).then(loadFiles)}>📁</button>
       </div>
-      {#if tab === 'mods' || tab === 'resourcepacks' || tab === 'shaderpacks'}<p class="hint small">{t('mc.discover_soon')}</p>{/if}
+      {#if updates && updates.length}
+        <div class="ups">
+          <div class="row-l"><b>{t('mc.updates_found', { n: updates.length })}</b><span class="sp"></span><button class="add" disabled={updating} onclick={() => applyUpdates([])}>{updating ? t('loading') : t('mc.update_all')}</button></div>
+          {#each updates as u}
+            <div class="up"><span class="fname">{u.title}</span><span class="hint small mono">{u.current || '?'} → {u.latest}</span><span class="sp"></span><button class="btn2 sm" disabled={updating} onclick={() => applyUpdates([u.file])}>{t('mc.update')}</button></div>
+          {/each}
+        </div>
+      {/if}
       {#each shown as f (f.file)}
         <div class="file" class:off={!f.enabled}>
-          <span class="fi">{tab === 'saves' ? '🌍' : tab === 'mods' ? '🧩' : '🎨'}</span>
-          <div class="fn"><div class="fname">{f.name}</div><div class="hint small mono">{f.is_dir ? t('mc.folder') : fmtSize(f.size)} · {ago(f.modified)}</div></div>
+          {#if f.icon}<img class="fi img" src={f.icon} alt="" loading="lazy" />{:else}<span class="fi">{tab === 'saves' ? '🌍' : tab === 'mods' ? '🧩' : '🎨'}</span>{/if}
+          <div class="fn">
+            <div class="fname">{f.title || f.name}{#if f.source}<span class="src src-{f.source}">{f.source === 'modrinth' ? 'Modrinth' : 'CurseForge'}</span>{/if}</div>
+            <div class="hint small mono">{f.version ? `${f.version} · ` : ''}{f.is_dir ? t('mc.folder') : fmtSize(f.size)} · {ago(f.modified)}</div>
+          </div>
           <span class="sp"></span>
-          {#if tab !== 'saves'}<Toggle checked={f.enabled} label={f.name} onchange={(v) => toggle(f, v)} />{/if}
+          {#if tab !== 'saves'}
+            <Toggle checked={f.enabled} label={f.name} onchange={(v) => toggle(f, v)} />
+            <button class="del" title={t('delete')} onclick={() => removeFile(f)}>🗑</button>
+          {/if}
         </div>
       {:else}
         <p class="hint empty-line">{t('mc.no_files')}</p>
@@ -223,6 +291,8 @@
     {/if}
   </div>
 </div>
+
+{#if showManual}<ManualDialog items={manual} folder={() => mcapi.openFolder(inst.id, 'mods')} onclose={() => (showManual = false)} />{/if}
 
 <style>
   .detail { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
@@ -265,4 +335,15 @@
   .console .e { color: #ff8a7a; } .console .w { color: #e8c36a; }
   .danger:hover:not(:disabled) { border-color: #ef4444; color: #ffb4a8; }
   input[type='range'] { width: 220px; accent-color: #6fbf3f; }
+  .add { background: #6fbf3f; color: #0b1a05; font-weight: 700; border-radius: 8px; padding: 8px 14px; font-size: 15px; }
+  .sm { font-size: 13px; padding: 5px 10px; }
+  .ups { background: #13201a; border: 1px solid #2a4a2e; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; margin: 4px 0 8px; }
+  .up { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+  .fi.img { object-fit: cover; padding: 0; }
+  .src { font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-left: 8px; vertical-align: middle; }
+  .src-modrinth { background: #13301f; color: #5ee08c; }
+  .src-curseforge { background: #33190f; color: #f48a52; }
+  .del { color: var(--muted); padding: 4px 6px; font-size: 14px; }
+  .del:hover { color: #ff8a7a; }
+  .manual { margin: 12px 20px 0; background: #2a2210; border: 1px solid #5a4a20; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; color: #e8c36a; }
 </style>

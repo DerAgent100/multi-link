@@ -8,9 +8,16 @@
   import Accounts from './Accounts.svelte';
   import Instances from './Instances.svelte';
   import McSettings from './McSettings.svelte';
+  import Discover from './Discover.svelte';
+  import Servers from './Servers.svelte';
+  import ToolsTab from '../../lib/components/ToolsTab.svelte';
+  import { TOOLS } from '../../lib/tools';
 
   const pages: { id: McPage; icon: string }[] = [
     { id: 'instances', icon: '▣' },
+    { id: 'discover', icon: '✦' },
+    { id: 'servers', icon: '⬢' },
+    { id: 'tools', icon: '⚒' },
     { id: 'settings', icon: '✎' },
   ];
   const s = $derived(app.settings!);
@@ -38,7 +45,6 @@
       <span class="ic">{p.icon}</span>{t('mcp.' + p.id)}
     </button>
   {/each}
-  <div class="soon">{t('mc.soon')}</div>
 {/snippet}
 
 <div class="area">
@@ -73,6 +79,9 @@
     {#key mc.page}
       <div class="pg" in:slideIn={{ y: 8, duration: 200 }}>
         {#if mc.page === 'instances'}<Instances />
+        {:else if mc.page === 'discover'}<Discover />
+        {:else if mc.page === 'servers'}<Servers />
+        {:else if mc.page === 'tools'}<div class="tools scroll"><h1>{t('mcp.tools')}</h1><ToolsTab set={TOOLS.minecraft} /></div>
         {:else if mc.page === 'settings'}<McSettings />
         {/if}
       </div>
@@ -92,7 +101,8 @@
   .snav.act { background: #161b3a; color: var(--text-strong); border-color: #2b3570; }
   .ic { width: 16px; text-align: center; color: #6f76a8; }
   .snav.act .ic { color: #6fbf3f; }
-  .soon { font-size: 13px; color: #6f76a8; padding: 10px 12px 0; line-height: 1.4; }
+  .tools { height: 100%; padding: 22px 26px; }
+  .tools h1 { font-size: 32px; margin-bottom: 14px; }
   .mini { font-size: 13px; color: var(--muted); padding: 2px 6px; border-radius: 6px; }
   .mini:hover { color: var(--text-strong); background: rgba(255, 255, 255, .05); }
   .content { flex: 1; min-width: 0; height: 100%; position: relative; overflow: hidden; }

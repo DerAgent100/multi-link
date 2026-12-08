@@ -3,13 +3,20 @@
 
 pub mod auth;
 pub mod commands;
+pub mod content;
 pub mod crash;
+pub mod curseforge;
 pub mod download;
 pub mod instances;
+pub mod import;
 pub mod java;
 pub mod launch;
 pub mod loaders;
+pub mod modpacks;
+pub mod modrinth;
 pub mod official;
+pub mod server;
+pub mod srv_commands;
 pub mod versions;
 
 use crate::settings::Settings;
@@ -38,6 +45,9 @@ pub struct McState {
     pub login_cancel: Mutex<Option<tokio::sync::oneshot::Sender<()>>>,
     /// Instanzen, deren Start über den offiziellen Launcher gerade erwartet wird
     pub watching: Mutex<HashSet<String>>,
+    /// Zuletzt gefundene Updates je Ziel (zum Einspielen)
+    pub updates: Mutex<HashMap<String, Vec<content::Update>>>,
+    pub servers: server::ServerState,
 }
 
 impl Default for McState {
@@ -56,6 +66,8 @@ impl Default for McState {
             tokens: Mutex::new(HashMap::new()),
             login_cancel: Mutex::new(None),
             watching: Mutex::new(HashSet::new()),
+            updates: Mutex::new(HashMap::new()),
+            servers: Default::default(),
         }
     }
 }

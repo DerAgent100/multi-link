@@ -11,6 +11,17 @@
   let dir = $state(app.settings!.mc_dir);
   let ram = $state(app.settings!.mc_ram_mb);
   let clientId = $state(app.settings!.mc_client_id);
+  let cfKey = $state('');
+  async function saveCfKey() {
+    try {
+      await api.setSecret('curseforge_api_key', cfKey);
+      cfKey = '';
+      app.secrets = await api.secretStatus();
+      toast(t('saved'));
+    } catch (e) {
+      toast(String(e));
+    }
+  }
 
   async function save() {
     await saveSettings({ ...s, mc_dir: dir.trim(), mc_ram_mb: Number(ram), mc_client_id: clientId.trim() });
@@ -63,6 +74,18 @@
   </div>
 
   <div class="card">
+    <h3>CurseForge</h3>
+    <div class="set">
+      <div>
+        <div>{t('mc.cf_key')} {#if app.secrets?.curseforge_api_key}<span class="okb">✓ {t('mc.cf_key_set')}</span>{/if}</div>
+        <div class="hint">{t('mc.cf_key_hint')}</div>
+        <button class="link" onclick={() => api.openUrl('https://console.curseforge.com/')}>console.curseforge.com ↗</button>
+      </div>
+      <div class="row-l"><input class="inp" type="password" bind:value={cfKey} placeholder="$2a$10$…" /><button class="btn2" onclick={saveCfKey} disabled={!cfKey.trim()}>{t('save')}</button></div>
+    </div>
+  </div>
+
+  <div class="card">
     <h3>{t('mc.set_launch')}</h3>
     <div class="set">
       <div><div>{t('mc.set_hide')}</div><div class="hint">{t('mc.set_hide_hint')}</div></div>
@@ -80,6 +103,7 @@
   .row-r { display: flex; justify-content: flex-end; }
   .mono { font-family: var(--font-num); font-size: 13px; }
   .link { color: var(--accent); font-size: 14px; padding: 0; margin-top: 4px; }
+  .okb { color: #8fd59a; font-size: 13px; margin-left: 6px; }
   .warnline { color: #e8c36a; font-size: 14px; padding-top: 8px; }
   .seg { display: flex; border: 1px solid #2a2f58; border-radius: 8px; overflow: hidden; flex: none; }
   .seg button { padding: 7px 14px; font-size: 14px; color: var(--muted); }

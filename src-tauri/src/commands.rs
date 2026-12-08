@@ -279,7 +279,7 @@ pub fn open_url(app: AppHandle, url: String) -> Res<()> {
 #[tauri::command]
 pub async fn open_tool_window(app: AppHandle, url: String, title: String) -> Res<()> {
     use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
-    const ALLOWED: &[&str] = &["wotlytics.com"];
+    const ALLOWED: &[&str] = &["wotlytics.com", "chunkbase.com", "minecraft.wiki", "namemc.com", "planetminecraft.com"];
     let parsed = url::Url::parse(&url).map_err(|e| e.to_string())?;
     let host = parsed.host_str().unwrap_or_default();
     if parsed.scheme() != "https" || !ALLOWED.iter().any(|h| host == *h || host.ends_with(&format!(".{h}"))) {

@@ -121,6 +121,21 @@ mockIPC((cmd, args: any) => {
     case 'mc_loader_versions': return args.loader === 'neoforge' ? ['21.1.77', '21.1.76'] : ['0.16.9', '0.16.8'];
     case 'mc_content': return args.kind === 'mods' ? mcMods : args.kind === 'saves' ? [{ file: 'Neue Welt', name: 'Neue Welt', enabled: true, size: 0, modified: now - 3600, is_dir: true }] : [];
     case 'mc_log': return ['[18:42:01] [main/INFO]: Loading Minecraft 1.21.1 with NeoForge 21.1.77', '[18:42:05] [main/WARN]: Mod uses deprecated API', '[18:42:09] [main/ERROR]: Incompatible mods found!'];
+    case 'mc_search': return { total: 2, notes: [], hits: [
+      { source: 'modrinth', id: 'sodium', slug: 'sodium', title: 'Sodium', description: 'A high-performance rendering engine replacement for Minecraft.', icon: '', author: 'jellysquid3', downloads: 261000000, updated: new Date().toISOString(), loaders: ['fabric', 'neoforge'], server: false, url: 'https://modrinth.com/mod/sodium' },
+      { source: 'curseforge', id: '238222', slug: 'jei', title: 'Just Enough Items (JEI)', description: 'View Items and Recipes', icon: '', author: 'mezz', downloads: 400000000, updated: new Date().toISOString(), loaders: ['forge', 'neoforge', 'fabric'], server: true, url: 'https://www.curseforge.com/minecraft/mc-mods/jei' },
+    ] };
+    case 'mc_tracked': return [{ kind: 'mods', file: 'sodium.jar', source: 'modrinth', project_id: 'sodium', version_id: 'x', version_name: '0.6.9', title: 'Sodium', icon: '' }];
+    case 'mc_manual_list': return [];
+    case 'mc_importable': return [{ source: 'curseforge', name: 'ATM9', path: 'C:/x', mc_version: '1.20.1', loader: 'forge', loader_version: '47.2.0', mods: 400 }];
+    case 'srv_list': return [{ id: 'atm10-server', name: 'ATM10-Server', mc_version: '1.21.1', loader: 'neoforge', loader_version: '21.1.77', ram_mb: 10240, port: 25565, installed: true, color: '#d9783e', origin: '', created: now, last_started: now - 3600, auto_start: true, auto_stop_minutes: 10, backup_minutes: 30, backup_keep: 10, upnp: true, status: 'online', players: ['Steve_42', 'Alex_Builds'], since: now - 4000, eula: true }];
+    case 'srv_log': return ['[18:42:01] [Server thread/INFO]: Starting minecraft server version 1.21.1', '[18:42:40] [Server thread/INFO]: Done (38.912s)! For help, type "help"', '[18:44:12] [Server thread/INFO]: Steve_42 joined the game'];
+    case 'srv_net': return { lan: '192.168.0.24', port: 25565 };
+    case 'srv_stats': return { cpu: 34, ram_mb: 6200 };
+    case 'srv_properties': return { 'max-players': '8', gamemode: 'survival', difficulty: 'normal', motd: 'ATM10 mit den Kumpels' };
+    case 'srv_players': return { online: ['Steve_42', 'Alex_Builds'], ops: ['Steve_42'], whitelist: [], banned: [] };
+    case 'srv_worlds': return [{ name: 'world', active: true, size: 3.4e9, modified: now - 600 }];
+    case 'srv_backups': return [{ file: '2026-12-08_18-50-00_world_auto.zip', size: 1.2e9, created: now - 600 }];
     case 'mc_create_instance': return { ...mcInst[0], id: 'neu', name: args.name || 'Neu' };
     case 'save_settings': Object.assign(settings, args.settings); return [];
     case 'secret_status': return { bungie_api_key: true, wargaming_app_id: true, steam_api_key: true };

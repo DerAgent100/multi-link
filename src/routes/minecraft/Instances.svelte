@@ -5,9 +5,11 @@
   import { mc, busy, progressText, selectedInstance } from '../../lib/minecraft/store.svelte';
   import NewInstance from './NewInstance.svelte';
   import InstanceDetail from './InstanceDetail.svelte';
+  import ImportDialog from './ImportDialog.svelte';
 
   let query = $state('');
   let creating = $state(false);
+  let importing = $state(false);
   const list = $derived(
     (mc.ov?.instances ?? []).filter((i) => !query || i.name.toLowerCase().includes(query.toLowerCase())),
   );
@@ -19,6 +21,8 @@
     <h1>{t('mcp.instances')}</h1>
     <span class="sp"></span>
     <button class="btn2" onclick={() => mcapi.openFolder('')}>📁 {t('mc.open_root')}</button>
+    <button class="btn2" onclick={() => (importing = true)}>⇩ {t('mc.import')}</button>
+    <button class="btn2" onclick={() => { mc.discoverKind = 'modpacks'; mc.page = 'discover'; }}>📦 {t('mc.modpack')}</button>
     <button class="btn2" onclick={() => (creating = true)}>＋ {t('mc.new_instance')}</button>
   </div>
 
@@ -55,6 +59,7 @@
 </div>
 
 {#if creating}<NewInstance onclose={() => (creating = false)} />{/if}
+{#if importing}<ImportDialog onclose={() => (importing = false)} />{/if}
 
 <style>
   .wrap { height: 100%; display: flex; flex-direction: column; gap: 16px; padding: 22px 26px; }

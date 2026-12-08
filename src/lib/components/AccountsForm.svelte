@@ -5,7 +5,7 @@
   import { errText } from '../errors';
 
   const s = $derived(app.settings!);
-  let keys = $state<Record<SecretName, string>>({ bungie_api_key: '', wargaming_app_id: '', steam_api_key: '', bungie_client_secret: '' });
+  let keys = $state<Record<SecretName, string>>({ bungie_api_key: '', wargaming_app_id: '', steam_api_key: '', bungie_client_secret: '', curseforge_api_key: '' });
   let form = $state({
     bungie_name: app.settings!.bungie_name,
     d1_name: app.settings!.d1_name,
@@ -21,7 +21,7 @@
       for (const [name, value] of Object.entries(keys) as [SecretName, string][]) {
         if (value.trim()) await api.setSecret(name, value);
       }
-      keys = { bungie_api_key: '', wargaming_app_id: '', steam_api_key: '', bungie_client_secret: '' };
+      keys = { bungie_api_key: '', wargaming_app_id: '', steam_api_key: '', bungie_client_secret: '', curseforge_api_key: '' };
       app.secrets = await api.secretStatus();
       await saveSettings({ ...s, ...form } as Settings);
       toast(t('saved'));

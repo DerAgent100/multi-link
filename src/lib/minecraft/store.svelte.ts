@@ -1,7 +1,7 @@
 import { listen } from '@tauri-apps/api/event';
 import { mcapi, type Crash, type Overview, type Progress } from './api';
 
-export type McPage = 'instances' | 'settings';
+export type McPage = 'instances' | 'discover' | 'servers' | 'tools' | 'settings';
 
 export const mc = $state({
   page: 'instances' as McPage,
@@ -13,7 +13,19 @@ export const mc = $state({
   crashes: {} as Record<string, Crash | null>,
   flyoutOpen: false,
   error: '',
+  /** Ziel für „Entdecken“: instance:<id> oder server:<id> */
+  target: '' as string,
+  /** Vorauswahl für „Entdecken“ */
+  discoverKind: 'mods' as 'mods' | 'modpacks' | 'resourcepacks' | 'shaderpacks',
+  selectedServer: '' as string,
 });
+
+/** „Entdecken“ für ein Ziel öffnen */
+export function discoverFor(target: string, kind: 'mods' | 'modpacks' | 'resourcepacks' | 'shaderpacks' = 'mods') {
+  mc.target = target;
+  mc.discoverKind = kind;
+  mc.page = 'discover';
+}
 
 let listening = false;
 

@@ -105,6 +105,8 @@ pub fn run() {
             {
                 let root = minecraft::root(&handle.state::<state::AppState>().settings());
                 std::thread::spawn(move || minecraft::official::cleanup_on_start(&root));
+                // Auto-Start-Wächter der eigenen Server
+                minecraft::srv_commands::arm_all(&handle);
             }
 
             // Hauptfenster selbst erzeugen (mit den passenden WebView2-Argumenten);
@@ -166,6 +168,44 @@ pub fn run() {
             minecraft::commands::mc_login_cancel,
             minecraft::commands::mc_remove_account,
             minecraft::commands::mc_set_active,
+            minecraft::commands::mc_search,
+            minecraft::commands::mc_tracked,
+            minecraft::commands::mc_install_content,
+            minecraft::commands::mc_check_updates,
+            minecraft::commands::mc_apply_updates,
+            minecraft::commands::mc_remove_content,
+            minecraft::commands::mc_install_modpack,
+            minecraft::commands::mc_manual_list,
+            minecraft::commands::mc_importable,
+            minecraft::commands::mc_import,
+            minecraft::srv_commands::srv_list,
+            minecraft::srv_commands::srv_create,
+            minecraft::srv_commands::srv_create_from_pack,
+            minecraft::srv_commands::srv_update,
+            minecraft::srv_commands::srv_delete,
+            minecraft::srv_commands::srv_reinstall,
+            minecraft::srv_commands::srv_accept_eula,
+            minecraft::srv_commands::srv_start,
+            minecraft::srv_commands::srv_stop,
+            minecraft::srv_commands::srv_kill,
+            minecraft::srv_commands::srv_send,
+            minecraft::srv_commands::srv_log,
+            minecraft::srv_commands::srv_properties,
+            minecraft::srv_commands::srv_save_properties,
+            minecraft::srv_commands::srv_players,
+            minecraft::srv_commands::srv_stats,
+            minecraft::srv_commands::srv_worlds,
+            minecraft::srv_commands::srv_set_world,
+            minecraft::srv_commands::srv_delete_world,
+            minecraft::srv_commands::srv_import_world,
+            minecraft::srv_commands::srv_backups,
+            minecraft::srv_commands::srv_backup_now,
+            minecraft::srv_commands::srv_restore,
+            minecraft::srv_commands::srv_delete_backup,
+            minecraft::srv_commands::srv_net,
+            minecraft::srv_commands::srv_upnp,
+            minecraft::srv_commands::srv_open_folder,
+            minecraft::srv_commands::srv_loader_versions,
             commands::list_friends,
             commands::save_friend,
             commands::delete_friend,
