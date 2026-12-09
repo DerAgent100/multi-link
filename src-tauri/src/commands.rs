@@ -465,7 +465,8 @@ pub async fn wot_login(app: AppHandle, region: String) -> Res<WotAccount> {
     let key = secrets::get("wargaming_app_id").ok_or("NO_KEY:wargaming_app_id")?;
     let region = if ["eu", "na", "asia"].contains(&region.as_str()) { region } else { "eu".into() };
     let app2 = app.clone();
-    let (login, token) = wa::login(&key, &region, move |url| app2.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())).await?;
+    let http = app.state::<AppState>().http.clone();
+    let (login, token) = wa::login(&http, &key, &region, move |url| app2.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())).await?;
     secrets::set_raw(wa::TOKEN, &token)?;
     let s = store_settings(&app, |x| {
         x.wot_account_id = login.account_id;

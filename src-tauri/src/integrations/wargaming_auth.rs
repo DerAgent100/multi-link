@@ -69,24 +69,50 @@ pub fn parse_callback(query: &str, expected_state: &str) -> Result<(Login, Strin
 
 const PAGE: &str = "<!doctype html><meta charset=utf-8><title>Multi Link</title><body style=\"background:#0b0d17;color:#d8dcf0;font-family:Segoe UI,sans-serif;display:grid;place-items:center;height:100vh;margin:0\"><div style=\"text-align:center\"><h2 style=\"color:#22d3ee\">MULTI LINK</h2><p>{MSG}</p><p style=\"color:#9aa0c8\">Du kannst dieses Fenster jetzt schließen.</p></div>";
 
-/// Anmeldung starten: Browser öffnen und auf die Rückleitung warten (bis 5 Minuten).
-/// `open`: öffnet die Adresse im Browser.
-pub async fn login(app_id: &str, region: &str, open: impl FnOnce(&str) -> Result<(), String>) -> Result<(Login, String), String> {
-    let server = tiny_http::Server::http("127.0.0.1:0").map_err(|e| e.to_string())?;
-    let port = server.server_addr().to_ip().map(|a| a.port()).ok_or("Kein lokaler Port")?;
-    let mut rnd = [0u8; 16];
-    getrandom::fill(&mut rnd).map_err(|e| e.to_string())?;
-    let state: String = rnd.iter().map(|b| format!("{b:02x}")).collect();
+/// Anmeldung starten: Anmeldeseite bei Wargaming holen, im Browser öffnen und auf die
+/// Rückleitung warten (bis 5 Minuten). `open`: öffnet die Adresse im Browser.
+///
+/// Wichtig: Die Anmeldeadresse wird vorher über die Schnittstelle abgefragt (`nofollow=1`)
+/// und dann direkt geöffnet (eu.wargaming.net/id/openid/…). Der Aufruf des API-Servers im
+/// Browser wird von Wargamings Schutzdienst gesperrt („Sorry, you have been blocked“).
+pub async fn login(
+    http: &reqwest::Client,
+    app_id: &str,
+    region: &str,
+    open: impl FnOnce(&str) -> Result<(), String>,
+) -> Result<(Login, String), String> {
+    let (server, port, state) = start_server()?;
     let redirect = format!("http://127.0.0.1:{port}/wot?s={state}");
-    let url = format!(
-        "{}/wot/auth/login/?application_id={}&redirect_uri={}&expires_at={}&display=page",
+    let api = format!(
+        "{}/wot/auth/login/?application_id={}&redirect_uri={}&expires_at={}&nofollow=1",
         host(region),
         enc(app_id),
         enc(&redirect),
         now() + LIFETIME
     );
-    open(&url)?;
-    let st = state.clone();
+    let v: Value = http.get(api).send().await.map_err(|e| e.to_string())?.json().await.map_err(|e| e.to_string())?;
+    if v["status"] != "ok" {
+        return Err(match v["error"]["message"].as_str().unwrap_or("") {
+            "INVALID_APPLICATION_ID" => "Die Wargaming-Application-ID ist ungültig.".to_string(),
+            m if !m.is_empty() => format!("Wargaming: {m}"),
+            _ => "Wargaming-Anmeldung nicht erreichbar".to_string(),
+        });
+    }
+    let location = v["data"]["location"].as_str().ok_or("Wargaming hat keine Anmeldeseite geliefert")?;
+    open(location)?;
+    wait_callback(server, state).await
+}
+
+/// Lokalen Port für die Rückleitung öffnen: (Server, Port, Sicherheitskennung)
+fn start_server() -> Result<(tiny_http::Server, u16, String), String> {
+    let server = tiny_http::Server::http("127.0.0.1:0").map_err(|e| e.to_string())?;
+    let port = server.server_addr().to_ip().map(|a| a.port()).ok_or("Kein lokaler Port")?;
+    let mut rnd = [0u8; 16];
+    getrandom::fill(&mut rnd).map_err(|e| e.to_string())?;
+    Ok((server, port, rnd.iter().map(|b| format!("{b:02x}")).collect()))
+}
+
+async fn wait_callback(server: tiny_http::Server, st: String) -> Result<(Login, String), String> {
     tauri::async_runtime::spawn_blocking(move || {
         let deadline = std::time::Instant::now() + Duration::from_secs(300);
         while std::time::Instant::now() < deadline {
@@ -167,20 +193,40 @@ mod tests {
     #[test]
     fn lokaler_port() {
         let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
-        let r = rt.block_on(login("APPID", "eu", |url| {
-            let redirect = url::Url::parse(url).unwrap().query_pairs().find(|(k, _)| k == "redirect_uri").unwrap().1.to_string();
-            std::thread::spawn(move || {
-                std::thread::sleep(Duration::from_millis(300));
-                use std::io::{Read, Write};
-                let u = url::Url::parse(&format!("{redirect}&status=ok&access_token=T&nickname=N&account_id=7&expires_at=1900000000")).unwrap();
-                let mut s = std::net::TcpStream::connect(("127.0.0.1", u.port().unwrap())).unwrap();
-                write!(s, "GET {}?{} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n", u.path(), u.query().unwrap()).unwrap();
-                let mut out = String::new();
-                let _ = s.read_to_string(&mut out);
-            });
-            Ok(())
-        }));
-        let (l, t) = r.unwrap();
+        let (server, port, state) = start_server().unwrap();
+        let st = state.clone();
+        std::thread::spawn(move || {
+            use std::io::{Read, Write};
+            std::thread::sleep(Duration::from_millis(300));
+            let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+            let q = format!("s={st}&status=ok&access_token=T&nickname=N&account_id=7&expires_at=1900000000");
+            write!(s, "GET /wot?{q} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n").unwrap();
+            let mut out = String::new();
+            let _ = s.read_to_string(&mut out);
+        });
+        let (l, t) = rt.block_on(wait_callback(server, state)).unwrap();
         assert_eq!((l.account_id, t.as_str()), (7, "T"));
+    }
+}
+
+#[cfg(test)]
+mod probe {
+    /// Manuell: welche Anmeldeseite nennt Wargaming? (gibt nur Status und Ziel-Host aus, keine IDs)
+    #[test]
+    #[ignore]
+    fn anmeldeseite() {
+        let Some(app) = crate::secrets::get("wargaming_app_id") else { println!("keine App-ID"); return };
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+        let http = reqwest::Client::builder().user_agent("MultiLink").build().unwrap();
+        let url = format!("{}/wot/auth/login/?application_id={}&nofollow=1&redirect_uri={}", super::host("eu"), app, super::enc("http://127.0.0.1:5555/wot?s=x"));
+        let v: serde_json::Value = rt.block_on(async { http.get(url).send().await.unwrap().json().await.unwrap() });
+        println!("status={} error={}", v["status"], v["error"]);
+        if let Some(loc) = v["data"]["location"].as_str() {
+            let u = url::Url::parse(loc).unwrap();
+            println!("ziel={}://{}{}", u.scheme(), u.host_str().unwrap_or(""), u.path());
+            let b = reqwest::Client::builder().user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36").build().unwrap();
+            let st = rt.block_on(async { b.get(loc).send().await.map(|r| r.status().as_u16()) });
+            println!("anmeldeseite_status={st:?}");
+        }
     }
 }
