@@ -10,7 +10,7 @@ Unterstützte Spiele: Destiny 1 & 2 · World of Tanks · War Thunder · VRChat �
 
 | Bereich | Was es kann |
 |---|---|
-| **Statistik-Zentrale** | Destiny 2 & 1 (Bungie-API), World of Tanks (Wargaming-API), Verlauf mit Diagrammen, Match-Liste (Destiny 2) |
+| **Statistik-Zentrale** | Destiny 2 & 1 (Bungie-API), World of Tanks (Wargaming-API mit offiziellem Wargaming-Login), Verlauf mit Diagrammen, Match-Liste (Destiny 2) |
 | **Launcher & Hub** | Findet installierte Spiele (Steam, Epic, Wargaming, EA, Ubisoft …), Start per Klick (mit eigenen Startoptionen pro Spiel), erfasst Spielzeit pro Tag/Spiel, News & Patchnotes |
 | **Overlay** | Frei verschiebbare Widgets: FPS, Uhrzeit/Sitzung, CPU/GPU/RAM, War-Thunder-Live-Daten, VRChat-OSC-Status, Hinweise |
 | **Social** | Discord Rich Presence, Steam-Freunde online, eigene Squads & Notizen, Benachrichtigungen |
@@ -117,6 +117,11 @@ Der Minecraft-Launcher meldet sich wie jeder Drittanbieter-Launcher über eine *
 4. Bei Mojang den Zugang zur Minecraft-Schnittstelle beantragen: Formular <https://aka.ms/mce-reviewappid>, dort die Client-ID angeben. Die Prüfung kann einige Tage dauern.
 
 Bis die Freigabe da ist, meldet Multi Link beim Anmelden „Minecraft lehnt die Anmeldung über diese App ab“. Instanzen anlegen und Spieldateien laden funktioniert schon vorher.
+
+### Konten: World of Tanks und War Thunder
+
+- **World of Tanks:** *Mit Wargaming anmelden* (Spielseite oder Einstellungen › Konten). Die Anmeldung läuft auf der Wargaming-Seite im Browser; die Rückleitung geht an einen kurz geöffneten lokalen Port (127.0.0.1), das Zugangstoken bleibt im Windows-Anmeldeinformationsspeicher und wird automatisch verlängert. Voraussetzung: eigene Wargaming-Application-ID.
+- **War Thunder:** Gaijin bietet keine öffentliche Schnittstelle. Konto, Community und Store öffnen sich in einem eigenen Multi-Link-Fenster; die Anmeldung bleibt dort gespeichert.
 
 ### Releases mit Auto-Update
 

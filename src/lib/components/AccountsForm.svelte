@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AccountCard from './AccountCard.svelte';
   import { api, type SecretName, type Settings } from '../api';
   import { app, saveSettings, toast } from '../stores.svelte';
   import { t } from '../i18n/index.svelte';
@@ -71,14 +72,17 @@
         {#if app.secrets.wargaming_app_id}<button class="btn2" onclick={() => removeKey('wargaming_app_id')}>{t('delete')}</button>{/if}
       </div>
     </div>
+    <div class="accline"><AccountCard game="wot" /></div>
     <div class="set">
-      <div>{t('acc.wot_name')}</div>
+      <div><div>{t('acc.wot_name')}</div><div class="hint">{t('wot.name_fallback')}</div></div>
       <div class="seg">
         <select class="inp short" bind:value={form.wot_region}><option value="eu">EU</option><option value="na">NA</option><option value="asia">Asia</option></select>
         <input class="inp" placeholder="Nickname" bind:value={form.wot_nickname} />
       </div>
     </div>
   </div>
+
+  <AccountCard game="warthunder" />
 
   <div class="card">
     <div class="row head"><h3>Steam · {t('acc.steam_title')}</h3><span class={app.secrets.steam_api_key ? 'ok' : 'hint'}>{app.secrets.steam_api_key ? '● ' + t('acc.key_saved') : t('acc.optional')}</span></div>
@@ -109,6 +113,7 @@
 </div>
 
 <style>
+  .accline { margin: 8px 0 4px; }
   .head { margin-bottom: 4px; }
   .head h3 { margin: 0; }
   .seg { display: flex; gap: 8px; }

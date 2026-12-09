@@ -1,6 +1,7 @@
 pub mod bungie;
 pub mod vrchat;
 pub mod wargaming;
+pub mod wargaming_auth;
 pub mod warthunder;
 
 use serde_json::{json, Value};

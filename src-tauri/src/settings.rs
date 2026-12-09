@@ -50,6 +50,9 @@ pub struct Settings {
     pub d1_platform: u8,
     pub wot_nickname: String,
     pub wot_region: String,
+    /// Über den Wargaming-Login angemeldetes Konto (0 = nicht angemeldet)
+    pub wot_account_id: i64,
+    pub wot_token_expires: i64,
     pub steam_id: String,
     pub discord_enabled: bool,
     pub discord_app_id: String,
@@ -110,6 +113,8 @@ impl Default for Settings {
             d1_platform: 2,
             wot_nickname: String::new(),
             wot_region: "eu".into(),
+            wot_account_id: 0,
+            wot_token_expires: 0,
             steam_id: String::new(),
             discord_enabled: true,
             discord_app_id: String::new(),

@@ -116,6 +116,7 @@ const mcMods = ['Applied Energistics 2', 'Create', 'JEI', 'Mekanism', 'Sodium', 
 mockIPC((cmd, args: any) => {
   switch (cmd) {
     case 'get_settings': return settings;
+    case 'wot_account': return { logged_in: true, account_id: 500123, nickname: 'Tankfahrer_2', region: 'eu', expires_at: now + 12 * 86400, app_id_set: true };
     case 'mc_overview': return { root: 'C:\Users\Du\AppData\Roaming\MultiLink\minecraft', instances: mcInst, accounts: settings.mc_accounts, active: settings.mc_active_account, client_id_set: true, running: ['better-mc'], running_since: { 'better-mc': now - 2520 }, official: true, launch_via: 'multilink' };
     case 'mc_versions': return ['1.21.4', '1.21.3', '1.21.1', '1.20.1', '1.12.2'].map((id) => ({ id, type: 'release', releaseTime: '' }));
     case 'mc_loader_versions': return args.loader === 'neoforge' ? ['21.1.77', '21.1.76'] : ['0.16.9', '0.16.8'];

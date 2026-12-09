@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Multi Link – Design-Vorschau Konto-Anmeldung</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: "Barlow Condensed", "Segoe UI", sans-serif; color: #d8dcf0; padding: 24px; font-size: 15px; }
+  .switch { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .switch .t { font-size: 16px; font-weight: 600; margin-right: 16px; color: #aaa; font-family: "Segoe UI", sans-serif; }
+  .switch button { background: #222; color: #ddd; border: 1px solid #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .switch button.on { background: #fff; color: #111; }
+  .variant { display: none; } .variant.on { display: block; }
+  .desc { color: #aaa; font-size: 14px; margin-bottom: 14px; max-width: 1000px; line-height: 1.5; font-family: "Segoe UI", sans-serif; }
+  :root { --bg:#0b0d17; --side:#0e1120; --card:#121630; --line:#222850; --muted:#9aa0c8; --accent:#22d3ee; --action:#ff5a36; --wot:#9fd04a; --wt:#f39237; }
+  .win { width: 1200px; height: 600px; display: flex; overflow: hidden; background: var(--bg); border-radius: 12px; border: 1px solid #1e2240; margin-bottom: 26px; }
+  .side { width: 200px; flex: none; background: var(--side); border-right: 1px solid #1a1e38; padding: 16px 10px; }
+  .logo { font-family: Rajdhani; font-weight: 700; font-size: 20px; color: var(--accent); letter-spacing: 2px; padding: 0 8px 14px; }
+  .nav { padding: 7px 10px; border-radius: 8px; color: var(--muted); font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .nav.act { background: #14213a; color: #fff; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .hero { height: 170px; padding: 24px 30px; display: flex; align-items: flex-end; gap: 16px; background: repeating-linear-gradient(135deg, #1a1d33 0 14px, #20243f 14px 28px); position: relative; }
+  .hero .k { font-size: 12px; letter-spacing: 1.5px; color: var(--accent); }
+  .hero h1 { font-family: Rajdhani; font-size: 44px; color: #fff; line-height: 1; }
+  .sp { flex: 1; }
+  .btn { background: var(--action); color: #140805; font-weight: 700; padding: 12px 20px; border-radius: 8px; letter-spacing: .05em; }
+  .btn2 { border: 1px solid #333a66; border-radius: 8px; padding: 8px 14px; color: #d8dcf0; font-size: 14px; background: none; }
+  .tabs { display: flex; gap: 18px; padding: 0 30px; border-bottom: 1px solid #1e2348; }
+  .tabs span { padding: 10px 0; color: var(--muted); font-weight: 600; } .tabs span.on { color: #fff; box-shadow: inset 0 -2px var(--accent); }
+  .body { padding: 20px 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .lbl { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); }
+  .num { font-family: "JetBrains Mono"; font-size: 26px; color: #fff; margin-top: 4px; }
+  .acc { display: flex; align-items: center; gap: 10px; background: rgba(11,13,23,.8); border: 1px solid #333a66; border-radius: 10px; padding: 10px 14px; }
+  .av { width: 34px; height: 34px; padding: 6px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; color: #0b1a05; }
+  .ok { color: #8fd59a; font-size: 13px; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .login { background: #1f3a24; color: #9be0a6; border: 1px solid #2a4a2e; padding: 8px 14px; border-radius: 8px; font-weight: 700; }
+  .bar { display: flex; align-items: center; gap: 12px; margin: 14px 30px 0; padding: 10px 14px; border-radius: 10px; background: #13201a; border: 1px solid #2a4a2e; }
+  .bar.off { background: #1a1d33; border-color: #333a66; }
+  .mono { font-family: "JetBrains Mono"; font-size: 13px; color: #fff; }
+  h3 { font-family: Rajdhani; color: #fff; font-size: 18px; margin-bottom: 8px; }
+  .kv { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .set { width: 1200px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #1c2044; }
+  .row:last-child { border: 0; }
+</style>
+</head>
+<body>
+<div class="switch">
+  <span class="t">Konto-Anmeldung</span>
+  <button class="on" onclick="show(1,this)">Variante 1 · Konto im Kopf</button>
+  <button onclick="show(2,this)">Variante 2 · Konto-Karte</button>
+  <button onclick="show(3,this)">Variante 3 · Konto-Leiste</button>
+</div>
+
+<template id="side">
+  <div class="side">
+    <div class="logo">MULTI LINK</div>
+    <div class="nav">⌂ Dashboard</div><div class="nav">▤ Statistiken</div><div class="nav">◉ Freunde</div>
+    <div class="nav" style="margin-top:14px"><span class="dot" style="background:#9fd04a"></span>World of Tanks</div>
+    <div class="nav"><span class="dot" style="background:#f39237"></span>War Thunder</div>
+  </div>
+</template>
+
+<div class="variant on" id="v1">
+  <p class="desc">Konto im Kopf: oben rechts neben „Spielen“ sitzt ein Konto-Feld. Angemeldet zeigt es Spielername, Region bzw. „Gaijin“ und ein Menü (Konto öffnen, Abmelden). Nicht angemeldet steht dort „Anmelden“.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="hero"><div><div class="k">WARGAMING · ANGEMELDET</div><h1>World of Tanks</h1></div><span class="sp"></span>
+        <div class="acc"><div class="av" style="background:var(--wot)">T</div><div><div style="color:#fff">Tankfahrer_2</div><div class="ok">● EU · Wargaming-Login ▾</div></div></div>
+        <span class="btn">▶ SPIELEN</span></div>
+      <div class="tabs"><span class="on">Übersicht</span><span>Statistik</span><span>Werkzeuge</span><span>News</span><span>Einstellungen</span></div>
+      <div class="body"><div class="card"><div class="lbl">PERSÖNLICHE WERTUNG</div><div class="num">6.874</div></div><div class="card"><div class="lbl">GEFECHTE</div><div class="num">12.403</div></div><div class="card"><div class="lbl">SIEGQUOTE</div><div class="num">52,1 %</div></div></div>
+    </div>
+  </div>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="hero"><div><div class="k">LOKALE SCHNITTSTELLE · LOCALHOST:8111</div><h1>War Thunder</h1></div><span class="sp"></span>
+        <div class="acc"><div class="av" style="background:#333a66;color:#fff">G</div><div><div style="color:#fff">Gaijin-Konto</div><div class="hint">Anmelden ↗</div></div></div>
+        <span class="btn">▶ SPIELEN</span></div>
+      <div class="tabs"><span class="on">Übersicht</span><span>Werkzeuge</span><span>News</span><span>Einstellungen</span></div>
+      <div class="body"><div class="card"><div class="lbl">SPIELZEIT</div><div class="num">96 h</div></div><div class="card"><div class="lbl">HEUTE</div><div class="num">0 min</div></div><div class="card"><div class="lbl">LIVE</div><div class="hint">Warte auf Gefecht …</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="variant" id="v2">
+  <p class="desc">Konto-Karte: in der Übersicht steht eine eigene Karte „Konto“. Angemeldet: Name, Region, Login-Art, Token gültig bis, Knöpfe „Abmelden“ und „Konto-Seite“. Nicht angemeldet: großer Knopf „Mit Wargaming anmelden“ bzw. „Gaijin-Konto öffnen“.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="hero"><div><div class="k">WARGAMING-API</div><h1>World of Tanks</h1></div><span class="sp"></span><span class="btn">▶ SPIELEN</span></div>
+      <div class="tabs"><span class="on">Übersicht</span><span>Statistik</span><span>Werkzeuge</span><span>News</span><span>Einstellungen</span></div>
+      <div class="body">
+        <div class="card"><h3>Konto</h3><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="av" style="background:var(--wot)">T</div><div><div style="color:#fff;font-size:17px">Tankfahrer_2</div><div class="ok">● angemeldet über Wargaming</div></div></div>
+          <div class="kv"><span>Region</span><span>EU</span></div><div class="kv"><span>Gültig bis</span><span>23.12.2026</span></div>
+          <div style="display:flex;gap:8px;margin-top:10px"><span class="btn2">Konto-Seite ↗</span><span class="btn2">Abmelden</span></div></div>
+        <div class="card"><div class="lbl">PERSÖNLICHE WERTUNG</div><div class="num">6.874</div></div>
+        <div class="card"><div class="lbl">SIEGQUOTE</div><div class="num">52,1 %</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="hero"><div><div class="k">LOKALE SCHNITTSTELLE</div><h1>War Thunder</h1></div><span class="sp"></span><span class="btn">▶ SPIELEN</span></div>
+      <div class="tabs"><span class="on">Übersicht</span><span>Werkzeuge</span><span>News</span><span>Einstellungen</span></div>
+      <div class="body">
+        <div class="card"><h3>Gaijin-Konto</h3><p class="hint" style="margin-bottom:10px">Gaijin bietet keine Schnittstelle für Statistiken. Dein Konto, Profil und der Store öffnen sich in einem eigenen Fenster – die Anmeldung bleibt dort gespeichert.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="login">Gaijin-Konto öffnen ↗</span><span class="btn2">Profil ↗</span><span class="btn2">Store ↗</span></div></div>
+        <div class="card"><div class="lbl">SPIELZEIT</div><div class="num">96 h</div></div>
+        <div class="card"><div class="lbl">LIVE</div><div class="hint">Warte auf Gefecht …</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="variant" id="v3">
+  <p class="desc">Konto-Leiste: unter den Tabs eine schmale Leiste über die ganze Breite. Grün = angemeldet (Name, Region, Abmelden), grau = nicht angemeldet mit „Anmelden“. Fällt wenig auf und ist auf jeder Unterseite gleich.</p>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="hero"><div><div class="k">WARGAMING-API</div><h1>World of Tanks</h1></div><span class="sp"></span><span class="btn">▶ SPIELEN</span></div>
+      <div class="tabs"><span class="on">Übersicht</span><span>Statistik</span><span>Werkzeuge</span><span>News</span><span>Einstellungen</span></div>
+      <div class="bar"><div class="av" style="background:var(--wot);width:30px;height:30px">T</div><span style="color:#fff">Tankfahrer_2</span><span class="ok">● EU · über Wargaming angemeldet</span><span class="sp"></span><span class="btn2">Konto-Seite ↗</span><span class="btn2">Abmelden</span></div>
+      <div class="body"><div class="card"><div class="lbl">PERSÖNLICHE WERTUNG</div><div class="num">6.874</div></div><div class="card"><div class="lbl">GEFECHTE</div><div class="num">12.403</div></div><div class="card"><div class="lbl">SIEGQUOTE</div><div class="num">52,1 %</div></div></div>
+    </div>
+  </div>
+  <div class="win" data-side>
+    <div class="main">
+      <div class="hero"><div><div class="k">LOKALE SCHNITTSTELLE</div><h1>War Thunder</h1></div><span class="sp"></span><span class="btn">▶ SPIELEN</span></div>
+      <div class="tabs"><span class="on">Übersicht</span><span>Werkzeuge</span><span>News</span><span>Einstellungen</span></div>
+      <div class="bar off"><div class="av" style="background:#333a66;color:#fff;width:30px;height:30px">G</div><span style="color:#fff">Gaijin-Konto</span><span class="hint">Konto, Profil und Store im eigenen Fenster</span><span class="sp"></span><span class="login">Anmelden ↗</span></div>
+      <div class="body"><div class="card"><div class="lbl">SPIELZEIT</div><div class="num">96 h</div></div><div class="card"><div class="lbl">HEUTE</div><div class="num">0 min</div></div><div class="card"><div class="lbl">LIVE</div><div class="hint">Warte auf Gefecht …</div></div></div>
+    </div>
+  </div>
+</div>
+
+<p class="desc" style="margin-top:10px">In allen Varianten gleich: Einstellungen › Konten zeigt beide Konten gesammelt:</p>
+<div class="set">
+  <div class="row"><div class="av" style="background:var(--wot)">T</div><div><div style="color:#fff">World of Tanks</div><div class="ok">● Tankfahrer_2 · EU · über Wargaming</div></div><span class="sp"></span><span class="btn2">Abmelden</span></div>
+  <div class="row"><div class="av" style="background:var(--wt)">W</div><div><div style="color:#fff">War Thunder</div><div class="hint">Gaijin-Konto im eigenen Fenster</div></div><span class="sp"></span><span class="login">Gaijin-Konto öffnen ↗</span></div>
+</div>
+
+<script>
+  const side = document.getElementById('side').innerHTML;
+  document.querySelectorAll('[data-side]').forEach(w => w.insertAdjacentHTML('afterbegin', side));
+  function show(n, b) {
+    document.querySelectorAll('.variant').forEach(v => v.classList.toggle('on', v.id === 'v' + n));
+    document.querySelectorAll('.switch button').forEach(x => x.classList.toggle('on', x === b));
+  }
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AccountCard from '../lib/components/AccountCard.svelte';
   import ToolsTab from '../lib/components/ToolsTab.svelte';
   import { TOOLS } from '../lib/tools';
   import { slideIn } from '../lib/motion';
@@ -183,6 +184,10 @@
       <div class="card"><div class="lbl">{t('game.today')}</div><div class="num big">{fmtDuration(game.playtime_today)}</div></div>
     </div>
 
+    {#if game.id === 'wot' || game.id === 'warthunder'}
+      <div class="acc-row"><AccountCard game={game.id} /></div>
+    {/if}
+
     <div class="two">
       <div class="card">
         {#if game.id === 'warthunder'}
@@ -324,6 +329,7 @@
   .banner h1 { font-size: 48px; }
   .actions { display: flex; gap: 10px; }
   .body { padding: 0 32px 32px; display: flex; flex-direction: column; gap: 18px; }
+  .acc-row { display: grid; grid-template-columns: minmax(0, 420px); margin-top: 12px; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
   .kpis.small { grid-template-columns: repeat(3, 1fr); }
   .big { font-size: 28px; margin-top: 4px; }

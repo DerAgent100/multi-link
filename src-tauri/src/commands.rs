@@ -5,7 +5,7 @@ use crate::{db, detect, friends, games, games::GAMES, hotkeys, news, overlay, se
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -231,10 +231,10 @@ pub async fn refresh_stats(state: State<'_, AppState>, game: String) -> Res<Valu
         }
         "wargaming" => {
             let key = secrets::get("wargaming_app_id").ok_or("NO_KEY:wargaming_app_id")?;
-            if s.wot_nickname.is_empty() {
+            if s.wot_nickname.is_empty() && s.wot_account_id == 0 {
                 return Err("NO_ACCOUNT".into());
             }
-            wargaming::wot_stats(&state.http, &key, &s.wot_nickname, &s.wot_region).await?
+            wargaming::wot_stats(&state.http, &key, &s.wot_nickname, &s.wot_region, s.wot_account_id).await?
         }
         _ => return Err("NO_STATS".into()),
     };
@@ -279,7 +279,7 @@ pub fn open_url(app: AppHandle, url: String) -> Res<()> {
 #[tauri::command]
 pub async fn open_tool_window(app: AppHandle, url: String, title: String) -> Res<()> {
     use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
-    const ALLOWED: &[&str] = &["wotlytics.com", "chunkbase.com", "minecraft.wiki", "namemc.com", "planetminecraft.com"];
+    const ALLOWED: &[&str] = &["wotlytics.com", "gaijin.net", "warthunder.com", "chunkbase.com", "minecraft.wiki", "namemc.com", "planetminecraft.com"];
     let parsed = url::Url::parse(&url).map_err(|e| e.to_string())?;
     let host = parsed.host_str().unwrap_or_default();
     if parsed.scheme() != "https" || !ALLOWED.iter().any(|h| host == *h || host.ends_with(&format!(".{h}"))) {
@@ -406,4 +406,90 @@ pub async fn install_update(app: AppHandle) -> Res<()> {
         app.restart();
     }
     Ok(())
+}
+
+// ---------- Wargaming-Login (World of Tanks) ----------
+
+#[derive(Serialize)]
+pub struct WotAccount {
+    pub logged_in: bool,
+    pub account_id: i64,
+    pub nickname: String,
+    pub region: String,
+    pub expires_at: i64,
+    pub app_id_set: bool,
+}
+
+fn wot_account_of(s: &Settings) -> WotAccount {
+    WotAccount {
+        logged_in: s.wot_account_id > 0 && secrets::get(crate::integrations::wargaming_auth::TOKEN).is_some(),
+        account_id: s.wot_account_id,
+        nickname: s.wot_nickname.clone(),
+        region: s.wot_region.clone(),
+        expires_at: s.wot_token_expires,
+        app_id_set: secrets::get("wargaming_app_id").is_some(),
+    }
+}
+
+fn store_settings(app: &AppHandle, f: impl FnOnce(&mut Settings)) -> Res<Settings> {
+    let st = app.state::<AppState>();
+    let mut s = st.settings();
+    f(&mut s);
+    st.with_db(|c| db::save_settings(c, &s)).map_err(|e| e.to_string())?;
+    *st.settings.write().unwrap() = s.clone();
+    let _ = app.emit("settings-changed", &s);
+    Ok(s)
+}
+
+/// Konto-Status; verlängert die Anmeldung, wenn sie bald abläuft.
+#[tauri::command]
+pub async fn wot_account(app: AppHandle) -> Res<WotAccount> {
+    use crate::integrations::wargaming_auth as wa;
+    let st = app.state::<AppState>();
+    let s = st.settings();
+    if s.wot_account_id > 0 && wa::needs_prolong(s.wot_token_expires) {
+        if let (Some(key), Some(token)) = (secrets::get("wargaming_app_id"), secrets::get(wa::TOKEN)) {
+            if let Ok((t, exp)) = wa::prolongate(&st.http, &key, &s.wot_region, &token).await {
+                secrets::set_raw(wa::TOKEN, &t)?;
+                store_settings(&app, |x| x.wot_token_expires = exp)?;
+            }
+        }
+    }
+    Ok(wot_account_of(&app.state::<AppState>().settings()))
+}
+
+/// Anmeldung über die Wargaming-Seite (öffnet den Browser, wartet auf die Rückleitung).
+#[tauri::command]
+pub async fn wot_login(app: AppHandle, region: String) -> Res<WotAccount> {
+    use crate::integrations::wargaming_auth as wa;
+    let key = secrets::get("wargaming_app_id").ok_or("NO_KEY:wargaming_app_id")?;
+    let region = if ["eu", "na", "asia"].contains(&region.as_str()) { region } else { "eu".into() };
+    let app2 = app.clone();
+    let (login, token) = wa::login(&key, &region, move |url| app2.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())).await?;
+    secrets::set_raw(wa::TOKEN, &token)?;
+    let s = store_settings(&app, |x| {
+        x.wot_account_id = login.account_id;
+        x.wot_nickname = login.nickname.clone();
+        x.wot_region = region.clone();
+        x.wot_token_expires = login.expires_at;
+    })?;
+    overlay::show_main(&app);
+    Ok(wot_account_of(&s))
+}
+
+#[tauri::command]
+pub async fn wot_logout(app: AppHandle) -> Res<WotAccount> {
+    use crate::integrations::wargaming_auth as wa;
+    let st = app.state::<AppState>();
+    let s = st.settings();
+    if let Some(key) = secrets::get("wargaming_app_id") {
+        wa::logout(&st.http, &key, &s.wot_region).await;
+    } else {
+        let _ = secrets::set_raw(wa::TOKEN, "");
+    }
+    let s = store_settings(&app, |x| {
+        x.wot_account_id = 0;
+        x.wot_token_expires = 0;
+    })?;
+    Ok(wot_account_of(&s))
 }

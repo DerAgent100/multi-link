@@ -19,18 +19,18 @@ async fn get(http: &reqwest::Client, url: String) -> Result<Value, String> {
     Ok(v["data"].clone())
 }
 
-pub async fn wot_stats(http: &reqwest::Client, app_id: &str, nickname: &str, region: &str) -> Result<Value, String> {
+/// `account_id` > 0: Konto aus dem Wargaming-Login (keine Namenssuche nötig).
+pub async fn wot_stats(http: &reqwest::Client, app_id: &str, nickname: &str, region: &str, account_id: i64) -> Result<Value, String> {
     let h = host(region);
-    let list = get(
-        http,
-        format!("{h}/wot/account/list/?application_id={app_id}&search={nickname}&type=exact"),
-    )
-    .await?;
-    let account_id = list
-        .as_array()
-        .and_then(|a| a.first())
-        .and_then(|a| a["account_id"].as_i64())
-        .ok_or("Spieler nicht gefunden")?;
+    let account_id = if account_id > 0 {
+        account_id
+    } else {
+        let list = get(http, format!("{h}/wot/account/list/?application_id={app_id}&search={nickname}&type=exact")).await?;
+        list.as_array()
+            .and_then(|a| a.first())
+            .and_then(|a| a["account_id"].as_i64())
+            .ok_or("Spieler nicht gefunden")?
+    };
     let info = get(http, format!("{h}/wot/account/info/?application_id={app_id}&account_id={account_id}")).await?;
     let acc = &info[account_id.to_string()];
     let all = &acc["statistics"]["all"];

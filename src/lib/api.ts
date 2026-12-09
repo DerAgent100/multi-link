@@ -20,6 +20,8 @@ export interface Settings {
   d1_platform: number;
   wot_nickname: string;
   wot_region: string;
+  wot_account_id: number;
+  wot_token_expires: number;
   steam_id: string;
   discord_enabled: boolean;
   discord_app_id: string;
@@ -99,6 +101,9 @@ export const api = {
   refreshNews: () => invoke<number>('refresh_news'),
   openUrl: (url: string) => invoke<void>('open_url', { url }),
   openToolWindow: (url: string, title: string) => invoke<void>('open_tool_window', { url, title }),
+  wotAccount: () => invoke<WotAccount>('wot_account'),
+  wotLogin: (region: string) => invoke<WotAccount>('wot_login', { region }),
+  wotLogout: () => invoke<WotAccount>('wot_logout'),
 
   listFriends: () => invoke<{ local: Friend[]; steam: SteamFriend[] }>('list_friends'),
   saveFriend: (friend: Friend) => invoke<number>('save_friend', { friend }),
@@ -130,3 +135,5 @@ export function fmtDuration(sec: number): string {
 export function fmtHours(sec: number): string {
   return `${Math.round(sec / 3600).toLocaleString('de-DE')} h`;
 }
+
+export interface WotAccount { logged_in: boolean; account_id: number; nickname: string; region: string; expires_at: number; app_id_set: boolean }
